@@ -3,7 +3,7 @@ The servers are named in claude_ue5/Saved/headless/hosts.json (ignored: the repo
   [{"ip", "root", "runs", "slots", "mem_gb", "reserve_gb", "cpu_pct", "swap_gb", "archive"}]   (root: the folder all of it lives in)
   setup                       the folders, uejob and host.conf on every server; safe to run again, jobs and builds kept
   status                      each server's room, builds and jobs
-  deploy <folder> <name>      a build copied to every server that runs jobs (never over a build of that name)
+  deploy <folder> <name>      a build copied to every server that runs jobs (never over a build of that name, nor where it would leave less than 3 GB)
   program <folder> <from> <name>   a build <name> made on every server that has <from>: its files by links (no room taken), its program (Binaries/Linux) from
                               <folder>. For a change to the C++ alone: what was cooked must still fit (no property added, taken away or renamed)
   run <jobs.json> <out dir>   the list shared out, one job to whoever has room: [{"id", "build", "exe", "args", "timeout", "mem_gb"}];
@@ -49,9 +49,17 @@ def state(h):
     return s
 
 
+SPARE_GB = 3
+
+
 def deploy(h, folder, name, old=None):
     """a build copied there; old: the cooked files of that build linked, folder's (the program's) laid in their place (their links taken away first: the old build keeps its own)"""
     r = f"{h['root']}/builds/{name}"; q = shlex.quote
+    # (it must fit, with SPARE_GB left over: the file system is not this script's alone, and a copy that ran out of room had filled three of them)
+    need = sum(os.path.getsize(os.path.join(a, f)) for a, _, b in os.walk(folder) for f in b) / 2 ** 30 + SPARE_GB
+    c, o, e = ssh(h, f"rm -rf {q(r + '.part')}; df --output=avail -B1M {q(h['root'] + '/builds')} | tail -1")
+    if c: return c, b"", e
+    if int(o) / 1024 < need: return 1, b"", f"no room: {int(o) / 1024:.0f} GB free, {need:.0f} GB wanted ({SPARE_GB} GB of it to spare)"
     c, _, e = ssh(h, f"test ! -e {q(r)} && rm -rf {q(r + '.part')} && " + (f"cp -al {q(h['root'] + '/builds/' + old)} {q(r + '.part')}" if old else f"mkdir {q(r + '.part')}"))
     if c: return c, b"", e or f"{name} is there already"
     if old:
@@ -66,7 +74,9 @@ def deploy(h, folder, name, old=None):
         with tarfile.open(fileobj=p.stdin, mode="w|") as t: t.add(folder, arcname="claude_ue5/Binaries/Linux" if old else ".", filter=mode)
         p.stdin.close()
     except OSError: pass
-    e = p.stderr.read().decode("utf-8", "replace").strip(); return p.wait(), b"", e
+    e = p.stderr.read().decode("utf-8", "replace").strip(); c = p.wait()
+    if c: ssh(h, f"rm -rf {q(r + '.part')}")   # (half a build is no use to anybody, and holds the room)
+    return c, b"", e
 
 
 def fetch(h, rid, out, archive):
@@ -80,11 +90,20 @@ def fetch(h, rid, out, archive):
     return job(h, "clean", rid)[0] == 0
 
 
+def written(j, folder):
+    """does the job's own result (its -RD...Out=@JOB@/<file>) hold a line? A game whose map is not in the package ends at once and says 0"""
+    want = [os.path.basename(a.split("=", 1)[1]) for a in j.get("args", []) if a.startswith("-RD") and "Out=@JOB@/" in a]
+    have = {f for d, _, fs in os.walk(folder) for f in fs if os.path.getsize(os.path.join(d, f))}
+    return all(w in have for w in want)
+
+
 ROUNDS = os.path.join(os.path.dirname(os.path.abspath(HOSTS)), "rounds")
 
 
 def run(hosts, jobs, out):
     ids = [j["id"] for j in jobs]; assert len(set(ids)) == len(ids), "two jobs of one id"
+    # (the game drops the end of a long command line without a word: 12,900 letters lost the -RDSimOut at their end, 22,500 too; 4,500 went whole)
+    long = [j["id"] for j in jobs if sum(len(a) + 1 for a in j.get("args", [])) > 10000]; assert not long, f"command lines too long for the game: {long[:5]}: fewer fights a job"
     stamp = time.strftime("%m%d%H%M%S"); todo = [(j, 1) for j in jobs]; live = {}; done = {}; miss = {}; said = {}
     # (the round's name (its results folder's), its jobs and where they come back to: what dashboard.py shows)
     os.makedirs(ROUNDS, exist_ok=True); json.dump({"name": os.path.basename(os.path.abspath(out)), "stamp": stamp, "began": time.time(), "jobs": ids, "out": os.path.abspath(out)}, open(os.path.join(ROUNDS, stamp + ".json"), "w"), indent=1)
@@ -99,6 +118,7 @@ def run(hosts, jobs, out):
             elif what == "running": miss[rid] = 0; continue
             del live[rid]
             if what == "done" and fetch(h, rid, os.path.join(out, j["id"]), arch):
+                if res["status"] == "ok" and not written(j, os.path.join(out, j["id"])): res = dict(res, status="no_result")
                 done[j["id"]] = dict(res, ip=h["ip"], tries=n); print(f"{j['id']}: {res['status']} on {h['ip']}, {res['seconds']} s, {res['peak_mb']} MB"); continue
             print(f"{j['id']}: {what} on {h['ip']}")
             if s: fetch(h, rid, os.path.join(out, "lost"), None)   # (what it wrote, and its folder there cleaned)

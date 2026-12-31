@@ -18,12 +18,13 @@ Unless said otherwise: `mistward_castle`, difficulty Fair, seed 1, things droppe
 
 | Asked | Answer |
 |---|---|
-| Who reaches tier 5 and beats Aurorim? | **All six heroes have beaten him in a whole dungeon**: the Warrior in 5 of 5 dungeons, the Mage, the Warlock, the Rogue and the Summoner in 3 of 3 (those a fault or the wall clock ended were played again). The Martial Artist did in one of five, and in the other four once she kept her things when she fell ([why](#why-the-martial-artist-does-not-get-through-tier-5)); [set before him with tier 5 things](#aurorim-alone) she beat him in 3 of 3, as every hero did |
-| The heroes' strength against each other | At the hardest difficulty, against Aurorim: Mage 3 of 3, Warlock 2, Warrior 1, Rogue, Martial Artist and Summoner none ([below](#aurorim-alone)). In whole dungeons the Mage dies the most among those who win (up to 29 times, nearly all in tier 5), the Warlock not at all, the Rogue and the Summoner once in three dungeons each; the Martial Artist takes nearly twice the damage of the others in the same fight |
+| Who reaches tier 5 and beats Aurorim? | **All six heroes have beaten him in a whole dungeon**: the Warrior in 5 of 5 dungeons, the Summoner in 4 of 4, the Warlock and the Rogue in 3 of 3, the Mage in 3 of 4 (those a fault or the wall clock ended were played again). The Martial Artist did in one of five, and in the other four once she kept her things when she fell ([why](#why-the-martial-artist-does-not-get-through-tier-5)); [set before him with tier 5 things](#aurorim-alone) she beat him in 3 of 3, as every hero did |
+| The heroes' strength against each other | At the hardest difficulty, against Aurorim: Mage 3 of 3, Warlock 2, Warrior 1, Rogue, Martial Artist and Summoner none ([below](#aurorim-alone)). In whole dungeons the Mage dies the most among those who win (up to 29 times, nearly all in tier 5), the Warlock not at all, the Rogue once in three dungeons, the Summoner twice in four; the Martial Artist takes nearly twice the damage of the others in the same fight |
 | Can each craft what she should? | Yes, by the documented rules, all six |
 | Are the heroes' crafts equal? | **No**: 107 usable things for the Mage, 86 for the Warlock and the Summoner, 82 for the Warrior, 77 for the Martial Artist, 56 for the Rogue ([below](#crafts)) |
-| What is each feature worth? | [Measured one by one](#what-each-thing-is-worth) at tiers 1 and 5: Dark Fire is the best spell of the three who cast; of the Summoner's ten summoning spells only the first was tried, and it is worth less than her Fire; Dexterity Rings do nothing for the Rogue |
+| What is each feature worth? | [Measured one by one](#what-each-thing-is-worth) at tiers 1 and 5: Dark Fire is the best spell of the three who cast; the Summoner's ten summonings deal 32 to 85 a second by themselves beside her Fire's 62 ([what a boss teaches](combat_simulation_lessons.md#what-a-boss-teaches-measured-2026-12-30)); Dexterity Rings do nothing for the Rogue |
 | What was never met? | In whole dungeons too: every socket stone, the wards set, the librarian's table, most secondary abilities, slashes and high spells ([below](#what-no-run-has-used)) |
+| Can each class find her crafts' parts in the wilds? | They find alike: some 50 things in half an hour, whoever goes, but hardly any herbs, wood or hides beside the ingots and the rope ([below](#gathering-in-the-wilds)) |
 | How far is the pilot to blame? | It was put on another tile 2 to 8 times a run, at least twice at the same places for every hero ([below](#the-pilot-itself)) |
 
 ## How to run it
@@ -118,6 +119,8 @@ Round 4 is `runs34b` with seed 1, round 5 `runs34c` with seeds 2 and 3, round 6 
 | Martial Artist 3 again (round 8) | stopped in tier 5: two hours without any gain | 20.2 | 0.2 / 1.8 / 5.4 / 11.3 | 38: 1 in tier 4, 37 in tier 5 (29 in one set of rooms) | 11 | 871 | not met |
 | Martial Artist 4 (round 7) | stopped in tier 5: two hours without any gain | 22.1 | 0.2 / 1.8 / 5.1 / 11.2 | 33, all in tier 5 (28 in one set) | 8 | 950 | not met |
 | Martial Artist 5 (round 7) | stopped in tier 5: two hours without any gain | 23.6 | 0.2 / 2.1 / 5.7 / 12.6 | 32, all in tier 5 (26 in one set) | 8 | 951 | not met |
+| Summoner 1 once more (2026-12-30, commit `805227e1`) | **won** | 15.6 | 0.2 / 1.6 / 4.4 / 8.9 | 1, in tier 5 | 6 | 819 | 1 |
+| Mage 1 once more (2026-12-30, the same) | stopped in tier 5: two hours without any gain | 21.4 | 0.2 / 1.6 / 5.1 / 9.9 | 42: 1 in tier 4, 41 in tier 5 (27 in one set, 10 in the next) | 18 | 984 | 9, none won |
 | Warrior 2 | the run's limit of ten hours of wall, in tier 5 | 18.7 | 0.2 / 2.2 / 7.4 / 17.3 | 0 | 39 | 658 | not met |
 | Summoner 3 | stopped in tier 5: two hours without any gain | 13.8 | 0.2 / 1.8 / 5.4 / 10.2 | 0 | 36 | 633 | not met |
 | Warlock 2 | stopped in tier 5: a fault (a great wall, set 0,2 room 31) | 30.3 | 0.2 / 2.0 / 6.6 / 16.0 | 0 | 65 | 1027 | not met |
@@ -128,9 +131,10 @@ Round 4 is `runs34b` with seed 1, round 5 `runs34c` with seeds 2 and 3, round 6 
 
 What it says and does not say:
 
-- **Every hero who came to Aurorim beat him**, most at the first try, in 24 to 74 seconds. The Mage needed eight and ten tries in two of her three runs, the Rogue two in one of hers.
+- **Every hero who came to Aurorim beat him, but for the Mage once**; most at the first try, in 24 to 74 seconds. The Mage needed eight and ten tries in two of her runs and lost all nine in a third, the Rogue two in one of hers.
+- **The Mage's lost dungeon (seed 1, which she had won before with 29 deaths)**: in tier 5's first eight hours she fell four times; then a band of five in the last set (Mountain Titan, Broodmother, Daemon Hunter, Stone Golem, Scythe Alpha) killed her about every seven minutes, and Aurorim nine times in 4 to 41 seconds, 46 to 907 damage into him. It is not the Martial Artist's fault over again: her most hit points stayed at 112, so no ring was lost. She has the fewest hit points of the six and falls the most often of those who win; three wins in four say that she can, not how surely.
 - **On `runs34e` the faults are gone**: of the runs played again there that have ended none was stopped by the game, and she is put elsewhere 5 to 22 times instead of 31 to 99.
-- **The Martial Artist won one of her five dungeons** (the second, with 5 deaths); the four others ended in tier 5, after 32 to 40 deaths there, and were won, all four, once she kept her things when she fell ([why](#why-the-martial-artist-does-not-get-through-tier-5)). Every other hero won each dungeon that was played to its end.
+- **The Martial Artist won one of her five dungeons** (the second, with 5 deaths); the four others ended in tier 5, after 32 to 40 deaths there, and were won, all four, once she kept her things when she fell ([why](#why-the-martial-artist-does-not-get-through-tier-5)). The Warrior, the Warlock, the Rogue and the Summoner won each dungeon that was played to its end; the Mage lost one of four.
 - **The hours are the pilot's**: it opens every chest it can reach and walks back to what it left. The tiers opened are the fairer measure: tier 5 opens after 9.6 to 16.0 hours, the Summoner and the Mage first, the Warrior and the Warlock last.
 - One dungeon a seed: two runs of different seeds differ by the dungeon as much as by the hero (the Summoner's two by a third).
 - The runs of one seed cut short when the servers ran out of memory or a build was changed are left out.
@@ -274,6 +278,7 @@ What stands out:
 
 - **Dark Fire beats every later spell by hand**: against eight foes the Mage's Bone Spear dealt 0.41 of her Fire, Shadow Lash 0.56, and nothing but Dark Fire and Fire Bolt reached it.
 - **Her first summoning costs the Summoner more than it brings** (the nine later ones were not tried, and no summon stood at the end of the eight seconds): Summon Tier 1 gave 0.2 of what her Fire alone deals (tier 1) and 0.17 (tier 5), and she took 2.5 times the damage. Her four minion abilities made no difference here: with nothing summoned they have nothing to act on.
+- **Tried again on 2026-12-30** (40 seconds, an ally's blows counted, all ten): her first summoning gives half of what her Fire deals, on top of it, the eighth 1.4 times as much. The eight seconds above were too short for a summon to earn its cast.
 - **The Martial Artist takes the most** with nothing given (719 at tier 5 against 392 for the Warrior, the Warlock and the Rogue, 196 for the Summoner, 176 for the Mage): the one hero who died her way out of a whole dungeon.
 - **Dexterity Rings do nothing for the Rogue's blows** (all ten alike) and double the Martial Artist's.
 - **The Wrist Blade is among the best weapons of everybody**, the Mage excepted.
@@ -314,6 +319,26 @@ From round 1 (tier 1 only, one seed: most of these need a deeper tier to be foun
 | Places | bookshelf, vault, prisoner, teleporter, usurper | the same |
 
 Round 2 has met a usurper. The full lists: `collect`. After the whole dungeons, what is still unused is given by hand (`kit=`) or measured by the trials.
+
+## Gathering in the wilds
+
+The first of three rounds (2026-12-30, build `wild34b`, `mode=wild`): the six heroes, half an hour of game each, in the land of tiers 1 to 5 and in five regions of any tier (arctic, canyons, jungles, marshes, volcanoes), one continent. 60 runs, all ended by their time. How it is played: [headless.md](headless.md#gathering-in-the-wilds).
+
+| Hero, on average of ten runs | Finds | Deaths | Damage taken | Places given up |
+|---|---|---|---|---|
+| Warrior | 51 | 0.6 | 169 | 6.9 |
+| Mage | 50 | 0 | 7 | 7.5 |
+| Warlock | 52 | 0.3 | 52 | 7.9 |
+| Rogue | 49 | 0.9 | 142 | 8.4 |
+| Martial Artist | 48 | 1.3 | 296 | 9.2 |
+| Summoner | 48 | 0.1 | 10 | 7.0 |
+
+- **The wilds favour no class**: every hero finds as much, and what one lacked another found is a matter of one or two things of a rare kind. They differ in what it costs them, as in the dungeon: the Martial Artist is hurt the most, the Mage and the Summoner hardly at all.
+- **Four things are most of it**: Copper Ingots (1,149), Straw Rope (879), Iron Ingots (820) and Seraph Feathers (502, in the land of every tier, though only the Angel Token and four recipes of tier 5 ask for them). Herbs and essences come by ones and twos: a potion a class can brew needs a hunt of its own.
+- **What a region gives is its own**: Sandroot and Sunpetal in the canyons, Bog Lily in the marshes, Ash Root and Sulfur Bloom by the volcanoes, Shadecap in the jungles, Frost Lichen and Coarse Hide in the arctic, as the game's tables say.
+- **Little could be made on the way**: the brewers their small and medium potions, the scroll classes the first scrolls (after 13 to 19 minutes), wards whose recipe was found, bread and travel cake. Nobody had the parts of a repair kit, for want of wood and leather.
+- **Thirty-five of the 87 parts the recipes take from the wilds or the farms were not found**: wood, timber and hardwood, light leather, fur, honey, plums and berries, the sea's food, cave things. Most lie in structures and ruins, which the pilot gave up more often than it reached (great ruins 13 reached, 68 given up; ore veins 60 and 93), or in lands this round did not go to (mountains, steppes, wasteland). So this is a limit of the pilot and the round, **not a fault shown in the game**.
+- Of the wilds' boxes 193 were locked and not hers to open; the runs left alone those someone would notice.
 
 ## The pilot itself
 

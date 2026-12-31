@@ -176,6 +176,10 @@ Measured first, in a Shipping and a Development package, because three causes we
 - **As written (2026-12-29; checked by the compiler for types only, not built or run):** `RDRunWild.cpp` are methods of the dungeon's pilot class, which shares its fights, deaths, potions, gear and crafting. She is put in the land asked for at the start, then walks by A* over the world's own ground.
   She takes what the world lists and the game lays near her, and makes recipes at the wilds' tables and, by the map, at a town's stations half way and at the end. Another place of the land by the map comes when nothing is left or ten minutes gave nothing.
   Left out: caves, the structures' levers, climbs and wards, trade, riding, swimming, and locks where someone would notice (`steal=1` takes them). She does not sleep. A run's continent comes from its seed. No property was added, so the servers' program can be built without a new cook once a package holds `brokenspire`. How to ask for it: `docs/headless.md`, "Gathering in the wilds".
+- **As built (2026-12-30):** the package with `mistward_castle`, `brokenspire` and `bunkers` is 36 GB in one file and plays on all five servers. First round, one seed: 60 runs of half an hour, six heroes in the land of tiers 1 to 5 and in five regions, none failed ([dungeon_runs.md](dungeon_runs.md#gathering-in-the-wilds)): every class finds alike, 52 of the 87 parts were found.
+  Rounds 2 and 3 with the steppes, the wasteland and the mountains (174 runs) began the same evening. An hour a run became half an hour (6 to 24 minutes of a server each). Not done: the drawn hour beside it, two runs of one seed.
+- **With it:** the bunkers' fights ([bunkers](levels/bunkers.md#its-fights): 2,448; `fight_jobs.py bunkers`, `gear=quality`), what the bosses teach the heroes (`trial` groups `summon`, `earned`), the servers' tools (a program alone, the room asked for first, the length of a command line), the status page's map of the wilds, and
+  [the lessons of all the simulations](combat_simulation_lessons.md).
 
 ## PR 11: the bunker dungeons (`988_bunkers34.py`, level `bunkers`; C++ `RDBunker34.cpp`)
 
@@ -256,7 +260,7 @@ Measured first, in a Shipping and a Development package, because three causes we
 
 ## PR 17: the package and the report
 
-`869`, the full cook, `package_mistward.ps1 -Test` into `builds\list34` (Shipping) with the new runs `bunker`, `pause`, `kethrys_square`, `lava_gully`, `steppes_lake`; frame rates against list 33's;
+`869`, the full cook, `package_mistward.ps1 -Test` into `builds\list34` (Shipping) with the new runs `bunker`, `pause`, `vram34` (the three others first named here are not made: `kethrys`, `lavabank` and `steppes` stand her on the same ground); frame rates against list 33's;
 `docs/improvements34_report.md`, `docs/capabilities.md`, the game guide, CLAUDE.md, `TODO.md`, the level documents.
 
 ## The order, and what goes side by side

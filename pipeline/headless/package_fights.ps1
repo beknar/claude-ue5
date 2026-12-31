@@ -15,7 +15,9 @@ if (-not $Out) { $Out = "$repo\builds\headless_linux" } elseif (-not [IO.Path]::
 if (Get-Process UnrealEditor* -ErrorAction SilentlyContinue) { "close the editor first"; exit 1 }
 if (Test-Path $Toolchain) { $env:LINUX_MULTIARCH_ROOT = "$Toolchain\" }
 if (-not $env:LINUX_MULTIARCH_ROOT -or -not (Test-Path "$env:LINUX_MULTIARCH_ROOT\x86_64-unknown-linux-gnu\bin\clang++.exe")) { "no Linux cross compiler at '$env:LINUX_MULTIARCH_ROOT'"; exit 1 }
-$list = @($Maps -split "," | ForEach-Object { "/Game/RandomDungeon/Maps/$($_.Trim())" }); $first = ($Maps -split ",")[0].Trim()
+# (a list without quotes comes as one name with spaces: cooked so, a package held the castle alone and every game of another map ended as it started)
+$names = @($Maps -split "[,\s]+" | Where-Object { $_ }); $list = @($names | ForEach-Object { "/Game/RandomDungeon/Maps/$_" }); $first = $names[0]
+foreach ($m in $names) { if (-not (Test-Path "$repo\claude_ue5\Content\RandomDungeon\Maps\$m.umap")) { "no such map: $m"; exit 1 } }
 $ini = "$repo\claude_ue5\Config\DefaultEngine.ini"; $enc = New-Object Text.UTF8Encoding $false
 $bytes = [IO.File]::ReadAllBytes($ini); $code = 1
 try {
@@ -35,6 +37,8 @@ if (-not $SkipCook) {
     $log = Get-Content "$Out\package.log"; $at = ($log | Select-String "Warning/Error Summary" | Select-Object -Last 1).LineNumber
     $other = @(if ($at) { $log[$at..($log.Count - 1)] | Where-Object { $_ -match ': Error: ' -and $_ -notmatch $KNOWN_BAD } })
     if (-not ($log | Select-String "Packages Remain 0 ")) { "COOK FAILED: not every package was cooked"; exit 1 }
+    $took = Get-Content "$repo\claude_ue5\Saved\Cooked\Linux\claude_ue5\Metadata\ReferencedSet.txt"   # (what the cook took, in small letters)
+    foreach ($m in $names) { if ($took -notcontains "/game/randomdungeon/maps/$m") { "COOK FAILED: $m is not among what was cooked"; exit 1 } }
     if ($other.Count) { $other | Select-Object -First 20; "COOK FAILED: errors other than the known ones"; exit 1 }
 }
 if ($Symbols) { Copy-Item "$repo\claude_ue5\Binaries\Linux\claude_ue5.sym" "$Out\Linux\claude_ue5\Binaries\Linux\" -ErrorAction Stop }
