@@ -94,7 +94,7 @@ On this machine: `run_jobs.py one run.json heroes=Warrior`, then the game as abo
 
 ## Gathering in the wilds
 
-`mode=wild` (C++ `RD/RDRunWild.cpp`) plays a hero out of doors on `brokenspire`, to learn which crafting materials each class finds there. Played on the servers on 2026-12-30: 60 runs of half an hour of game, none failed; 1.2 to 5.1 times real time (2.8 on average), 5.4 to 8.3 GB each, so `mem=10` and one run a server of 16 GB. What they found: [dungeon_runs.md](dungeon_runs.md#gathering-in-the-wilds).
+`mode=wild` (C++ `RD/RDRunWild.cpp`) plays a hero out of doors on `brokenspire`, to learn which crafting materials each class finds there. Played on the servers on 2026-12-30 and 31: 234 runs of half an hour of game, none failed; 1.0 to 5.6 times real time (2.8 on average), 4.8 to 8.3 GB each, so `mem=10` and one run a server of 16 GB. What they found: [dungeon_runs.md](dungeon_runs.md#gathering-in-the-wilds).
 
     python pipeline\headless\run_jobs.py make <jobs.json> <build> mode=wild heroes=Warrior+Mage seeds=1+2+3 land=1+2+3+4+5 minutes=60 wall_minutes=240
     python pipeline\headless\run_jobs.py make <jobs.json> <build> mode=wild land=0 biomes=marshes+arctic_regions+volcanoes

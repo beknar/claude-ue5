@@ -9,7 +9,7 @@ This guide is for the player. It covers:
 - **Spells and magic:** every spell and who learns it.
 - **Controls:** keyboard and mouse, and the gamepad.
 
-It describes the game as its code stands after the user's list of 2026-12-17 (`docs/improvements29.txt`), all of it merged (main at `b7b5394`). It was written for the list of 2026-11-22 (`docs/improvements16.txt`, main at `a7ca551`); on 2026-12-19 the changes a player meets from the lists of 2026-12-03 to 2026-12-17 (`improvements22.txt` to `improvements29.txt`) were added: damage types and resistances, the blunt weapons, Gale and Mind Spike, the resistance potions, runes and glyphs, the wilds' new lands, monsters, challenges and loot, the quick bar's keys, the two-handed guard, the dungeons and saves that keep what she did. On 2026-12-25 the list of 2026-12-24 (`improvements31.txt`) was added: the cities' looks, their night light, the lava, Graymourne's goods, the fog-cough and the ships' logs.
+It describes the game as its code stands after the user's list of 2026-12-17 (`docs/improvements29.txt`), all of it merged (main at `b7b5394`). It was written for the list of 2026-11-22 (`docs/improvements16.txt`, main at `a7ca551`); on 2026-12-19 the changes a player meets from the lists of 2026-12-03 to 2026-12-17 (`improvements22.txt` to `improvements29.txt`) were added: damage types and resistances, the blunt weapons, Gale and Mind Spike, the resistance potions, runes and glyphs, the wilds' new lands, monsters, challenges and loot, the quick bar's keys, the two-handed guard, the dungeons and saves that keep what she did. On 2026-12-25 the list of 2026-12-24 (`improvements31.txt`) was added: the cities' looks, their night light, the lava, Graymourne's goods, the fog-cough and the ships' logs. On 2026-12-30 the list of 2026-12-28 (`improvements34.txt`) was added: the bunkers and her guns, the dinosaur steppes' woods, lakes and many more kinds, the lava's reach.
 
 **Where the numbers come from.** The guide's first numbers were read on 2026-11-25; the additions of 2026-12-19 come from the level documents' records of those lists and `docs/damage_types.md` (written from the data by `damage29_doc.py`), each naming its data file:
 - **The tables the game plays.** These are the heroes, spells, secondary abilities, slashes, items and recipes on `mistward_castle`'s dungeon generator, read from the open map in the editor. The numbered stages in `pipeline/unreal/` write the same tables onto every map of the game: `910`, `911`, `918`, `925`, `928`, `934`, `943`, `945`.
@@ -104,7 +104,7 @@ A blow on her goes through these, in order, and the first that takes it whole en
 - **Poison ticks.**
 - **Drowning:** 8 % a second once her breath is out.
 - **Cold and heat** in the wilds: 3 % every 15 s once it has built up 90 s.
-- **Lava** in the volcanic lands: standing in it burns 8 to 13 % of her hit points a second by the tier, and within 2 m of it the heat burns 1.5 to 2.5 %. Both are Fire, so a fire resistance cuts them; nothing else in this list has a type.
+- **Lava** in the volcanic lands: standing in it burns 8 to 13 % of her hit points a second by the tier, and within 2 m of it the heat burns 1.5 to 2.5 %. This holds for rivers, pools and gullies, on foot and on the horse (the horse itself is not hurt). Both are Fire, so a fire resistance cuts them; nothing else in this list has a type.
 
 ### Damage types and resistances
 
@@ -377,6 +377,7 @@ The console key (`) opens and shuts it; no gamepad button opens it. Enter runs a
 | `rd.GoToVillage <forge, holy, arcane or wasteland>` | puts her at the nearest village of that kind (the wilds only) |
 | `rd.Record [start or stop]` | records the game (with no word: the other of the two) |
 | `rd.RecordButton <0 or 1>` | the record plate off or on the screen, kept |
+| `rd.GoToBunker [tier]` | goes into the nearest bunker under the wasteland, its guards or not (from the wilds or a town) |
 | `rd.GoToLava [river, pool or gully]` | puts her at the edge of the nearest lava (the wilds only) |
 | `rd.SquareCount` | counts everyone in the town square of the city she is in, by kind |
 | `rd.SquareNPCs <0-130>`, `rd.SquareNPCs reset` | sets the number of people in this city's square by day (kept with the save), or gives the Crowd line back |
@@ -1901,6 +1902,8 @@ Two lands of the list of 2026-12-25 (`SourceArt/list32/`). Each took the place o
 | Pteranodon (6 m across) | in the air by day | fights nobody |
 
 - Hunters take the herds' weak ones as well as her. The herds go down to water when some lies near.
+- **138 more kinds** since the list of 2026-12-28, from a Microraptor of 90 cm to an Argentinosaurus of 33 m, in herds of one kind or of several that go together, by the water, in the woods and in the open: long-necks, horned, plated, armoured and crested ones, raptors, hunters and small runners, and with them eight pterosaurs, four water birds, a lizard and a dragonfly.
+- **The land** has woods, glades, fern meadows, pools, lakes and falls now.
 - All of them take 20 % more from cold. A Triceratops is hardest to pierce, an Ankylosaurus hardest to cut or pierce; blunt weapons suit it best.
 - **Places:** giants' nests (take an egg and its keepers come), hunters' nests, tar pits that hold her, boneyards, fern hollows to rest in, petrified trees, trackways, a bone hunters' camp that trades Thick Hide for a Fern-Smoked Steak, a fallen giant.
 - **What they carry:** Thick Hide (does for Coarse Hide), Dinosaur Meat (does for Raw Meat), Dinosaur Horn, Raptor Claw and Tyrant Tooth to sell. Eggs come from the nests, Fern Hearts from the hollows.
@@ -1918,13 +1921,51 @@ Two lands of the list of 2026-12-25 (`SourceArt/list32/`). Each took the place o
 | Junk vehicles | 1 or 2, or a convoy of 3 to 5 | each carries a gun and rams at speed; the buggy and the war rig come straight on, the armed pickup and the sidecar keep off and shoot; the war rig takes three times the buggy's blows |
 
 - Mutants, the dead and raiders fight each other. She earns nothing for a kill between them.
-- **Gunmen** shoot from their barrels, have a magazine and reload it, mostly behind cover. No firearm is hers to take.
+- **Gunmen** shoot from their barrels, have a magazine and reload it, mostly behind cover. Their guns are not hers to take; [the bunkers](#the-bunkers) hold guns she can use.
 - **A vehicle** is fought as any monster. Lightning hurts all four 35 % more and blunt weapons 20 to 25 %; piercing hurts them least. It smokes as it is hurt, then burns, blows up and leaves a solid wreck; some of its crew may climb out. A solid thing between her and it stops a charge.
-- **Places:** abandoned cars and a bus to search, a broken road, a dead power line, junk heaps, a petrol station, ruined houses, a bunker, a crashed cargo plane, billboards, raiders' forts, and scavengers' camps that buy, sell and give rest. Each is marked on her maps once found, and `rd.GoToPoi` goes to any of them.
+- **Places:** abandoned cars and a bus to search, a broken road, a dead power line, junk heaps, a petrol station, ruined houses, [a bunker](#the-bunkers) to go down into, a crashed cargo plane, billboards, raiders' forts, and scavengers' camps that buy, sell and give rest. Each is marked on her maps once found, and `rd.GoToPoi` goes to any of them.
 - **A big raiders' fort:** a ring of scrap wall with a walk on it, a gatehouse and three watchtowers to climb. Fifteen raiders: riflemen on the towers and the walk, who keep their posts, others in the yard, and a chief with a name.
 - **A big scavengers' camp:** the same ring with an open gate and two guards, homes to walk into, a healer's tent, a market stand, a kitchen, gardens and a radio mast. Its people work by day and sleep by night. Where the land has no room for the big ones, the small ones stand.
 - **Finds:** Scrap Metal (does for an Iron Ingot), Old Battery and Engine Part to sell, Spent Cartridges, Tin of Beans, and a Canteen of Water: the heat builds 50 % slower for 4 minutes.
 - **Rusty weapons**, 10 % stronger than their like and worn out in 60 % of its blows: Rusty Machete (as the Orc Cleaver), Saw-Blade Axe (Toothed Bone Sword), Rebar Club (Spiked Mace), Pipe Wrench (Scrap Club), Spiked Bat (Bone Club). They are found on raiders and in the wasteland's places, and nowhere else.
+
+### The bunkers
+
+A dungeon under every bunker of the wasteland (the list of 2026-12-28; [the bunkers](levels/bunkers.md)). `rd.GoToPoi bunker` puts her at one's door, `rd.GoToBunker [tier]` inside.
+
+- **The door:** four to six guards stand before it. It opens (F) once none is left; the dead ones stay dead. The Escape menu's "Return to the bunker's door" brings her back out.
+- **Two tiers:** the land's own tier, then one more, opened as in any dungeon. Each bunker keeps its own state. One whose boss is dead has a green light on its mark and "(cleared)" after its name.
+- **Who lives there:** raiders, hounds, the dead and mutants above; soldiers, machines and, from tier 14, aliens below.
+
+| Of the bunkers alone | How it fights |
+|---|---|
+| Masked Dweller | swings a length of pipe |
+| Dweller with a Nail Gun | three nails a shot, up to 17 m |
+| Warden of the Shelter | his riot shield stops four fifths of a blow from the front: strike from behind, or while his baton falls |
+| Chained Brute | two weighted chains, 2 m beyond him; the overhead blow knocks her down |
+| Blind Crawler | fast, rakes or springs |
+| Spore Carrier | throws spores, and bursts 0.9 s after it dies: be 4 m away |
+| Sentry Gun | never moves; seven rounds a burst, up to 24 m |
+| Spider Drone | quick and weak |
+
+- **The boss,** by the second tier's level: The Foreman (to 3), The Last Warden (4 to 6), The Carpenter (7 to 13), The Chained One (14 to 20), The Gardener (21 to 25), The Vent Mother (26 and up).
+- **The vehicle hall,** in the second tier: a buggy, gun truck, war rig, armoured car or tank by the tier. The buggy and the war rig ram, the others shoot. The horn, or the gun held still, tells it a second before. Stand behind the low walls at the corners. Its wheels, engine and driver are its weak places: look at the one you strike at.
+
+**Her guns** (Warrior, Warlock and Rogue):
+
+| Gun | Tiers |
+|---|---|
+| Bolt Pistol, Pipe Rifle | 1 and 2 |
+| Sawn-Off Shotgun | 2 and 3 |
+| Nail Gun | 3 and 4 |
+| Scoped Rifle | 4 and 5 |
+| Flame Thrower | 5 |
+
+- She turns to the nearest monster before her that she can see, as with the crossbow. X or the left stick pressed in reloads; an empty magazine reloads by itself. The slot reads "6 / 24": in it, and carried.
+- Shells are found in the bunkers, or made at the anvil from scrap metal and spent cartridges. With none left the gun is a club.
+- A shot is heard from 15 m (nail gun) to 60 m (scoped rifle), and whatever hears it hunts her.
+
+**Other finds:** Riot Plate, Bolt-Cutter Glaive, Trench Spike, Fire Axe, Road-Sign Shield and the wasteland's rusty weapons; a Gas Mask (gas and spores 60 % weaker), a Cracked Reactor Focus (spells 12 % stronger), a Drone's Control Box (summons 25 % stronger), Shock Wraps for the Martial Artist; stimulants, ration tins and blueprints. The boss leaves a piece of **the Warden's six**, one she has not got: two worn guard her by 5 %, four make her strike 8 % harder, six guard her 10 % more. No other place holds any of these but the wasteland's own weapons.
 
 ### The forge, holy, arcane and wasteland villages
 

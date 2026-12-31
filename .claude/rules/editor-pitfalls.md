@@ -76,3 +76,6 @@ paths:
 - **A cherry-pick can bring its neighbour's block with it** without a conflict: compare the result with the file it should equal.
 - **One run of a new measuring script before five are queued**: five queued runs of a script with a wrong path gave five empty files.
 - **Try each switch in a session of its own when the first try changes the next**: a textures' pool that fills over a session made every later switch look slower.
+- **A Shipping crash can be read**: its report (`%LOCALAPPDATA%\claude_ue5\Saved\Crashes`) holds the stack's addresses, and the program's `.pdb` in `claude_ue5\Binaries\Win64` names them (`llvm-symbolizer`). Do it before guessing: the crash of 2026-12-31 was the engine's texture streaming thread, not the change made that day.
+- **A full-screen test needs its window in front**: `display20f` started by a script opened behind Explorer, and Windows kept the monitor's resolution (seen on 2026-12-31; it had failed on 12-24 and 12-26 too, unwatched). Look at which window is in front before looking for a fault in the game.
+- **A failure once in many runs is repeated before it is explained or waved off**, and the report says how often it was seen.

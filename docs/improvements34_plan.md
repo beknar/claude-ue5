@@ -90,8 +90,10 @@ Measured first, in a Shipping and a Development package, because three causes we
   ([performance.md](performance.md#list-34-kethrys-spire-heaven-and-the-graphics-cards-memory-4k-dlss-ultra-performance-2026-12-29)).
 - **Cured:** `rd.Vram34` (C++ `RDVram34.cpp`): once a second what Windows gives the game is read, and while it is over that the textures' pool shrinks until it fits (900 MB at the least), and grows back when there is
   room. `987 texsize`: 252 textures of the townsfolk held to 2048 pixels (some were 8192, 85 MB each). `rd.Cover34`: the loading cover waits until the frame time has stopped falling.
+- **Changed in PR 17 (2026-12-31):** the guard saw no shortage where there was one. Seven of eight long games of the package fell to 10 to 25 frames in one city, with the guard on or off. It keeps 2400 MB free now (`rd.Vram34HeadMB`), out of
+  textures nothing asks for: none of four games fell ([performance.md](performance.md#the-squares-in-long-games-and-the-room-kept-on-the-card-2026-12-31)).
 - **Not proven:** that this is what the user saw. The numbers fit Kethrys' square (20.5 in the user's recording, 19 to 22 measured with the memory held); Heaven's 12 was not reached (42 with the memory held).
-- **Tests:** the package's runs `pause` (Heaven before and after two minutes of the menu) and `vram34` (`rd.Vram34Less`: the card counted as 4 GB smaller for a while). `884 pause34` and `kethrys_square` were left out: the editor
+- **Tests:** the package's runs `pause` (Heaven before and after two minutes of the menu) and `vram34` (`rd.Vram34Less`: the card counted as 6 GB smaller for a while; 4 GB until PR 17). `884 pause34` and `kethrys_square` were left out: the editor
   holds its own memory, and a frame rate alone does not say whether the guard worked.
 
 ## PR 6: Heaven's cars their true size (`987 cars`, C++ `RDList34d.cpp`)
@@ -177,7 +179,7 @@ Measured first, in a Shipping and a Development package, because three causes we
   She takes what the world lists and the game lays near her, and makes recipes at the wilds' tables and, by the map, at a town's stations half way and at the end. Another place of the land by the map comes when nothing is left or ten minutes gave nothing.
   Left out: caves, the structures' levers, climbs and wards, trade, riding, swimming, and locks where someone would notice (`steal=1` takes them). She does not sleep. A run's continent comes from its seed. No property was added, so the servers' program can be built without a new cook once a package holds `brokenspire`. How to ask for it: `docs/headless.md`, "Gathering in the wilds".
 - **As built (2026-12-30):** the package with `mistward_castle`, `brokenspire` and `bunkers` is 36 GB in one file and plays on all five servers. First round, one seed: 60 runs of half an hour, six heroes in the land of tiers 1 to 5 and in five regions, none failed ([dungeon_runs.md](dungeon_runs.md#gathering-in-the-wilds)): every class finds alike, 52 of the 87 parts were found.
-  Rounds 2 and 3 with the steppes, the wasteland and the mountains (174 runs) began the same evening. An hour a run became half an hour (6 to 24 minutes of a server each). Not done: the drawn hour beside it, two runs of one seed.
+  Rounds 2 and 3 with the steppes, the wasteland and the mountains (174 runs, none failed) ended on 2026-12-31: 62 of the 87 parts found over all. An hour a run became half an hour (6 to 24 minutes of a server each). Not done: the drawn hour beside it, two runs of one seed.
 - **With it:** the bunkers' fights ([bunkers](levels/bunkers.md#its-fights): 2,448; `fight_jobs.py bunkers`, `gear=quality`), what the bosses teach the heroes (`trial` groups `summon`, `earned`), the servers' tools (a program alone, the room asked for first, the length of a command line), the status page's map of the wilds, and
   [the lessons of all the simulations](combat_simulation_lessons.md).
 
@@ -262,6 +264,10 @@ Measured first, in a Shipping and a Development package, because three causes we
 
 `869`, the full cook, `package_mistward.ps1 -Test` into `builds\list34` (Shipping) with the new runs `bunker`, `pause`, `vram34` (the three others first named here are not made: `kethrys`, `lavabank` and `steppes` stand her on the same ground); frame rates against list 33's;
 `docs/improvements34_report.md`, `docs/capabilities.md`, the game guide, CLAUDE.md, `TODO.md`, the level documents.
+
+- **As built (2026-12-31):** as planned; the results are in the [report](improvements34_report.md). Two faults of the package were found by its own runs and mended in its program, without a new cook:
+  - **A city at 10 to 25 frames a second in a long game** (7 games of 8 that went through six cities, never in a fresh one): the graphics card nearly full as one city went and the next came. Room is kept on it now (`rd.Vram34HeadMB`): 0 of 4.
+  - **A crash as a level opened** (one run of 46): the engine frees a texture's data while its streaming thread may still be reading it. The thread is waited for before another level opens (`rd.LoadWait34`). Read off the crash's stack and the engine's source; three repeats without the cure passed as well, so it is reasoned, not shown.
 
 ## The order, and what goes side by side
 

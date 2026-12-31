@@ -194,10 +194,10 @@ public static class RDWin {
               @{ name = "ashenreach_night"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:ashenreach", "-RDTownHour=0", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Ashenreach|Warrior*" },
               @{ name = "graymourne_night"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:graymourne", "-RDTownHour=0", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Graymourne|Warrior*" },
               @{ name = "kethrys_night"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:kethrysspire", "-RDTownHour=0", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Kethrys Spire|Warrior*" },
-              # (the list of 2026-12-28, PR 5 (RD/RDList34c.cpp, RDVram34.cpp): Heaven before, in and after two minutes of the Escape menu; the card counted as 4 GB smaller for a
-              #  while: the textures' pool smaller within 15 s and given back after)
+              # (the list of 2026-12-28, PR 5 (RD/RDList34c.cpp, RDVram34.cpp): Heaven before, in and after two minutes of the Escape menu; the card counted as 6 GB smaller for a
+              #  while: the textures' pool smaller within 15 s and given back after; 4 GB was no shortage in 2026-12-30's run, the game using 6.0 of the 7.3 GB left)
               @{ name = "pause"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:heaven", "-RDTownHour=12", "-RDMarkFile=$mark", "-RDPauseTest=`"$ptest;120`""); secs = 420; castle = $true; want = "town|Heaven|Warrior*"; pause = "menu" },
-              @{ name = "vram34"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:kethrysspire", "-RDTownHour=12", "-RDMarkFile=$mark", "-RDPauseTest=`"$ptest;5;rd.Vram34Less 4000|rd.LoadingCover 1|rd.Vram34Less 0|rd.LoadingCover 1|rd.LoadingCover 1|rd.LoadingCover 1|rd.LoadingCover 1|rd.LoadingCover 1`""); secs = 460; castle = $true; want = "town|Kethrys Spire|Warrior*"; pause = "vram" },
+              @{ name = "vram34"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:kethrysspire", "-RDTownHour=12", "-RDMarkFile=$mark", "-RDPauseTest=`"$ptest;5;rd.Vram34Less 6000|rd.LoadingCover 1|rd.Vram34Less 0|rd.LoadingCover 1|rd.LoadingCover 1|rd.LoadingCover 1|rd.LoadingCover 1|rd.LoadingCover 1`""); secs = 460; castle = $true; want = "town|Kethrys Spire|Warrior*"; pause = "vram" },
               @{ name = "tower"; args = @("-RDStartHero=Warrior", "-RDTownGo=tower", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "tower|*|Warrior*" },
 # (the list of 2026-11-26's ninth phase: Brokenspire built in Closed Structures, in by the general store's door (F), its level laid round her:
 #  "closed|<the building>|<pieces laid>|<panes>|<hero>")
@@ -307,7 +307,7 @@ public static class RDWin {
             if ($run.pause -eq "menu") { $a = & $mean 0; $c = & $mean 2; "    frames a second before the menu $([math]::Round($a, 1)), after it $([math]::Round($c, 1))"; $ok = $ok -and $a -gt 0 -and $c -ge 0.95 * $a }
             else {
                 $cut = { param($k) $v = @($pl | Where-Object { [int]$_[1] -eq $k } | Select-Object -Last 1); if ($v.Count -and $v[0].Count -gt 19) { [int]$v[0][19] } else { -1 } }
-                $q = @(2, 4, 10 | ForEach-Object { & $cut $_ }); "    taken off the textures' pool (MB): before $($q[0]), 4 GB short $($q[1]), 90 s after $($q[2])"; $ok = $ok -and $q[0] -eq 0 -and $q[1] -gt 500 -and $q[2] -ge 0 -and $q[2] -lt $q[1] }
+                $q = @(2, 4, 10 | ForEach-Object { & $cut $_ }); $sh = @($pl | Where-Object { [int]$_[1] -eq 3 -and $_.Count -gt 19 } | Select-Object -First 1); if ($sh.Count) { "    while short the card gives $($sh[0][16]) MB, the game uses $($sh[0][17]) (a shortage only past 97 %)" }; "    taken off the textures' pool (MB): before $($q[0]), 6 GB short $($q[1]), 90 s after $($q[2])"; $ok = $ok -and $q[0] -eq 0 -and $q[1] -gt 500 -and $q[2] -ge 0 -and $q[2] -lt $q[1] }
         }
         if ($run.console) {
             # (its self-test's lines: "check|<name>|ok/FAILED|<measured>", the last "result|ok")

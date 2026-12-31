@@ -8833,9 +8833,45 @@ program holds 3.3.
 | `rd.Vram34 0` (the pool 2400 again) | 27, then 19 |
 | `rd.Vram34 1` again | 18 to 22 for 50 seconds, 24 to 29 after that (the measure ended at 80) |
 
-In the package's checks (its own small window): Heaven 74.1 before two minutes of the Escape menu and 73.0 after; with the card counted as 4 GB smaller (`rd.Vram34Less 4000`) the pool gave up 1500 MB and had it all back 90 seconds after.
+In the package's checks of that day (its own small window; the check counts the card as 6 GB smaller now, 4 GB was no shortage in the last package): Heaven 74.1 before two minutes of the Escape menu and 73.0 after; with the card counted as 4 GB smaller (`rd.Vram34Less 4000`) the pool gave up 1500 MB and had it all back 90 seconds after.
 
 The other program took its 3.3 GB at once, which is the worst that can happen. The textures are softer while the pool is small. `987 texsize` holds the townsfolk's 252 textures to 2048 pixels, so that less is asked for (its gain is measured
 in the list's package).
 
 **Arriving** (`rd.Cover34`; one journey each): 5 to 10 seconds after the cover lifts, before and after: Kethrys Spire 32 / 35, Ashenreach 28 / 27, Heaven 15 / 40.
+
+### The squares in long games, and the room kept on the card (2026-12-31)
+
+`-RDPerf`, six squares in one game, 3840 x 2160, frames a second. "As first built" is this list's package before `rd.Vram34HeadMB`; four of its eight games had `rd.Vram34`'s numbers written beside them, two with it on and two off.
+
+| Square at noon | List 33's build (6 games) | This list's, as first built (8 games) | This list's, with the room kept (4 games) |
+|---|---|---|---|
+| Brokenspire | 33.1 to 38.8 | 33.7 to 38.6 | 37.6 to 39.3 |
+| Ashenreach | 25.7 to 36.9 | 29.3 to 37.9 | 38.7 to 40.1 |
+| Graymourne | 37.5 to 41.0 | **25.5** to 41.0 | 39.5 to 41.1 |
+| Vel Morrath | 26.1 to 33.8 | **10.7** to 35.2 | 35.7 to 36.5 |
+| Kethrys Spire | 27.6 to 35.3 | **23.2** to 35.1 | 34.0 to 35.1 |
+| Heaven | 34.6 to 37.4 | **10.5** to 34.9 | 33.8 to 34.8 |
+| Games with a square under 25 | 0 of 6 | 7 of 8 | 0 of 4 |
+
+**What a slow spell is.** It begins as she comes to a city, stays while she is there and was gone at the next. Draws, triangles and bodies are the same as in a normal spell; the GPU's frame takes 42 to 134 ms against 27 to 28. The card's clock stays at 1.95 GHz.
+The game used 8.8 to 9.6 GB, Windows said it might have 10.4, and 50 to 80 MB more than usual lay outside the card: under the 150 MB at which `rd.Vram34` acts. In fresh games of two to four squares it was not seen.
+
+| | Games with a square under 25 | Lowest square |
+|---|---|---|
+| As first built, `rd.Vram34` on or off | 7 of 8 | 10.5 |
+| The card counted as 2.5 GB smaller (`rd.Vram34Less 2500`: the pool 900 MB, 8.1 GB used) | 0 of 3 | 34.1 |
+| `rd.Vram34HeadMB` 2400, the default now (the same pool, 8.1 GB used) | 0 of 4 | 33.8 |
+| List 33's build | 0 of 6 | 25.7 |
+
+The textures asked for no more than the 900 MB pool held (0 MB short in every reading), and the pictures' sharpness was the same within the spread between games. The room is taken only while that is so: a texture short of its place gets the memory back.
+The likely reason, not proved: while one city goes and the next comes the game needs more than the card has for a moment, and something every frame reads is put into the computer's memory and left there.
+
+| Region at noon | List 33's build (1 game) | This list's (2 games) |
+|---|---|---|
+| Grasslands | 44.9 | 45.6, 44.2 |
+| Pine forests | 47.0 | 48.0, 47.0 |
+| Marshes | 43.8 | 44.7, 43.1 |
+| Volcanoes | 54.5 | 55.5, 52.1 |
+| Dinosaur steppes | 45.4 | 42.4, 43.4 |
+| Wasteland | 45.1 | 45.7, 46.3 |

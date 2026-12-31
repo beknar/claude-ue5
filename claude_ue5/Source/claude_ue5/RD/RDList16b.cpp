@@ -16,9 +16,12 @@
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "ContentStreaming.h"
+#include "Engine/Engine.h"
+#include "Engine/Texture2D.h"
 #include "MoviePlayer.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
+#include "Misc/App.h"
 #include "AssetCompilingManager.h"
 #include "Application/ThrottleManager.h"
 #include "Widgets/SBoxPanel.h"
@@ -33,6 +36,17 @@ FString RDLoadingEnd17(int32 Which);
 namespace
 {
 	TAutoConsoleVariable<int32> CVarRDLoadingCover(TEXT("rd.LoadingCover"), 1, TEXT("The loading cover over the view after a level opens, a travel or a respawn: the moving one (1), the plain one (2) or none (0)"));
+	TAutoConsoleVariable<int32> CVarRDLoadWait34(TEXT("rd.LoadWait34"), 1, TEXT("Before another level opens, the texture streamer's work on its own thread waited for (1), or the engine's way (0)"));
+	/** the list of 2026-12-28, PR 17: one of 46 package runs crashed as a level opened. The engine's streaming task looks a texture's data up on a thread of its own, holding a plain pointer to it (FStreamingRenderAsset::UpdateOptionalMipsState_Async);
+	    the garbage collected in LoadMap takes the texture out of the streamer's list and frees that data without waiting for the task. A single asset's update finishes the task first; the engine's own default texture is not streamed, so nothing else comes of it.
+	    The streamer is not ticked again before that collection. */
+	void RDLoadWait34()
+	{
+		if (CVarRDLoadWait34.GetValueOnGameThread() == 0 || !FApp::CanEverRender() || !GEngine || !GEngine->DefaultTexture || IStreamingManager::HasShutdown()) return;
+		const double T = FPlatformTime::Seconds();
+		IStreamingManager::Get().GetRenderAssetStreamingManager().UpdateIndividualRenderAsset(GEngine->DefaultTexture);
+		UE_LOG(LogRDList16b, Log, TEXT("RDLOADWAIT34 the textures' streaming done after %.2f ms"), 1000.0 * (FPlatformTime::Seconds() - T));
+	}
 TAutoConsoleVariable<int32> CVarRDCover34(TEXT("rd.Cover34"), 1, TEXT("The loading cover stays until the frame time has stopped falling (1), or lifts after ten frames under 100 ms as before (0); its longest time is the same"));
 /** the list of 2026-12-28, PR 5: "when the player teleports to kethrys, the FPS is low": the cover lifted at 70 to 90 ms a frame, seconds before the city had settled. Half seconds' means, the last three kept */
 struct FRDCover34 { double From = 0.0, Mean[3] = { 0.0, 0.0, 0.0 }; int32 Frames = 0, Halves = 0; };
@@ -79,6 +93,8 @@ void URDGameInstance::Init()
 	Super::Init();
 	BeginRecorder33();          // (the list of 2026-12-26: RDList33c.cpp)
 	if (!IsRunningDedicatedServer()) FCoreUObjectDelegates::PreLoadMap.AddUObject(this, &URDGameInstance::BeginLoadingScreen16);
+	static FDelegateHandle RDLoadWaitOn34;
+	if (!IsRunningDedicatedServer() && !RDLoadWaitOn34.IsValid()) RDLoadWaitOn34 = FCoreUObjectDelegates::PreLoadMap.AddLambda([](const FString&) { RDLoadWait34(); });
 	// (the list of 2026-11-26: how the loading screen moved while the map loaded, for the package's run)
 	// (once for the process: a play in the editor makes a game instance a session (PR #138's review))
 	static FDelegateHandle RDLoadEnd17;
