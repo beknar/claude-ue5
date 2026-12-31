@@ -41,6 +41,7 @@ tr:last-child td{border-bottom:0}
 .stack b{height:100%}
 svg{display:block;width:170px;height:34px;margin:4px 0 2px;cursor:crosshair}
 .key{display:flex;gap:18px;flex-wrap:wrap;color:var(--ink2);font-size:13px;margin:8px 2px 0}
+[hidden]{display:none!important}
 .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:5px 9px;border-radius:5px;font-size:13px;white-space:nowrap;display:none;z-index:9}
 .empty{padding:22px 16px;color:var(--ink2)}
@@ -67,7 +68,7 @@ h2 .pick{display:inline-flex;gap:4px;margin-left:14px;vertical-align:2px}
 <section id="where" hidden>
 <h2>Where they are<span class="pick"><button id="near" aria-pressed="true">Around her</button><button id="all" aria-pressed="false">Everywhere she has been</button></span></h2>
 <div class="maps" id="maps"></div>
-<div class="key"><span><i style="background:var(--been)"></i>Rooms and hallways she has been in</span><span><i style="background:var(--room);outline:1px solid var(--edge)"></i>Not been in yet</span><span><i style="background:var(--accent);height:3px;margin-bottom:3px"></i>The way she went</span><span><i style="background:var(--accent);border-radius:50%"></i>Where she is</span><span><i style="border:2px solid var(--ink);border-radius:50%;width:11px;height:11px;margin-bottom:-1px"></i>Where she is going</span></div>
+<div class="key"><span class="in"><i style="background:var(--been)"></i>Rooms and hallways she has been in</span><span class="out"><i style="background:var(--been)"></i>Land within 25 m of her way</span><span class="in"><i style="background:var(--room);outline:1px solid var(--edge)"></i>Not been in yet</span><span><i style="background:var(--accent);height:3px;margin-bottom:3px"></i>The way she went</span><span><i style="background:var(--accent);border-radius:50%"></i>Where she is</span><span class="out"><i style="background:var(--warn);border-radius:50%"></i>Something found</span><span class="out"><b style="color:var(--crit);margin-right:6px">✕</b>Where she died</span><span class="in"><i style="border:2px solid var(--ink);border-radius:50%;width:11px;height:11px;margin-bottom:-1px"></i>Where she is going</span></div>
 </section>
 <h2>Servers</h2>
 <div class="panel" id="hosts"></div>
@@ -129,7 +130,7 @@ function spark(hist, get, top, words){
 let hold = false;
 // ---- the maps: a dungeon's rooms (the same for every hero of one seed), the rooms she entered, her way, a point a second of the game's clock
 const LAY = {}, MAPS = {}, view = {near: true}, get = async u => (await fetch(u)).json();
-const ink = () => { const c = getComputedStyle(document.documentElement), o = {}; for(const k of ['surface', 'ink', 'ink2', 'line', 'accent', 'been', 'room', 'hall', 'edge']) o[k] = c.getPropertyValue('--' + k).trim(); return o; };
+const ink = () => { const c = getComputedStyle(document.documentElement), o = {}; for(const k of ['surface', 'ink', 'ink2', 'line', 'accent', 'been', 'room', 'hall', 'edge', 'warn', 'crit']) o[k] = c.getPropertyValue('--' + k).trim(); return o; };
 let INK = ink(); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { INK = ink(); for(const k in MAPS) MAPS[k].stale = true; });
 class HeroMap {
   constructor(id){
@@ -137,13 +138,13 @@ class HeroMap {
     this.name = el('span', 'name'); this.sub = el('span', 'sub'); this.more = el('button', '', 'Enlarge'); this.c = el('canvas'); this.c.setAttribute('role', 'img'); this.says = el('p', 'sub');
     this.e = el('div', 'map', el('div', 'top', this.name, this.sub, this.more), this.c, this.says);
     this.more.onclick = () => { const big = this.e.classList.toggle('big'); this.more.textContent = big ? 'Make small' : 'Enlarge'; this.own = null; this.stale = true; };
-    this.c.onwheel = e => { if(!this.e.classList.contains('big') || !this.v) return; e.preventDefault(); const f = Math.exp(-e.deltaY * .0015), [x, y] = this.at(e), v = this.v; this.own = {s: Math.max(.4, Math.min(40, v.s * f)), x: 0, y: 0}; const w = this.c.clientWidth / 2, h = this.c.clientHeight / 2; this.own.x = x - (e.offsetX - w) / this.own.s; this.own.y = y - (e.offsetY - h) / this.own.s; this.stale = true; };
+    this.c.onwheel = e => { if(!this.e.classList.contains('big') || !this.v) return; e.preventDefault(); const f = Math.exp(-e.deltaY * .0015), [x, y] = this.at(e), v = this.v; this.own = {s: Math.max(this.j ? .004 : .4, Math.min(40, v.s * f)), x: 0, y: 0}; const w = this.c.clientWidth / 2, h = this.c.clientHeight / 2; this.own.x = x - (e.offsetX - w) / this.own.s; this.own.y = y - (e.offsetY - h) / this.own.s; this.stale = true; };
     this.c.onpointerdown = e => { if(this.e.classList.contains('big') && this.v){ this.drag = [e.clientX, e.clientY, this.v.x, this.v.y]; this.c.setPointerCapture(e.pointerId); } };
     this.c.onpointerup = () => { this.drag = null; };
     this.c.ondblclick = () => { this.own = null; this.stale = true; };
     this.c.onpointermove = e => { if(this.drag){ this.own = {s: this.v.s, x: this.drag[2] - (e.clientX - this.drag[0]) / this.v.s, y: this.drag[3] - (e.clientY - this.drag[1]) / this.v.s}; this.stale = true; return; }
       const r = this.v && this.under(...this.at(e)); if(!r){ hold = false; tip.style.display = 'none'; return; }
-      const t = this.been.get(r.set + ':' + r.i); tip.textContent = `${r.kind}, tier ${r.ring}: ` + (t === undefined ? 'not entered yet' : `entered at ${span(t)} of game time`);
+      const t = this.been.get(r.set + ':' + r.i); tip.textContent = typeof r === 'string' ? r : `${r.kind}, tier ${r.ring}: ` + (t === undefined ? 'not entered yet' : `entered at ${span(t)} of game time`);
       hold = true; tip.style.display = 'block'; tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 12) + 'px'; tip.style.top = e.clientY - 34 + 'px'; };
     this.c.onpointerleave = () => { hold = false; tip.style.display = 'none'; };
   }
@@ -226,6 +227,62 @@ class HeroMap {
     g.setLineDash([]);
   }
 }
+// ---- the wilds: no rooms, but the ground within 25 m of her way, what she found on it and the land's names; north is up (the world's x), in metres
+const FROM = {poi: 'a place', scenery: 'the land', box: 'a container', animal: 'an animal', kill: 'a monster', pile: 'her own things'};
+class WildMap extends HeroMap {
+  constructor(id){ super(id); this.marks = []; }
+  async look(j){
+    this.name.textContent = hero(j.hero) || j.id; this.sub.textContent = `the wilds, ${j.biome || ''}, land of tier ${j.tier ?? '?'}`; this.j = j;
+    const d = await get(`/track?id=${encodeURIComponent(this.id)}&born=${this.born || ''}&p=${this.path.length}&r=0&m=${this.marks.length}`); if(!d.born) return;
+    if(d.born !== this.born){ this.born = d.born; this.path = []; this.marks = []; this.clear(); }
+    if(d.p !== this.path.length || d.m !== this.marks.length) return;
+    for(const n of d.path) this.path.push(n); for(const m of d.marks) this.marks.push(m);
+    const first = !this.way.length;
+    for(; this.read + 1 < this.path.length; this.read += 2){ const p = [this.path[this.read + 1] / 100, -this.path[this.read] / 100], q = this.way[this.way.length - 1]; this.add(p, q && Math.hypot(p[0] - q[0], p[1] - q[1]) > 60); }
+    if(first && this.way.length){ this.k = this.way.length - 1; this.left = 0; }
+    const trips = this.marks.filter(m => m[0] === 'travel').length; this.says.textContent = `${task(j) || (j.biome === 'a town' ? 'in a town' : 'looking round')}; ${this.marks.filter(m => m[0] === 'found').length} finds${trips ? `, ${trips} ${trips === 1 ? 'trip' : 'trips'} by the map` : ''}`; this.c.setAttribute('aria-label', `Map of ${hero(j.hero)} in the wilds: ${this.says.textContent}`); this.stale = true;
+  }
+  long(i){ const a = this.way[i - 1], b = this.way[i]; return this.far[i] ? 20 : Math.hypot(b[0] - a[0], b[1] - a[1]); }
+  step(dt){          // (as walk, without rooms to light)
+    const n = this.way.length - 1; if(this.k >= n){ this.speed = 0; this.left = 0; return; }
+    this.speed += (Math.max(4, this.left / 2.5) - this.speed) * (1 - Math.exp(-dt / .3)); let d = STILL.matches ? Infinity : this.speed * dt; this.stale = true;
+    while(this.k < n){ const s = this.long(this.k + 1); if(this.f + d < s){ this.f += d; this.left -= d; break; } d -= s - this.f; this.left -= s - this.f; this.f = 0; ++this.k; }
+  }
+  under(x, y){          // (what lies under the pointer, as words)
+    let best = null, d = 11 / this.v.s; for(const m of this.marks) if((m[0] === 'found' || m[0] === 'fell') && m[2] !== null){ const e = Math.hypot(m[3] - x, -m[2] - y); if(e < d){ d = e; best = m; } }
+    if(!best) return null; if(best[0] === 'fell') return `Died here at ${span(best[1])}${best[4] ? ': ' + best[4] : ''}`;
+    const [k, w] = String(best[4][1] || '').split(':'); return `${Object.entries(best[4][0] || {}).map(([n, c]) => c > 1 ? `${c} ${n}` : n).join(', ')}, from ${w ? w.replace(/_/g, ' ') : FROM[k] || k}, at ${span(best[1])}`;
+  }
+  draw(dt){
+    this.step(dt); const box = this.c.getBoundingClientRect(), w = this.c.clientWidth, h = this.c.clientHeight, dpr = devicePixelRatio || 1; if(!w || box.bottom < 0 || box.top > innerHeight) return;
+    if(this.c.width !== Math.round(w * dpr) || this.c.height !== Math.round(h * dpr)){ this.c.width = Math.round(w * dpr); this.c.height = Math.round(h * dpr); this.stale = true; } if(!this.stale) return; this.stale = false;
+    const g = this.c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.font = '12px system-ui,"Segoe UI",sans-serif'; const me = this.her(); if(!me){ g.fillStyle = INK.ink2; g.fillText('No word of her way yet.', 0, 24); this.v = null; return; }
+    let v = this.own;
+    if(!v){
+      if(view.near) v = {x: me.p[0], y: me.p[1], s: Math.min(w, h * 1.3) / 420};
+      else {          // (the stretch she is on, and every other within 1.5 km of it: a trip by the map is tens of kilometres long, and often ends where she had been)
+        const parts = []; for(let i = 0; i <= this.k; ++i){ const [x, y] = this.way[i]; if(this.far[i]) parts.push([x, y, x, y]); const b = parts[parts.length - 1]; b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }
+        const b = parts.pop(); for(let n = -1; n !== parts.length;){ n = parts.length; for(let i = n - 1; i >= 0; --i){ const q = parts[i]; if(q[0] < b[2] + 1500 && q[2] > b[0] - 1500 && q[1] < b[3] + 1500 && q[3] > b[1] - 1500){ b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[2]); b[3] = Math.max(b[3], q[3]); parts.splice(i, 1); } } }
+        v = {x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, s: Math.min(w / (b[2] - b[0] + 160), h / (b[3] - b[1] + 160))}; }
+      const u = this.v, t = 1 - Math.exp(-dt / .18), off = u ? Math.hypot(u.x - v.x, u.y - v.y) * v.s : 1e9; if(u && !STILL.matches && off < 4000 && off + 300 * Math.abs(u.s / v.s - 1) > .5){ v = {x: u.x + (v.x - u.x) * t, y: u.y + (v.y - u.y) * t, s: u.s + (v.s - u.s) * t}; this.stale = true; }
+    }
+    this.v = v; const X = x => (x - v.x) * v.s + w / 2, Y = y => (y - v.y) * v.s + h / 2;
+    const trace = a => { g.beginPath(); let pen = false; for(let i = a; i <= this.k + 1; ++i){ const e = i > this.k, q = e ? me.p : this.way[i], x = X(q[0]), y = Y(q[1]), on = x > -200 && x < w + 200 && y > -200 && y < h + 200; if(!on || !pen || (!e && this.far[i])) g.moveTo(x, y); else g.lineTo(x, y); pen = on; } g.stroke(); };
+    // ---- a grid of round metres under all of it, its size said at the lower left
+    const cell = [50, 100, 200, 500, 1000, 2000, 5000, 10000].find(c => c * v.s > 60) || 20000; g.strokeStyle = INK.line; g.lineWidth = 1; g.beginPath();
+    for(let x = Math.ceil((v.x - w / 2 / v.s) / cell) * cell; X(x) < w; x += cell){ g.moveTo(X(x), 0); g.lineTo(X(x), h); } for(let y = Math.ceil((v.y - h / 2 / v.s) / cell) * cell; Y(y) < h; y += cell){ g.moveTo(0, Y(y)); g.lineTo(w, Y(y)); } g.stroke();
+    g.lineJoin = g.lineCap = 'round'; g.strokeStyle = INK.been; g.lineWidth = Math.max(5, 50 * v.s); trace(0);
+    g.strokeStyle = INK.accent; g.lineWidth = 1.25; g.globalAlpha = .6; trace(0); g.globalAlpha = 1; g.lineWidth = 2.5; trace(Math.max(0, this.k - 15));
+    const inside = (x, y) => x > -8 && x < w + 8 && y > -8 && y < h + 8;
+    for(const m of this.marks) if(m[0] === 'found' && m[2] !== null){ const x = X(m[3]), y = Y(-m[2]); if(!inside(x, y)) continue; g.beginPath(); g.arc(x, y, 4, 0, 7); g.lineWidth = 3; g.strokeStyle = INK.surface; g.stroke(); g.fillStyle = INK.warn; g.fill(); }
+    for(const m of this.marks) if(m[0] === 'fell' && m[2] !== null){ const x = X(m[3]), y = Y(-m[2]); if(!inside(x, y)) continue; for(const [c, l] of [[INK.surface, 6], [INK.crit, 3]]){ g.strokeStyle = c; g.lineWidth = l; g.beginPath(); g.moveTo(x - 5, y - 5); g.lineTo(x + 5, y + 5); g.moveTo(x + 5, y - 5); g.lineTo(x - 5, y + 5); g.stroke(); } }
+    // ---- the land's name where she came into it
+    let was = '', put = []; g.textAlign = 'left'; for(const m of this.marks) if(m[0] === 'land' && m[2] !== null){ const name = m[4], x = X(m[3]) + 12, y = Y(-m[2]) - 12; if(name === was) continue; was = name; if(!inside(x, y) || put.some(p => Math.abs(p[0] - x) < 130 && Math.abs(p[1] - y) < 18)) continue; put.push([x, y]); g.lineWidth = 4; g.strokeStyle = INK.surface; g.strokeText(name, x, y); g.fillStyle = INK.ink; g.fillText(name, x, y); }
+    const say = (t, x, y) => { g.lineWidth = 4; g.strokeStyle = INK.surface; g.strokeText(t, x, y); g.fillStyle = INK.ink2; g.fillText(t, x, y); }; g.strokeStyle = INK.ink2; g.lineWidth = 2; g.beginPath(); g.moveTo(8, h - 8); g.lineTo(8 + cell * v.s, h - 8); g.stroke(); say(cell < 1000 ? cell + ' m' : cell / 1000 + ' km', 8, h - 14); say('North is up', w - 74, 16);
+    const a = X(me.p[0]), b = Y(me.p[1]); g.beginPath(); g.arc(a, b, 6, 0, 7); g.lineWidth = 4; g.strokeStyle = INK.surface; g.stroke(); g.fillStyle = INK.accent; g.fill();
+    if(me.way !== null){ const t = me.way; g.beginPath(); g.moveTo(a + 15 * Math.cos(t), b + 15 * Math.sin(t)); g.lineTo(a + 8 * Math.cos(t + .6), b + 8 * Math.sin(t + .6)); g.lineTo(a + 8 * Math.cos(t - .6), b + 8 * Math.sin(t - .6)); g.fill(); }
+  }
+}
 const STILL = matchMedia('(prefers-reduced-motion:reduce)');
 // ---- the dungeon's floor as tiles: which room or hallway each belongs to. A room meets hallways alone, and always by a door, so a walk may cross from any tile to the next
 const under = (L, x, y) => { x = Math.floor(x) - L.gx; y = Math.floor(y) - L.gy; return x >= 0 && y >= 0 && x < L.gw && y < L.gh ? L.rooms[L.grid[y * L.gw + x] - 1] : undefined; };
@@ -248,8 +305,8 @@ function lay(L, d){
   R.forEach((r, n) => { for(const [a, b, y] of r.runs || Array.from({length: r.y1 - r.y0}, (_, k) => [r.x0, r.x1, r.y0 + k])) L.grid.fill(n + 1, (y - L.gy) * L.gw + a - L.gx, (y - L.gy) * L.gw + b - L.gx); });
 }
 function maps(runs){
-  const live = runs.map(r => r[0]).filter(j => j.hero && (j.mode || 'run') === 'run'); $('#where').hidden = !live.length; for(const id in MAPS) if(!live.some(j => j.id === id)){ MAPS[id].e.remove(); delete MAPS[id]; }
-  for(const j of live){ if(!MAPS[j.id]){ MAPS[j.id] = new HeroMap(j.id); $('#maps').append(MAPS[j.id].e); } MAPS[j.id].look(j).catch(() => {}); }
+  const live = runs.map(r => r[0]).filter(j => j.hero && ['run', 'wild'].includes(j.mode || 'run')), out = live.some(j => j.mode === 'wild'); $('#where').hidden = !live.length; for(const k of document.querySelectorAll('.out')) k.hidden = !out; for(const k of document.querySelectorAll('.in')) k.hidden = live.every(j => j.mode === 'wild'); for(const id in MAPS) if(!live.some(j => j.id === id)){ MAPS[id].e.remove(); delete MAPS[id]; }
+  for(const j of live){ if(!MAPS[j.id]){ MAPS[j.id] = new (j.mode === 'wild' ? WildMap : HeroMap)(j.id); $('#maps').append(MAPS[j.id].e); } MAPS[j.id].look(j).catch(() => {}); }
 }
 for(const [id, near] of [['near', true], ['all', false]]) $('#' + id).onclick = () => { view.near = near; $('#near').setAttribute('aria-pressed', near); $('#all').setAttribute('aria-pressed', !near); for(const k in MAPS){ MAPS[k].own = null; MAPS[k].stale = true; } };
 let before = 0; requestAnimationFrame(function step(now){ const dt = Math.min(.05, (now - before) / 1000); before = now; for(const k in MAPS) MAPS[k].draw(dt); requestAnimationFrame(step); });
@@ -279,8 +336,8 @@ function draw(d){
     return [el('h2', '', r ? roundName(r) : 'Runs outside a named round', el('span', 'about', about)), el('div', 'panel', table(['Hero', 'Reached', 'Toward the next tier', 'Now', 'Condition', 'Time in this round'], n.map(x => runRow(...x))))];
   }) : [el('h2', '', 'Heroes in the dungeon'), el('div', 'panel', el('div', 'empty', 'No dungeon runs are playing.'))]));
   if(!hold) $('#hosts').replaceChildren(table(['Server', 'Runs in slots', 'Processor', 'Memory', 'Disk', 'Network'], d.hosts.map(hostRow)));
-  $('#over').replaceChildren(...d.rounds.filter(r => r.done.length).flatMap(r => [el('h2', '', `${roundName(r)} results`, el('span', 'about', `${r.done.length} of ${r.jobs.length} runs, started ${new Date(r.began * 1000).toLocaleDateString([], {month: 'short', day: 'numeric'})} ${clock(r.began)}`)),
-    el('div', 'panel', table(['Hero', 'Reached', 'Rooms, monsters, chests in that tier', 'Time in this round', 'Game clock', 'Deaths and rescues', 'Ended by'], r.done.map(j => el('tr', '', el('td', 'name nw', hero(j.hero) || j.id), el('td', 'nw', j.tier ? `Tier ${j.tier}, ${j.bosses} ${j.bosses === 1 ? 'boss' : 'bosses'} beaten` : ''), el('td', 'nw', (j.done || '').split(' ').map(x => x.replace('/', ' of ')).join(', ')), el('td', 'nw', j.wall_s ? span(j.wall_s) : ''), el('td', 'nw', j.t ? span(j.t) : ''), el('td', 'nw', j.hero ? `${j.deaths} deaths, ${j.rescues} rescues` : ''), el('td', '', ENDS[j.reason] || j.reason || j.why || 'left no last line')))))]));
+  $('#over').replaceChildren(...d.rounds.filter(r => r.done.some(j => j.hero || j.reason)).flatMap(r => [el('h2', '', `${roundName(r)} results`, el('span', 'about', `${r.done.length} of ${r.jobs.length} runs${(n => n ? ` (${n} of them single fights, not listed)` : '')(r.done.filter(j => !j.hero && !j.reason).length)}, started ${new Date(r.began * 1000).toLocaleDateString([], {month: 'short', day: 'numeric'})} ${clock(r.began)}`)),
+    el('div', 'panel', table(['Hero', 'Reached', 'Rooms, monsters, chests in that tier, or finds', 'Time in this round', 'Game clock', 'Deaths and rescues', 'Ended by'], r.done.filter(j => j.hero || j.reason).map(j => el('tr', '', el('td', 'name nw', hero(j.hero) || j.id), el('td', 'nw', j.finds !== undefined ? `Wilds, ${(m => m ? m[1].replace(/-/g, ' ') + ', ' : '')(j.id.match(/_t0_(.+)_s\d+$/))}land of tier ${j.tier}` : j.tier ? `Tier ${j.tier}, ${j.bosses} ${j.bosses === 1 ? 'boss' : 'bosses'} beaten` : ''), el('td', 'nw', j.finds !== undefined ? `${j.finds} finds, ${j.materials} kinds of thing, ${((j.walked_m || 0) / 1000).toFixed(1)} km walked` : (j.done || '').split(' ').map(x => x.replace('/', ' of ')).join(', ')), el('td', 'nw', j.wall_s ? span(j.wall_s) : ''), el('td', 'nw', j.t ? span(j.t) : ''), el('td', 'nw', j.hero ? `${j.deaths} ${j.deaths === 1 ? 'death' : 'deaths'}, ${j.rescues} ${j.rescues === 1 ? 'rescue' : 'rescues'}` : ''), el('td', '', ENDS[j.reason] || j.reason || j.why || 'left no last line')))))]));
   maps(runs);
   $('#fresh').textContent = 'Updated ' + new Date(d.now * 1000).toLocaleTimeString();
 }

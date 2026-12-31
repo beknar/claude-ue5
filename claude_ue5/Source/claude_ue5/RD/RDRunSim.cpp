@@ -1718,8 +1718,15 @@ void URDRunSim::TrialList()
 		default: break;
 		}
 	}
-	// (her summonings past the first: a tier's boss teaches them, no tome)
-	for (const FRDSpellDef& Sp : G->Spells) if (Sp.Kind == ERDSpellKind::Summon && G->HeroCanLearnSpell(Sp) && Sp.Tier <= FMath::Max(G->MaxTier, 5)) Add(TEXT("summon"), Sp.Name, Sp.Tier);
+	// (what a boss teaches her, no tome and no item: the castle's (LockedWeapons, some a tier) and the later dungeons' (LaterWeapons, one each):
+	// the Summoner's summonings, the Rogue's bolts, the Martial Artist's chi attacks; of_tier: the tier they come after)
+	if (const FRDHeroDef* H = G->FindHero(G->CurrentHero))
+	{
+		auto Earned = [&](const FRDWeaponDef& W, int32 Tier) { const bool bCall = W.bSpell && G->Spells.IsValidIndex(W.SpellIndex) && G->Spells[W.SpellIndex].Kind == ERDSpellKind::Summon; Add(bCall ? TEXT("summon") : TEXT("earned"), W.Name, Tier); };
+		for (const FRDWeaponDef& W : G->Weapons) if (W.bSpell && G->Spells.IsValidIndex(W.SpellIndex) && G->Spells[W.SpellIndex].Kind == ERDSpellKind::Summon) Earned(W, 0);
+		for (int32 K = 0; K < H->LockedWeapons.Num(); ++K) Earned(H->LockedWeapons[K], K / FMath::Max(H->UnlockPerBoss, 1) + 1);
+		for (int32 K = 0; K < H->LaterWeapons.Num(); ++K) Earned(H->LaterWeapons[K], (K + 2) * 5);
+	}
 	for (const TPair<FName, FRDSocket16>& P : G->SocketStones16) Add(TEXT("socket"), P.Key);
 	for (const FRDSecondaryDef& D : G->Secondaries) if (D.Hero == G->CurrentHero) Add(TEXT("ability"), D.Name, D.Slot);
 	// (hurt and empty with nothing taken: what comes back by itself)
@@ -1759,7 +1766,18 @@ bool URDRunSim::TrialGive(const FTrial& T, FString& Says)
 		if (I < 0) { C->AddItem(T.Name, 1); I = ByItem(T.Name); }
 		bOk = I >= 0; if (bOk) TrialWith = I;
 	}
-	else if (T.Group == TEXT("spell") || T.Group == TEXT("summon"))
+	else if (T.Group == TEXT("summon") || T.Group == TEXT("earned"))
+	{
+		// (as a boss gives it: her own list's weapon, with its clip, joins hers)
+		auto At = [&]() { return G->Weapons.IndexOfByPredicate([&T](const FRDWeaponDef& W) { return W.Name == T.Name; }); }; int32 I = At();
+		if (const FRDHeroDef* H = G->FindHero(G->CurrentHero); H && I < 0)
+		{
+			const FRDWeaponDef* W = H->LockedWeapons.FindByPredicate([&T](const FRDWeaponDef& X) { return X.Name == T.Name; }); if (!W) W = H->LaterWeapons.FindByPredicate([&T](const FRDWeaponDef& X) { return X.Name == T.Name; });
+			if (W) { G->Weapons.Add(*W); C->SyncWear(); C->UpdateManaShares(); I = At(); }
+		}
+		bOk = I >= 0; if (bOk) TrialWith = I;
+	}
+	else if (T.Group == TEXT("spell"))
 	{
 		int32 I = BySpell(T.Name);
 		if (I < 0) { for (const FRDItemDef& It : G->Items) if (It.Kind == ERDItemKind::Tome && It.Spell == T.Name) { C->AddItem(It.Name, 1); if (BySpell(T.Name) < 0) C->UseItem(It.Name); break; } if (BySpell(T.Name) < 0) C->LearnSpell(T.Name); I = BySpell(T.Name); }

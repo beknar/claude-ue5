@@ -1,25 +1,56 @@
 """Fights for the headless game (C++ RD/RDFightSim.cpp's -RDSim): the lists written, the results read. python 3, no packages.
   list <file.json> [options]            one list of fights (for a game started by hand: -RDSim=<file.json> -RDSimOut=<file>)
   jobs <jobs.json> <build> [options]    the same fights as ue_headless.py's jobs, one a hero and tier (its result: <out dir>/<id>/fights.jsonl)
+  bunkers <jobs.json> <build> [options] the bunkers' own (tiers=3+12+25 reps=20): `reps` packs of three drawn from each floor's kinds
+                                        (bunker_foes34.json's lists), and each kind of its own one, two and three at a time, four times
   table <results...>                    by hero and tier: fights, won, seconds, hit points left, dealt and taken
   same <results a> <results b>          the fights of one id and seed in both: how many ended alike to the last number
   compare <results a> <results b>       the two by hero and tier: won, seconds and damage taken, with the spread each has by chance
 options: heroes=Warrior+Mage tiers=1+3+5 reps=10 seed=1000 pack=3 seconds=75 dt=0.0333 boss=0|1 mem=4 timeout=1800 map=mistward_castle kinds=
 (kinds=A+B: a fight against each of these alone, `pack` of them; map=bunkers: a game a tier, started at that depth, so `list` takes one tier.
- (a tier's kit is balance6.json's; past tier 5 the kit of 5, the hero and her armour raised to the tier, as 868's balance29.
+ (a tier's kit is balance6.json's; past tier 5 the kit of 5, the hero and her armour raised to the tier, as 868's balance29, her weapon not:
+  that is less than a player wears there. gear=quality, always so for `bunkers`: the gear in its tier's quality (Masterwork at 11 to 15...).
+ map=bunkers without kinds= lays the castle's first tier at every depth: use `bunkers`.
  results: a .jsonl file or a folder, searched whole)"""
-import base64, json, math, os, sys
+import base64, json, math, os, random, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 BAL = json.load(open(os.path.join(HERE, "..", "..", "claude_ue5", "SourceArt", "mistward", "balance6.json"), encoding="utf-8"))
 HEROES = ["Warrior", "Mage", "Warlock", "Rogue", "MartialArtist", "Summoner"]
 EXE = "claude_ue5/Binaries/Linux/claude_ue5"
+ART = os.path.join(HERE, "..", "..", "claude_ue5", "SourceArt")
 
 
 def options(a):
-    o = {"heroes": "+".join(HEROES), "tiers": "1+2+3+4+5", "reps": "10", "seed": "1000", "pack": "3", "seconds": None, "dt": "0.0333333", "boss": "0", "mem": "4", "timeout": "1800", "map": "mistward_castle", "kinds": ""}
+    o = {"heroes": "+".join(HEROES), "tiers": "1+2+3+4+5", "reps": "10", "seed": "1000", "pack": "3", "seconds": None, "dt": "0.0333333", "boss": "0", "mem": "4", "timeout": "1800", "map": "mistward_castle", "kinds": "", "gear": "plain"}
     for x in a:
         k, eq, v = x.partition("="); assert eq and k in o, f"no such option: {x}"; o[k] = v
     return o
+
+
+def quality_kit(h, t):
+    """what she would wear at the game's tier t: the kit of the castle's tier it repeats, each thing in its quality, every tome she has learned by then"""
+    q, k, K = (t - 1) // 5, (t - 1) % 5 + 1, BAL["kits"].get(h, {}); a = dict(K.get(str(k), {}))
+    if q:
+        w = json.load(open(os.path.join(ART, "balance", "tier25.json"), encoding="utf-8"))["qualities"][q - 1] + " "
+        a.update({f: w + a[f] for f in ("weapon", "armour", "shield") if a.get(f)}); a["rings"] = [w + x for x in a.get("rings", [])]
+        a["tomes"] = list(dict.fromkeys(x for i in "12345" for x in K.get(i, {}).get("tomes", [])))
+        if K.get("5", {}).get("slash"): a["slash"] = K["5"]["slash"]
+    return {f: v for f, v in a.items() if v and (f != "slash" or h == "Warrior")}
+
+
+def bunkers(o):
+    F = json.load(open(os.path.join(ART, "list34", "bunker_foes34.json"), encoding="utf-8")); own = [k["name"] for k in F["kinds"]]
+    raiders = sorted(set(re.findall(r'"(Raider_\w+32_\d)"', open(os.path.join(ART, "list32", "raiders_measured.json"), encoding="utf-8").read()))); out = []
+    for h in o["heroes"].split("+"):
+        assert h in HEROES, h
+        for t in map(int, o["tiers"].split("+")):
+            one = lambda n, ks, p, s, r: {"id": f"{h}_t{t}_{n}", "kinds": ks, "hero": h, "tier": t, "pack": p, "boss": False, "seconds": float(o["seconds"] or BAL["trial"]["seconds"]),
+                                          "spawn_m": BAL["trial"]["spawn_m"], "seed": s, "reps": r, "kit": quality_kit(h, t), "potions": BAL["potions"][str(min(t, 5))]}
+            for floor, key in (("upper", "kinds_first"), ("lower", "kinds_deep")):
+                ns = [x for a, b, n in (ln.split("|")[:3] for ln in F[key]) if int(a) <= t <= int(b) for y in n.split(",") for x in ([r for r in raiders if r.startswith(y[:-1])] if y.endswith("*") else [y])]
+                R = random.Random(f"{floor}{t}"); out += [one(floor, [R.choice(ns) for _ in range(3)], 3, int(o["seed"]) + i, 1) for i in range(int(o["reps"]))]
+            out += [one(f"{k}_x{p}", [k], p, int(o["seed"]), 4) for k in own for p in (1, 2, 3)]
+    return out
 
 
 def fights(o):
@@ -29,7 +60,7 @@ def fights(o):
         for t in map(int, o["tiers"].split("+")):
             k = str(min(t, 5)); kit = {a: b for a, b in BAL["kits"].get(h, {}).get(k, {}).items() if a != "slash" or h == "Warrior"}   # (only she takes slashes: 870)
             for n in (o["kinds"].split("+") if o["kinds"] else [""]): out.append({"id": f"{h}_t{t}{'_' + n if n else ''}{'_boss' if boss else ''}", **({"kinds": [n]} if n else {}), "hero": h, "tier": t, "pack": int(o["pack"]), "boss": boss, "seconds": secs, "spawn_m": BAL["trial"]["spawn_m"],
-                        "seed": int(o["seed"]), "reps": int(o["reps"]), "kit": kit, "potions": BAL["potions"][k]})
+                        "seed": int(o["seed"]), "reps": int(o["reps"]), "kit": quality_kit(h, t) if o["gear"] == "quality" else kit, "potions": BAL["potions"][k]})
     return out
 
 
@@ -92,12 +123,18 @@ def main():
     if len(a) < 2: print(__doc__); return 2
     if a[0] == "table": return table(a[1])
     if a[0] in ("same", "compare"): return {"same": same, "compare": compare}[a[0]](a[1], a[2])
-    o = options(a[3 if a[0] == "jobs" else 2:]); fs = fights(o)
+    if a[0] == "bunkers": o = options(["tiers=3+12+25", "reps=20", "map=bunkers", *a[3:]]); fs = bunkers(o)
+    else: o = options(a[3 if a[0] == "jobs" else 2:]); fs = fights(o)
     if a[0] == "list": assert o["map"] != "bunkers" or "+" not in o["tiers"], "map=bunkers: one tier a list (the game is started with -RDBunkerTier34=<it>)"; json.dump({"dt": float(o["dt"]), "fights": fs}, open(a[1], "w", encoding="utf-8"), ensure_ascii=False, indent=1); print(f"{sum(f['reps'] for f in fs)} fights"); return 0
-    jobs = []
-    for f in fs:
-        b = base64.b64encode(json.dumps({"dt": float(o["dt"]), "fights": [f]}, ensure_ascii=False, separators=(",", ":")).encode()).decode()
-        jobs.append({"id": f["id"], "build": a[2], "exe": EXE, "timeout": int(o["timeout"]), "mem_gb": int(o["mem"]),
+    jobs = []; lots = [[f] for f in fs]
+    if a[0] == "bunkers":   # (six to a job: a list too long for a command line loses its end)
+        by_t = {}
+        for f in fs: by_t.setdefault((f["hero"], f["tier"]), []).append(f)
+        lots = [v[i:i + 6] for v in by_t.values() for i in range(0, len(v), 6)]
+    for n, lot in enumerate(lots):
+        f = lot[0]
+        b = base64.b64encode(json.dumps({"dt": float(o["dt"]), "fights": lot}, ensure_ascii=False, separators=(",", ":")).encode()).decode()
+        jobs.append({"id": f["id"] if len(lot) == 1 else f"{f['hero']}_t{f['tier']}_{n}", "build": a[2], "exe": EXE, "timeout": int(o["timeout"]), "mem_gb": int(o["mem"]),
                      "args": ["claude_ue5", f"/Game/RandomDungeon/Maps/{o['map']}?Hero={f['hero']}", "-nullrhi", "-nosound", "-unattended", "-RDNoCover", "-SaveToUserDir",
                               "-abslog=@JOB@/game.log", *([f"-RDBunkerTier34={f['tier']}"] if o["map"] == "bunkers" else []), f"-RDSimB64={b}", "-RDSimOut=@JOB@/fights.jsonl"]})
     json.dump(jobs, open(a[1], "w", encoding="utf-8"), indent=1); print(f"{len(jobs)} jobs, {sum(f['reps'] for f in fs)} fights"); return 0

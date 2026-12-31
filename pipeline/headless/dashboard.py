@@ -5,7 +5,8 @@ SAMPLER below runs on the server from its standard input, leaves no file there a
 answered to this machine only, or with lan= to the machines of that network too (no password: it can only be read). Ctrl+C ends it. python 3, no packages
 The maps: a dungeon's rooms are the same for every hero of one seed. They are kept in claude_ue5/Saved/headless/maps, written from the runs' own "map" lines
 (a set of rooms as she comes to it) or, the whole dungeon at once, from a run of run_jobs.py's mode=map; the way she went is their "trail" lines'. A run of a build
-before 2026-12-28 22:00 has neither: its map shows the rooms she entered and the shortest walk between them"""
+before 2026-12-28 22:00 has neither: its map shows the rooms she entered and the shortest walk between them. Out of doors (run_jobs.py's mode=wild) there are no
+rooms: the map is the ground within 25 m of her way, with what she found, where she fell and the land's names; the land itself is not written by a run"""
 import re, collections, glob, http.server, ipaddress, json, os, socket, subprocess, sys, threading, time, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import ue_headless
@@ -34,7 +35,7 @@ def counters():
     for u in us: o["job"][u[6:-8]] = int(pairs(CG + u + "/cpu.stat").get("usage_usec", 0))
     return o
 class Run:          # (what a job's run.jsonl has said so far: read on from where the last look ended)
-    def __init__(s, i): s.i, s.at, s.rest, s.n, s.d, s.done, s.since, s.heard = i, 0, b"", collections.Counter(), {"id": i}, None, 0, None; s.sent, s.maps, s.path, s.rooms, s.in_ = 0, [], [], [], None
+    def __init__(s, i): s.i, s.at, s.rest, s.n, s.d, s.done, s.since, s.heard = i, 0, b"", collections.Counter(), {"id": i}, None, 0, None; s.sent, s.maps, s.path, s.rooms, s.in_, s.marks = 0, [], [], [], None, []
     def look(s):
         try:
             with open("jobs/%s/run.jsonl" % s.i, "rb") as f: f.seek(s.at); b = f.read(8 << 20)
@@ -44,6 +45,7 @@ class Run:          # (what a job's run.jsonl has said so far: read on from wher
             try: e = json.loads(l)
             except ValueError: continue
             k = e.get("ev"); s.n[k] += 1; d["t"], d["tier"] = e.get("t"), e.get("tier")
+            if d.get("mode") == "wild": s.wild(k, e)
             if k == "start": d.update({q: e.get(q) for q in ("hero", "seed", "mode", "map", "difficulty", "tiers", "tier_share", "wall_minutes", "open_tiers", "deaths_cap", "land", "biome", "minutes")})
             elif k == "at":
                 d.update({q: e.get(q) for q in ("hp", "deaths", "done", "goal", "doing", "wall_s")})
@@ -59,11 +61,17 @@ class Run:          # (what a job's run.jsonl has said so far: read on from wher
             elif k == "fight": s.n["kills"] += e.get("kills") or 0; s.go(e)
             elif k == "end": d["end"] = e.get("reason")
         d["quiet_s"] = time.monotonic() - s.heard if s.heard else 0; d.update(rescues=s.n["rescue"], crafts=s.n["made"], kills=s.n["kills"]); return d
+    def wild(s, k, e):          # (what the map of the wilds shows beside her way: [kind, seconds, x, y in metres, words]; a death is where her way had come to)
+        t = round(e.get("t") or 0)
+        if k in ("item", "at") and e.get("biome"): s.marks.append(["found" if k == "item" else "land", t, e.get("x"), e.get("y"), [e.get("got"), e.get("from")] if k == "item" else e["biome"]])
+        elif k == "trail" and e.get("p"): s.here = [round(v / 100) for v in e["p"][-2:]]
+        elif k == "death": s.marks.append(["fell", t] + getattr(s, "here", [None, None]) + [", ".join(e.get("foes") or [])])
+        elif k == "travel": s.marks.append(["travel", t, None, None, [e.get("town"), e.get("km")]])
     def go(s, e):          # (a room she is in: a new one, or one she fought in)
         r = [e.get("set"), e.get("room"), round(e.get("t") or 0)]
         if (r[1] or 0) >= 0 and r[:2] != s.in_: s.in_ = r[:2]; s.rooms.append(r)
     def news(s):          # (what the map has not been told yet; part 0 begins it anew)
-        o = {"part": s.sent, "maps": s.maps, "path": s.path, "rooms": s.rooms}; s.maps, s.path, s.rooms = [], [], []; s.sent += 1; return o
+        o = {"part": s.sent, "maps": s.maps, "path": s.path, "rooms": s.rooms, "marks": s.marks}; s.maps, s.path, s.rooms, s.marks = [], [], [], []; s.sent += 1; return o
 runs, last = {}, counters(); time.sleep(1.0)
 while True:
     c = counters(); dt = max(0.2, c["t"] - last["t"]); m = {k: int(v) for k, v in pairs("/proc/meminfo").items()}; conf = pairs("host.conf", "="); v = os.statvfs("."); rate = lambda k: max(0, c[k] - last[k]) / dt / 1e6
@@ -103,9 +111,9 @@ def learn(key, maps):          # (under LOCK: sets of rooms not known yet, kept)
 def take(j):          # (under LOCK: a job's news put with what is known of it)
     n = j.pop("news", None); key = f"{j.get('map')}_s{j.get('seed')}"; j["layout"] = key
     if n is None: return
-    if n["part"] == 0 or j["id"] not in TRACKS: TRACKS[j["id"]] = {"born": time.time(), "path": [], "rooms": []}
-    t = TRACKS[j["id"]]; t["path"] += n["path"]; t["rooms"] += n["rooms"]
-    if j.get("seed") is not None: learn(key, n["maps"])
+    if n["part"] == 0 or j["id"] not in TRACKS: TRACKS[j["id"]] = {"born": time.time(), "path": [], "rooms": [], "marks": []}
+    t = TRACKS[j["id"]]; t["path"] += n["path"]; t["rooms"] += n["rooms"]; t["marks"] += n["marks"]
+    if j.get("seed") is not None and j.get("mode") != "wild": learn(key, n["maps"])
 
 
 def ended(folder):          # (what a finished run says at its end: the last lines of its run.jsonl, read once; of a run that only wrote the dungeon's map, all of it)
@@ -128,7 +136,7 @@ def ended(folder):          # (what a finished run says at its end: the last lin
             for l in f.read().decode("utf-8", "replace").splitlines():
                 try: e = json.loads(l)
                 except ValueError: continue
-                if e.get("ev") == "at": d["done"] = e.get("done"); last = e
+                if e.get("ev") == "at": d.update({k: e[k] for k in ("done", "finds", "materials", "walked_m") if k in e}); last = e
                 if e.get("ev") == "end": d.update({k: e.get(k) for k in ("hero", "seed", "tier", "reason", "deaths", "rescues")}, bosses=len(e.get("bosses") or []))
                 if e.get("ev") == "done": d.update(wall_s=e.get("wall_s"), t=e.get("t"), why=e.get("why"))
     if "wall_s" not in d and last:          # (stopped by hand: it wrote no end; its last line says how far she was)
@@ -138,9 +146,9 @@ def ended(folder):          # (what a finished run says at its end: the last lin
     return d
 
 
-def rounds():          # (the newest three: ue_headless.py writes one file each)
-    out = []
-    for p in sorted(glob.glob(os.path.join(ue_headless.ROUNDS, "*.json")), key=os.path.getmtime)[-3:]:
+def rounds(live):          # (the newest three and those with a job playing (their stamps): ue_headless.py writes one file each)
+    out = []; ps = sorted(glob.glob(os.path.join(ue_headless.ROUNDS, "*.json")), key=os.path.getmtime)
+    for p in [p for p in ps if p in ps[-3:] or os.path.basename(p)[:-5] in live]:
         try:
             with open(p, encoding="utf-8") as f: r = json.load(f)
         except (OSError, ValueError): continue
@@ -169,17 +177,20 @@ def follow(s):
 
 
 def state():
-    now = time.time(); rs = rounds()
+    now = time.time()
+    with LOCK: live = {j["id"].split(".")[-2] for s in HOSTS if s["now"] for j in s["now"]["jobs"] if j["id"].count(".") > 1}
+    rs = rounds(live)
     with LOCK:
         return {"now": now, "every": EVERY, "rounds": rs, "hosts": [{"ip": s["h"]["ip"], "storage": not s["h"].get("runs"), "ok": now - s["seen"] < 4 * EVERY, "age": now - s["seen"] if s["seen"] else None,
                                                                           "why": s["why"], "hist": list(s["hist"]), "s": s["now"]} for s in HOSTS]}
 
 
-def track(q):          # (?id=<job>&born=<of what the page has>&p=<numbers of her way it has>&r=<rooms it has>: the rest)
+def track(q):          # (?id=<job>&born=<of what the page has>&p=<numbers of her way it has>&r=<rooms it has>&m=<marks it has>: the rest)
     with LOCK:
         t = TRACKS.get(q.get("id"))
         if not t: return {}
-        same = q.get("born") == str(t["born"]); p, r = (int(q.get(k) or 0) if same else 0 for k in ("p", "r")); return {"born": str(t["born"]), "p": p, "r": r, "path": t["path"][p:], "rooms": t["rooms"][r:]}
+        same = q.get("born") == str(t["born"]); p, r, m = (int(q.get(k) or 0) if same else 0 for k in ("p", "r", "m"))
+        return {"born": str(t["born"]), "p": p, "r": r, "m": m, "path": t["path"][p:], "rooms": t["rooms"][r:], "marks": t["marks"][m:]}
 
 
 def sets(q):          # (?key=<layout>&n=<sets the page has>: all of them once there are more)

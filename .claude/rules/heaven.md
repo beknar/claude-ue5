@@ -317,3 +317,5 @@ The city is a wilderness town on `brokenspire` with the modern plan (`FRDWildTow
 - **A long time step goes past a line**: a car far from her steps seldom, a slow frame is half a second: at 4 m/s it went 2 m on, over its stop line on red, though it was braking rightly. Move it by no more than the room it has.
 - **A new thing under an old tag is counted as the old one**: passengers beside car drivers wear the bus riders' tag, and a car passing an empty bus was "riders in an empty bus". Ask whose it is by the nearest vehicle.
 - **A mirror is part of a car's box**: a limit of 215 cm for a car's width was a body's, and every car measured with its mirrors failed it.
+
+- **A camera of the test's own can stand in a house**: pictures of the passing cars showed a wall. Trace from the thing to the camera's place first and come nearer if something is met.

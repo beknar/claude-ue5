@@ -94,7 +94,7 @@ C++: `RD/RDGuns34.cpp` the guns and the treasure's draws (its hooks: the attack 
 - `868 bunkerloot34 -lv bunkers`: the containers and draws at three depths and with the castle's rules, the set, the charms, the wraps, the anvil.
 - `868 bunkercars34 -lv bunkers`: the hall at three depths, each vehicle 40 s against her on foot with its footprint read at every frame, her refuge and way out, the weak places, every hero, its end and its wreck kept.
 - `868 bunkerfoes34 -lv bunkers`: every tier's kinds and boss, each of the eight seen, walking, striking or shooting, hurt and dead with its lowest point read; the shield, the burst, the gun's turn, the brute.
-- The headless fights against each kind: `fight_jobs.py list <file> heroes=Warrior tiers=12 map=bunkers kinds=Bunker_Dweller34+...`, the game started on the map `bunkers` with `-RDBunkerTier34=12` ([headless.md](../headless.md)).
+- The headless fights: `fight_jobs.py bunkers <jobs.json> <build>`, packs drawn from each floor's kinds and each of the eight one, two and three at a time ([headless.md](../headless.md)).
 - `package_mistward.ps1`'s run `bunker`.
 
 ## Measured
@@ -121,12 +121,32 @@ C++: `RD/RDGuns34.cpp` the guns and the treasure's draws (its hooks: the attack 
 
 In Blender, over every frame of every clip of the eight kinds: `SourceArt/list34/bunkerfoes34.json`.
 
+## Its fights
+
+2,448 fights without a picture on the servers (2026-12-30, build `wild34b`; the Martial Artist's and the Summoner's 816 played again as `wild34d`): each hero at the game's tiers 3, 12 and 25, in the gear of that tier's quality, played by autoplay in the bunker's first hall, 75 seconds at most. Won, of 20 packs of three drawn at random from the floor's own kinds, and the hit points she had left on average:
+
+| Floor, tier | Warrior | Mage | Warlock | Rogue | Martial Artist | Summoner |
+|---|---|---|---|---|---|---|
+| Upper, 3 | 17, 68 % | 19, 74 % | 19, 80 % | 19, 77 % | 19, 73 % | 20, 78 % |
+| Upper, 12 | 19, 69 % | 19, 74 % | 19, 69 % | 17, 80 % | 19, 75 % | 20, 86 % |
+| Upper, 25 | 20, 78 % | 20, 85 % | 20, 84 % | 20, 99 % | 20, 88 % | 20, 95 % |
+| Lower, 3 | 18, 73 % | 17, 68 % | 18, 64 % | 16, 78 % | 18, 76 % | 20, 84 % |
+| Lower, 12 | 17, 72 % | 15, 60 % | 19, 83 % | 17, 73 % | 19, 77 % | 19, 81 % |
+| Lower, 25 | 20, 78 % | 19, 75 % | 20, 82 % | 20, 76 % | 20, 84 % | 20, 78 % |
+
+- **678 of 720 packs won (94 %)**: a bunker is harder than the castle's halls (every pack of three there was won) and no hero is shut out of it. Of the 42 others she fell in 11; in 31 the 75 seconds were over before the last foe was. The lower floor is harder than the upper at tiers 3 and 12; at 25 nearly every pack is won.
+- **Alone, each of the eight is beaten every time**, by every hero at every tier.
+- **The Warden is the hardest**: of 102 packs with one in it 21 were not won, about half of all that were not. Two at a time cost the Warrior and the Rogue a fight now and then; three at tier 12 beat the Warrior every time and the Martial Artist in three fights of four (at tier 3 too), and time ran out on the Rogue. A blow from before him loses four fifths, and autoplay does not walk round him: a player who does will fare better.
+- **Three sentry guns at once** are the Summoner's end at every tier, the Mage's at 3 and 12, the Warrior's at 12: they shoot from 24 m, and autoplay stands in the open. One gun is no danger; two beat the Mage in three fights of four at tier 12.
+- **With what the castle's bosses teach them**: in the first set the Martial Artist and the Summoner had none of it at tier 3 (at 12 and 25 they had all of it). Played again with it, they won as many packs (77 of 80), the Martial Artist with more hit points left, and the Summoner called 346 summons where she had called 55.
+- An earlier set of 1,224 fights the same day is not used: its packs were the castle's first tier at every depth, and past tier 5 the gear was plain.
+
 ## Known
 
 - Two of the same gun share one magazine, and a gun sold or broken forgets what was in it.
 - The left stick pressed in is also the run's button on a pad: whether the two get in each other's way has not been looked at.
 - A short blade does not reach the war rig's engine past its plough, nor its cab; on the buggy, the driver sits before the engine. Its wheels it reaches; a shot reaches the others by the point it hits (not tried here).
-- The strength of its kinds and vehicles against each hero has been set by the tiers' rule and not yet by fights of the headless farm (PR 10b).
+- Three sentry guns at once, or three wardens at tier 12, beat half the heroes or more ("Its fights"). The strength of its vehicles has been set by the tiers' rule, not by fights played.
 - The voices of its kinds were chosen by name and measure: nobody has listened to them.
 - The Shock Wraps have no mesh of their own: they are seen in the inventory only.
 - The maps and the notices name the rooms as a bunker's ("Mess hall", "Interrogation room", "Morgue"; `RoomName34`); not looked at in a picture.

@@ -67,3 +67,12 @@ paths:
 
 - **A package run stopped from outside leaves `DefaultEngine.ini` changed**: `package_mistward.ps1` sets the packaged game's start map and game mode for the cook and puts them back in its `finally`, which a killed process never runs; the next run then refuses ("no GameDefaultMap / GlobalDefaultGameMode to set"). Look at `git diff claude_ue5/Config/DefaultEngine.ini` after stopping one and put the two lines back (`L_Fig4_Meadow`, `BP_Fig4GameMode`).
 - **PowerShell hands `$null` to a Windows call as an empty string**: `FindWindow($null, "Wait for ZenServer?")` asked for a window of class "" and never found the dialog, so `editor.ps1`'s launch hung behind it. Pass `[NullString]::Value`.
+
+## The list of 2026-12-28 (list 34)
+
+- **A texture's new size limit is seen after a restart**: the asset registry keeps the old size tag in the session that changed it (`987 texsize`). Count what is left from a fresh editor.
+- **The uncooked game started off screen must open a map with a hero**: `/Game/RandomDungeon/Maps/mistward_castle_select` with the start switches, as the package does. Its first run at a new place can stall on loading; repeat it before reading a frame rate.
+- **`git apply --unidiff-zero` lays a hunk at the line number given**, wherever that is by now: a hunk landed in another function and compiled. Read the diff after it, or copy whole files.
+- **A cherry-pick can bring its neighbour's block with it** without a conflict: compare the result with the file it should equal.
+- **One run of a new measuring script before five are queued**: five queued runs of a script with a wrong path gave five empty files.
+- **Try each switch in a session of its own when the first try changes the next**: a textures' pool that fills over a session made every later switch look slower.

@@ -284,7 +284,9 @@ void URDFightSim::Tick(float Dt)
 		}
 		for (const FName T : F.Tomes) { C->AddItem(FName(*(TEXT("Tome of ") + T.ToString())), 1); if (!C->KnowsSpell(T)) Notes.Add(TEXT("spell not learned: ") + T.ToString()); }
 		const FRDHeroDef* H = G->Heroes.FindByPredicate([&F](const FRDHeroDef& X) { return X.Name == F.Hero; });
-		if (Lt > 1 && Lt <= 5 && H && H->LockedWeapons.Num() > 0) G->UnlockHeroWeapons(H->UnlockPerBoss * (Lt - 1));
+		// (what the castle's bosses taught her: in a bunker, whose first tier is any tier of the game's, by the game's own)
+		const int32 Had = G->bBunker34 ? FMath::Min(F.Tier, 5) : Lt;
+		if (Had > 1 && Had <= 5 && H && H->LockedWeapons.Num() > 0) G->UnlockHeroWeapons(H->UnlockPerBoss * (Had - 1));
 		if (bFar && !F.Armour.IsNone())
 		{
 			// (the gear of that tier: her worn armour's kind taken at it, as 868's b29_fight)
