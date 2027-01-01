@@ -4524,7 +4524,8 @@ def step_tier25():
     # (the loot: the start set and a tier-2 set, over 40 session seeds)
     g.debug_clear_section(S0, 0, g.get_start_room_center()); yield from wait(0.5)
     S2 = I2(1, 0); g.generate_section_now(S2); yield from built(S2)
-    IT = {str(i.name): list(i.tiers) for i in g.get_editor_property("items")}
+    # (a recipe is found from its lowest tier on, by rule (RecipeOfTier14, the list of 2026-11-16): not one of the tiers it is made for)
+    IT = {str(i.name): ([t for t in range(min(i.tiers), 100)] if str(i.kind).split(".")[-1].split(":")[0].strip("<> ").startswith("RECIPE") and list(i.tiers) else list(i.tiers)) for i in g.get_editor_property("items")}
     SL = {str(s.name): s.slot for s in g.get_editor_property("spells")}
     seed0 = g.get_editor_property("session_seed")
     loot = {}
@@ -6226,7 +6227,8 @@ def step_tables14():
     res = {}
     try:
         kinds = {str(i.name): str(i.kind) for i in g.get_editor_property("items")}
-        def is_pot(n): return any(k in kinds.get(n, "") for k in ("HEALING", "MANA", "SPEED"))
+        made = {str(x) for x in g.get_editor_property("anvil_made16")}          # (the caves' linings: worked at the anvil whatever their kind)
+        def is_pot(n): return n not in made and any(k in kinds.get(n, "") for k in ("HEALING", "MANA", "SPEED"))
         def is_scr(n): return "SCROLL" in kinds.get(n, "")
         al = list(g.get_all_tables14("Alchemist")); li = list(g.get_all_tables14("Librarian"))
         res["switch"] = g.get_editor_property("tables14"); res["alchemist_tables"] = len(al); res["librarian_tables"] = len(li)
@@ -15291,7 +15293,7 @@ def step_traps35():
             # (a monster come in from another room that springs it first: once more)
             for _ in range(3):
                 o = yield from trial_(n, **kw)
-                if any(sum(v) for v in o["did"].values()): break
+                if any(sum(v) for v in o["did"].values()) and not (o["sprung"] and min(o["at_her_cm"]) > kw.get("d", 420.0) - 40): break
                 g.debug_clear_section(I2(0, 0), 0, g.get_start_room_center()); yield from wait(0.8)
             return o
         def trial_(n, coat=None, y=None, d=420.0, two=True, pic=None, sb=0.0):
@@ -15321,9 +15323,14 @@ def step_traps35():
         res["low"] = yield from trial("Spike Trap I"); res["wall"] = (yield from trial(top("Ram Plate"), y=wy, d=300.0, two=False, sb=wb)) if wy is not None else None
         res["coated"] = yield from trial(top("Spike Trap"), coat="Creeping Nightshade V"); res["coated_mist"] = yield from trial(top("Venom Mist"), coat="Cold Sap V")
         # ---- four at a time; the fifth stays in the bag; let them lie: a restart takes them up
-        yield from l35_clear(ms); c.add_item("Jaw Snare I", 5); u = []
-        for k in range(5): put(spot(-300 + 160 * k), yw); yield from wait(0.9); u.append(bool(c.use_item("Jaw Snare I")))
-        res["four"] = {"laid": u, "left": c.get_item_count("Jaw Snare I"), "says": str(c.message), "waiting": sum(1 for l in lines() if l[1] in "01")}; shot("traps35_four", "1280x720"); yield from rwait(0.8)
+        for try_ in range(4):          # (a monster come in from another room springs one: once more)
+            yield from l35_clear(ms); c.add_item("Jaw Snare I", 5 - c.get_item_count("Jaw Snare I")); u = []
+            for k in range(5): put(spot(-300 + 160 * k), yw); yield from wait(0.9); u.append(bool(c.use_item("Jaw Snare I")))
+            res["four"] = {"laid": u, "left": c.get_item_count("Jaw Snare I"), "says": str(c.message), "waiting": sum(1 for l in lines() if l[1] in "01")}
+            if (res["four"]["waiting"] == 4 and u == [True] * 4 + [False]) or try_ == 3: break
+            for t_ in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDTrapLaid35): t_.destroy_actor()
+            g.debug_clear_section(I2(0, 0), 0, g.get_start_room_center()); yield from wait(0.8)
+        res["four"]["tries"] = try_ + 1; shot("traps35_four", "1280x720"); yield from rwait(0.8)
         # ---- made at the anvil
         rc = {str(r.item): r for r in g.get_editor_property("recipes")}; n = "Fire Pot I"
         for pt in rc[n].get_editor_property("parts"): c.add_item(pt.get_editor_property("any_of")[0], pt.get_editor_property("count"))
@@ -15332,9 +15339,21 @@ def step_traps35():
         # ---- a boss: not moved by a Displacer, thrown a third as far
         b = yield from l35_boss(); res["boss"] = {"there": b is not None}
         if b:
-            p_ = b.get_actor_location(); y = b.get_actor_rotation().yaw; rad = b.capsule_component.get_scaled_capsule_radius(); sf = g.section_floor_z(g.world_to_section(p_)); put(V(p_.x + math.cos(math.radians(y)) * (rad + 190), p_.y + math.sin(math.radians(y)) * (rad + 190), sf), y + 180); c.set_health(c.get_max_health())
+            p_ = b.get_actor_location(); rad = b.capsule_component.get_scaled_capsule_radius(); sf = g.section_floor_z(g.world_to_section(p_)); y = None
+            # (on whichever side of it there is open floor for her: before its face stood a wall once, and she fell past it)
+            for k_ in range(0, 360, 20):
+                y_ = b.get_actor_rotation().yaw + k_; q_ = V(p_.x + math.cos(math.radians(y_)) * (rad + 190), p_.y + math.sin(math.radians(y_)) * (rad + 190), sf); f_ = hit_of24(V(q_.x, q_.y, sf + 150), V(q_.x, q_.y, sf - 60), (b,))
+                far_ = V(p_.x + math.cos(math.radians(y_)) * (rad + 300), p_.y + math.sin(math.radians(y_)) * (rad + 300), sf + 90)
+                if f_ and abs(f_[2] - 150) < 15 and not hit_of24(V(p_.x, p_.y, sf + 90), far_, (b,)): y = y_; break
+            res["boss"]["side"] = y; y = b.get_actor_rotation().yaw if y is None else y; put(V(p_.x + math.cos(math.radians(y)) * (rad + 190), p_.y + math.sin(math.radians(y)) * (rad + 190), sf), y + 180); c.set_health(c.get_max_health())
+            stand_ = (G["pawn"].get_actor_location(), G["pawn"].get_actor_rotation().yaw); home_ = b.get_actor_location()
             for n in ("Displacer V", "Ram Plate V"):
-                yield from wait(0.8); c.add_item(n, 1); p0 = b.get_actor_location(); ok = bool(c.use_item(n)); says = str(c.message); st_ = [round(c.get_health()), bool(c.is_attacking()), c.get_item_count(n), round(G["pawn"].get_actor_location().z - sf)]; yield from wait(2.4); L = [l for l in lines() if l[0] == n]; res["boss"][n] = {"laid": ok, "says": says, "state": st_, "did": L[-1][6] if L else "", "moved_cm": round(dist2(p0, b.get_actor_location()))}
+                for try_ in range(4):          # (it walks round one now and then: both set back where they stood, and once more)
+                    b.set_actor_location(home_, False, True); G["pawn"].set_actor_location(stand_[0], False, True); G["pawn"].set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=stand_[1]), True); c.set_health(c.get_max_health())
+                    yield from wait(0.8); c.add_item(n, 1); p0 = b.get_actor_location(); ok = bool(c.use_item(n)); says = str(c.message); st_ = [round(c.get_health()), bool(c.is_attacking()), c.get_item_count(n), round(G["pawn"].get_actor_location().z - sf)]; yield from wait(2.4); L = [l for l in lines() if l[0] == n]; res["boss"][n] = {"laid": ok, "says": says, "state": st_, "did": L[-1][6] if L else "", "moved_cm": round(dist2(p0, b.get_actor_location()))}
+                    res["boss"][n]["tries"] = try_ + 1
+                    if res["boss"][n]["did"]: break
+                    for t_ in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDTrapLaid35): t_.destroy_actor()
         # ---- autoplay: a bag of each, its own fights
         c = yield from restart("Rogue"); g = G["gen"]; res["taken_up"] = len(list(g.get_trap_lines35())); quiet(False); g.set_editor_property("autoplay_ignore_player", True)
         for n in ("Adder Venom II", "Creeping Nightshade II", "Drowsing Poppy II"): c.add_item(n, 3)
@@ -15476,7 +15495,7 @@ def step_group35():
             yield from wait(0.25); t = min(ms, key=lambda m: dist2(m.get_actor_location(), G["pawn"].get_actor_location())); h0 = sum(hp(m) for m in ms); c.set_health(c.get_max_health()); c.cast_spell_now(wi, t); yield from wait(1.6 + (s.duration + 1.0 if str(s.kind).split(".")[-1].split(":")[0] not in ("NOVA", "LASH", "REND", "CORPSE", "APOCALYPSE") else 0.0)); return round(h0 - sum(hp(m) for m in ms), 1)
         for n in ["Fire Bolt", "Dark Fire"] + list(J["group"]):
             if n not in ix: res["spells"][n] = None; continue
-            c.learn_spell(n); yield; o = res["spells"][n] = {"slot": sp[ix[n]].slot, "mana": sp[ix[n]].mana, "cooldown": sp[ix[n]].cooldown}
+            c.learn_spell(n); yield; o = res["spells"][n] = {"slot": sp[ix[n]].slot, "mana": sp[ix[n]].mana, "cooldown": sp[ix[n]].cooldown, "ticks": sp[ix[n]].duration > 0}          # (ticks: one blow in ten more or less by when the picture falls)
             o["eight"] = yield from once(n, 8, 1); o["eight_before"] = yield from once(n, 8, 0); o["one"] = yield from once(n, 1, 1); o["one_before"] = yield from once(n, 1, 0)
     except Exception as e_:
         import traceback
@@ -15487,7 +15506,7 @@ def step_group35():
         except Exception: pass
     S_ = {n: o for n, o in res["spells"].items() if o}; fb = (S_.get("Fire Bolt") or {}).get("eight", 0); rnd = ("Meteor Storm", "Starfall", "Corpse Explosion")          # (where they fall, and which corpse, is drawn)
     res["stronger"] = {n: round(o["eight"] / max(o["eight_before"], 0.1), 2) for n, o in S_.items()}; res["against_fire"] = {n: round(o["eight"] / max(fb, 0.1), 2) for n, o in sorted(S_.items(), key=lambda e: e[1]["slot"])}
-    conds = {"no_error": "error" not in res, "all": len(S_) >= 18, "stronger_by_group": all(res["stronger"][n] > 1.1 for n in S_ if n in J["group"] and n not in rnd), "one_the_same": all(abs(o["one"] - o["one_before"]) <= 0.06 * max(o["one_before"], 1) for n, o in S_.items() if n not in rnd),
+    conds = {"no_error": "error" not in res, "all": len(S_) >= 18, "stronger_by_group": all(res["stronger"][n] > 1.1 for n in S_ if n in J["group"] and n not in rnd), "one_the_same": all(abs(o["one"] - o["one_before"]) <= (0.12 if o["ticks"] else 0.06) * max(o["one_before"], 1) for n, o in S_.items() if n not in rnd),
         "later_beat_fire": all(res["against_fire"][n] > 1.0 for n in S_ if n in J["group"])}
     res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("group35", not res["failed"], **res)
 

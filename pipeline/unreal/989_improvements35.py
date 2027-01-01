@@ -294,11 +294,31 @@ def wraps_fn():
     return fn
 
 
+_L11 = {}
+def looks11():
+    # (the list of 2026-11-11's looks of Starfall, Singularity and Soul Rend: 910 makes the first two again from Meteor Storm and Void Rift, and
+    # 868 spells11 had failed since somebody ran it without 918 after it)
+    if not _L11:
+        with open(os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), "SourceArt", "balance", "list11_spells.json"), encoding="utf-8") as f: J = json.load(f)
+        want = {n for lk in J["looks"].values() for n in (lk.get(k) for k in ("cast", "bolt", "impact", "area")) if n}; ar = unreal.AssetRegistryHelpers.get_asset_registry(); at = {}
+        for a in sorted(str(a.package_name) for pk in ("MagicProjectilesVol5", "MagicProjectilesVol4", "VortexNiagaraFX", "AbsorbtionFX", "Aura", "AbstractFX", "EnergySourceFX", "ShockWaves", "WeaponSlashFX") for a in ar.get_assets_by_path("/Game/" + pk, recursive=True) if str(a.asset_name) in want): at.setdefault(a.rsplit("/", 1)[1], a)
+        assert want <= set(at), ("989: no such system", want - set(at)); _L11.update({n: {**lk, **{k: unreal.load_asset(at[lk[k]]) for k in ("cast", "bolt", "impact", "area") if lk.get(k)}} for n, lk in J["looks"].items()})
+    return _L11
+def look11(s, lk):
+    for k in ("cast", "bolt", "impact", "area"):
+        if k in lk: s.set_editor_property(k + "_fx", lk[k])
+        s.set_editor_property(k + "_fx_scale", 1.0)
+    if "area_every" in lk: s.set_editor_property("area_every", float(lk["area_every"]))
+    s.set_editor_property("use_colors", bool(lk.get("colors", False)))
+    if "light" in lk: v = lk["light"]; s.set_editor_property("light_color", unreal.LinearColor(v[0], v[1], v[2], 1.0)); s.set_editor_property("light_intensity", float(v[3]))
+
+
 def spells(g):
     J = read("spells35.json"); sp = list(g.get_editor_property("spells")); n = []
     for s in sp:
         nm = str(s.get_editor_property("name")); s.set_editor_property("group35", float(J["group"].get(nm, 0.0))); s.set_editor_property("near35", float(J["near"].get(nm, 0.0))); s.set_editor_property("leaps35", J["leaps"].get(nm, 0)); n += [nm] if nm in J["group"] else []
         for k, v in J["set"].get(nm, {}).items(): s.set_editor_property(k, v)
+        if nm in looks11(): look11(s, looks11()[nm])
     g.set_editor_property("spells", sp); return f"{len(n)} of {len(J['group'])} spells; not on the map: {sorted(set(J['group']) - set(n))}"
 
 

@@ -116,16 +116,16 @@ A spell with a group strength deals more for every further foe it reaches, up to
 |---|---|---|
 | Frost Shard | 5 % | x 1.35 |
 | Gale | 6 % | x 1.42 |
-| Shadow Lash | 10 % | x 1.70 |
+| Shadow Lash | 25 % | x 2.75 |
 | Bone Spear | 8 % | x 1.56 |
-| Life Drain | 50 % of the drain from each other foe | (see above) |
+| Life Drain | 100 % of the drain from each other foe | (see above) |
 | Chain Lightning | 5 % | x 1.35 |
 | Mind Spike | 10 % | x 1.70 |
-| Plague Cloud | 5 % | x 1.35 |
+| Plague Cloud | 15 % | x 2.05 |
 | Fireball | 6 % | x 1.42 |
-| Blood Nova | 10 % | x 1.70 |
+| Blood Nova | 20 % | x 2.40 |
 | Soul Rend | 12 % | x 1.84 |
-| Blizzard | 5 % | x 1.35 |
+| Blizzard | 20 % | x 2.40 |
 | Corpse Explosion | 7 % | x 1.49 |
 | Hellfire Pillar | 7 % | x 1.49 |
 | Void Rift | 6 % | x 1.42 |
