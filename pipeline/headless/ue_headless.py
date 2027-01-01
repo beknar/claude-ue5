@@ -11,7 +11,7 @@ The servers are named in claude_ue5/Saved/headless/hosts.json (ignored: the repo
                               a job whose server fails goes back on the list (3 tries); its folder comes back to <out dir>/<id>,
                               a copy goes to the archive server, and <out dir>/summary.json says where each ran and what it used
 python 3, no packages"""
-import io, json, os, shlex, subprocess, sys, tarfile, time
+import io, json, os, re, shlex, subprocess, sys, tarfile, time
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOSTS = os.environ.get("UE_HEADLESS_HOSTS") or os.path.join(HERE, "..", "..", "claude_ue5", "Saved", "headless", "hosts.json")
@@ -112,10 +112,21 @@ ROUNDS = os.path.join(os.path.dirname(os.path.abspath(HOSTS)), "rounds")
 
 
 def run(hosts, jobs, out):
+    stamp = time.strftime("%m%d%H%M%S"); laid = {}
+    try: return play(hosts, jobs, out, stamp, laid)
+    finally:          # (the files laid for its jobs, also when it is broken off)
+        for h in hosts:
+            if any(ip == h["ip"] for ip, _ in laid): ssh(h, f"rm -rf --one-file-system -- {shlex.quote(h['root'] + '/inputs/' + stamp)}")
+
+
+def play(hosts, jobs, out, stamp, laid):
     ids = [j["id"] for j in jobs]; assert len(set(ids)) == len(ids), "two jobs of one id"
+    # (uejob.sh's names: 64 of these letters, 13 of them the round's stamp and the try)
+    odd = [i for i in ids if not re.fullmatch(r"[A-Za-z0-9._-]{1,50}", i)]; assert not odd, f"no names for jobs: {odd[:3]}"
     # (the game drops the end of a long command line without a word: 12,900 letters lost the -RDSimOut at their end, 22,500 too; 4,500 went whole)
     long = [j["id"] for j in jobs if sum(len(a) + 1 for a in j.get("args", [])) > 10000]; assert not long, f"command lines too long for the game: {long[:5]}: fewer fights a job"
-    stamp = time.strftime("%m%d%H%M%S"); todo = [(j, 1) for j in jobs]; live = {}; done = {}; miss = {}; said = {}; laid = {}
+    todo = [(j, 1) for j in jobs]; live = {}; done = {}; miss = {}; said = {}; bad = {}
+    takes = lambda h, s, j: j["build"] in s["builds"] and j["mem_gb"] <= h["mem_gb"] and bad.get((h["ip"], j["id"]), 0) < 5          # (bad: her files could not be laid there)
     gone = [f for j in jobs for f in j.get("inputs", {}).values() if not os.path.isfile(f)]; assert not gone, f"no such file: {gone[:3]}"
     # (the round's name (its results folder's), its jobs and where they come back to: what dashboard.py shows)
     os.makedirs(ROUNDS, exist_ok=True); json.dump({"name": os.path.basename(os.path.abspath(out)), "stamp": stamp, "began": time.time(), "jobs": ids, "counts": {j["id"]: j["count"] for j in jobs if "count" in j}, "out": os.path.abspath(out)}, open(os.path.join(ROUNDS, stamp + ".json"), "w"), indent=1)
@@ -139,7 +150,7 @@ def run(hosts, jobs, out):
         for h in runs:
             s = st[h["ip"]]
             if not s or sum(1 for x in live.values() if x[0] is h) >= h["slots"]: continue
-            k = next((i for i, (j, n) in enumerate(todo) if j["build"] in s["builds"] and j["mem_gb"] <= h["mem_gb"]), None)
+            k = next((i for i, (j, n) in enumerate(todo) if takes(h, s, j)), None)
             if k is None: continue
             j, n = todo[k]; rid = f"{j['id']}.{stamp}.{n}"
             args = j.get("args", [])
@@ -148,6 +159,7 @@ def run(hosts, jobs, out):
                 if not at:
                     at, e = put(h, j, stamp)
                     if not at:
+                        bad[(h["ip"], j["id"])] = bad.get((h["ip"], j["id"]), 0) + 1
                         if said.get(h["ip"]) != e: said[h["ip"]] = e; print(f"  {h['ip']}: {e}")
                         continue
                     laid[(h["ip"], j["id"])] = at
@@ -155,12 +167,10 @@ def run(hosts, jobs, out):
             c, o, e = job(h, "start", rid, j["build"], j["timeout"], j["mem_gb"], j["exe"], *args)
             if c == 0 or c == 255: todo.pop(k); live[rid] = (h, j, n)   # (255: the line broke; the next status tells whether it started)
             elif said.get(h["ip"]) != e: said[h["ip"]] = e; print(f"  {h['ip']}: {e}")
-        if todo and not live and all(not s or not any(j["build"] in s["builds"] and j["mem_gb"] <= h["mem_gb"] for j, _ in todo) for h, s in ((h, st[h["ip"]]) for h in runs)):
+        if todo and not live and all(not s or not any(takes(h, s, j) for j, _ in todo) for h, s in ((h, st[h["ip"]]) for h in runs)):
             for j, n in todo: done[j["id"]] = {"status": "no_server", "tries": n}
             print("no server can take what is left"); break
         time.sleep(3)
-    for h in runs:
-        if any(ip == h["ip"] for ip, _ in laid): ssh(h, f"rm -rf --one-file-system -- {shlex.quote(h['root'] + '/inputs/' + stamp)}")
     os.makedirs(out, exist_ok=True); json.dump(done, open(os.path.join(out, "summary.json"), "w"), indent=1)
     return all(d["status"] == "ok" for d in done.values())
 

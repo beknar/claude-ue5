@@ -9602,7 +9602,9 @@ def step_cave21walk():
                     n0 = g.get_editor_property("fall_resets")
                     put(V(P_[0].x, P_[0].y, P_[0].z + 100.0)); G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.4)
                     k = 0; t0 = time.time(); last = G["pawn"].get_actor_location(); last_t = time.time(); stuck = None; zmin = 1e9
-                    while time.time() - t0 < 45.0:
+                    # (time by its length: a tunnel of 150 m was still being walked at 45 s; standing still ends it after 4 s all the same)
+                    most = max(45.0, sum(dist2(P_[q], P_[q + 1]) for q in range(len(P_) - 1)) / 150.0)
+                    while time.time() - t0 < most:
                         at = G["pawn"].get_actor_location(); zmin = min(zmin, at.z)
                         while k < len(P_) - 1 and dist2(at, P_[k]) < 200.0: k += 1
                         if k == len(P_) - 1 and dist2(at, P_[-1]) < 150.0: break
@@ -9620,7 +9622,7 @@ def step_cave21walk():
                                 rt = rc.get_instance_transform(ri, True)
                                 if rt: dd = dist2(at, rt.translation); rock_cm = dd if rock_cm is None or dd < rock_cm else rock_cm
                     res["tunnels"].append({"set": [sc.x, sc.y], "t": ti, "way": way, "kind": t[1], "falls": g.get_editor_property("fall_resets") - n0, "rock_cm": None if rock_cm is None else round(rock_cm),
-                                           "reached": dist2(at, P_[-1]) < 250.0, "stuck": stuck, "z": [round(min(q.z for q in P_)), round(max(q.z for q in P_))], "zmin_her": round(zmin)})
+                                           "reached": dist2(at, P_[-1]) < 250.0, "stuck": stuck, "took_s": round(time.time() - t0, 1), "of_s": round(most, 1), "at_point": [k, len(P_)], "z": [round(min(q.z for q in P_)), round(max(q.z for q in P_))], "zmin_her": round(zmin)})
         res["walks"] = len(res["tunnels"]); res["falls"] = sum(x["falls"] for x in res["tunnels"])
         def at_border(q):
             if not q: return False

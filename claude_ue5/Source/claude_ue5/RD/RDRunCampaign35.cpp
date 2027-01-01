@@ -250,7 +250,8 @@ void URDRunSim::CampSayWorld35()
 	for (int32 I = 0; I < Hl.Num() && I < 12; ++I) Ls.Add(MakeShared<FJsonValueString>(Hl[I]));
 	const TSharedRef<FJsonObject> Q = RDCamp35Line(); Q->SetNumberField(TEXT("bent"), Bent.Num()); Q->SetNumberField(TEXT("no_body"), NoBody); Q->SetNumberField(TEXT("no_triangles"), NoTri); Q->SetNumberField(TEXT("no_physics"), NoBodyInst);
 	Q->SetArrayField(TEXT("meshes"), Ms);
-	Q->SetStringField(TEXT("first"), First); Q->SetArrayField(TEXT("probe"), Ls); { int32 Nr = 0, Nt = 0; for (int32 I = 0; I < S->GetNumRooms(); ++I) if (S->GetRoomKindEnum(I) != ERDRoomKind::Junction) { ++Nr; if (I == 0 || S->FindPathWorld(S->GetRoomCenter(0), S->GetRoomCenter(I)).Num() > 0) ++Nt; } Q->SetNumberField(TEXT("rooms"), Nr); Q->SetNumberField(TEXT("rooms_by_tiles"), Nt); }          // (the first set's rooms, and those its tiles lead to) Emit(TEXT("cavefloor"), Q, true);
+	Q->SetStringField(TEXT("first"), First); Q->SetArrayField(TEXT("probe"), Ls); { int32 Nr = 0, Nt = 0; for (int32 I = 0; I < S->GetNumRooms(); ++I) if (S->GetRoomKindEnum(I) != ERDRoomKind::Junction) { ++Nr; if (I == 0 || S->FindPathWorld(S->GetRoomCenter(0), S->GetRoomCenter(I)).Num() > 0) ++Nt; } Q->SetNumberField(TEXT("rooms"), Nr); Q->SetNumberField(TEXT("rooms_by_tiles"), Nt); }          // (the first set's rooms, and those its tiles lead to)
+	Emit(TEXT("cavefloor"), Q, true);
 }
 
 /** this world is ready and autoplay has begun in it (RDRunSim.cpp's last stage before the play) */
@@ -412,7 +413,7 @@ bool URDRunSim::CampWayCave35(double Now)
 	if (GI) { GI->CaveKey15 = FString::Printf(TEXT("cave:%d_%d"), K.Cell.X, K.Cell.Y); GI->CaveTier15 = FMath::Max(1, T); GI->CaveBiome16 = W.BiomeName(W.BiomeAt(K.Stand.X, K.Stand.Y)); }
 	if (!G->DescendToCatacombs(FVector(K.Stand.X * 100.0, K.Stand.Y * 100.0, W.ToZ(W.Height(K.Stand.X, K.Stand.Y)) + 100.0), 0.f, G->CaveLevel15)) { EndRun(TEXT("the cave did not take her")); return true; }
 	if (GI) GI->ReturnTown = TEXT("the Broken Tower");
-	const TSharedRef<FJsonObject> O = Line(); O->SetStringField(TEXT("why"), K.Title); CampWentDown35(G->CaveLevel15, TEXT("not walked"), O); return true;
+	const TSharedRef<FJsonObject> O = Line(); O->SetStringField(TEXT("why"), K.Title); O->SetNumberField(TEXT("at_tier"), T); CampWentDown35(G->CaveLevel15, TEXT("not walked"), O); return true;
 }
 
 /** 0: the bunker is chosen; 1: its guards fought, its door walked to; 3: not done: let in */

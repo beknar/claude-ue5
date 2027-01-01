@@ -38,6 +38,9 @@
 #include "Kismet/KismetRenderingLibrary.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDCave16, Log, All);
 
+/** the tiles a tunnel's chain added to what its width gave (2027-01-01), by set: made anew with each plan */
+static TMap<const ARDSection*, TSet<int32>> RD35Chain;
+
 namespace
 {
 	const FIntPoint RDC16Dir8[8] = { FIntPoint(1, 0), FIntPoint(-1, 0), FIntPoint(0, 1), FIntPoint(0, -1), FIntPoint(1, 1), FIntPoint(1, -1), FIntPoint(-1, 1), FIntPoint(-1, -1) };
@@ -107,7 +110,7 @@ void ARDSection::PlanCave16(FRandomStream& R)
 int32 ARDSection::CaveTryOnce16(int32 Try)
 {
 	Rooms.Reset(); Portals.Reset(); DoorEdges.Reset();
-	Type.Init(0, N * N); Owner.Init(-1, N * N); Blocked.Init(0, N * N); CeilH.Init(0.f, N * N);
+	RD35Chain.Remove(this); Type.Init(0, N * N); Owner.Init(-1, N * N); Blocked.Init(0, N * N); CeilH.Init(0.f, N * N);
 	FRandomStream RT(CaveBase16 + 7919 * Try);
 	const int32 Cut = PlanCaveOnce16(RT, Try);
 	return -1000 * Cut + 10 * Portals.Num();
@@ -570,10 +573,12 @@ int32 ARDSection::PlanCaveOnce16(FRandomStream& R, int32 Try)
 					if (const FIntPoint U = T + D; In(U) && Owner[Idx(U)] >= 0 && (Owner[Idx(U)] == From || Owner[Idx(U)] == To)) return true;
 				return false;
 			};
+			// (another tunnel's tile is no way through: its rock stands between)
+			auto Mine = [&](const FIntPoint& T) { return In(T) && Type[Idx(T)] != 0 && (Owner[Idx(T)] == TI || (From >= 0 && Owner[Idx(T)] == From) || (To >= 0 && Owner[Idx(T)] == To)); };
 			auto LayTile = [&](const FIntPoint& T, float Z)
 			{
-				if (!In(T) || Type[Idx(T)] != 0 || Beside(T)) return In(T) && Type[Idx(T)] != 0;
-				Type[Idx(T)] = 1; Owner[Idx(T)] = (int16)TI; CaveZ16[Idx(T)] = Z;
+				if (!In(T) || Type[Idx(T)] != 0 || Beside(T)) return Mine(T);
+				Type[Idx(T)] = 1; Owner[Idx(T)] = (int16)TI; CaveZ16[Idx(T)] = Z; RD35Chain.FindOrAdd(this).Add(Idx(T));
 				Rm.Min = FIntPoint(FMath::Min(Rm.Min.X, T.X), FMath::Min(Rm.Min.Y, T.Y)); Rm.Max = FIntPoint(FMath::Max(Rm.Max.X, T.X + 1), FMath::Max(Rm.Max.Y, T.Y + 1));
 				return true;
 			};
@@ -592,7 +597,7 @@ int32 ARDSection::PlanCaveOnce16(FRandomStream& R, int32 Try)
 						FIntPoint Ca(T.X, Prev.Y), Cb(Prev.X, T.Y);
 						auto Off = [&](const FIntPoint& U) { const FVector2D M((U.X + 0.5f) * S, (U.Y + 0.5f) * S); return FVector2D::DistSquared(M, FMath::ClosestPointOnSegment2D(M, Last, FVector2D(Q))); };
 						if (Off(Cb) < Off(Ca)) Swap(Ca, Cb);
-						if (!(In(Cb) && Type[Idx(Cb)] != 0) && !LayTile(Ca, Q.Z)) LayTile(Cb, Q.Z);
+						if (!Mine(Cb) && !LayTile(Ca, Q.Z)) LayTile(Cb, Q.Z);
 					}
 					LayTile(T, Q.Z); Prev = T; Last = FVector2D(Q);
 				}
@@ -1263,6 +1268,8 @@ void ARDSection::CaveFurnish16(FRandomStream& R, int32 RI)
 	// one's footprints and fewer were laid each time (7, 8, 3, 2 in one session: PR #117's review run))
 	FurnRoom = RI; Feet.Reset();
 	static const FIntPoint N4[4] = { FIntPoint(1, 0), FIntPoint(-1, 0), FIntPoint(0, 1), FIntPoint(0, -1) };
+	// (the tiles of 2027-01-01's chains count for nothing here: the containers stand where they stood, for the saves that keep them by number)
+	const TSet<int32>* Chain = RD35Chain.Find(this);
 	TArray<FIntPoint> Edge;
 	for (int32 T = 0; T < N * N; ++T)
 	{
@@ -1271,7 +1278,7 @@ void ARDSection::CaveFurnish16(FRandomStream& R, int32 RI)
 		// (none within 2 tiles of a tunnel's tile: by an opening a container blocked the one way in, and no path reached the room)
 		bool bByMouth = false;
 		for (int32 Dy = -2; Dy <= 2 && !bByMouth; ++Dy) for (int32 Dx = -2; Dx <= 2 && !bByMouth; ++Dx)
-		{ const FIntPoint U(Tl.X + Dx, Tl.Y + Dy); bByMouth = In(U) && Type[Idx(U)] != 0 && Owner[Idx(U)] != RI; }
+		{ const FIntPoint U(Tl.X + Dx, Tl.Y + Dy); bByMouth = In(U) && Type[Idx(U)] != 0 && Owner[Idx(U)] != RI && !(Chain && Chain->Contains(Idx(U))); }
 		if (bByMouth) continue;
 		for (const FIntPoint& D : N4) { const FIntPoint U = Tl + D; if (!In(U) || Type[Idx(U)] == 0) { Edge.Add(Tl); break; } }
 	}

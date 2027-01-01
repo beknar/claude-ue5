@@ -78,11 +78,11 @@ def leg_file(w, h, s):
     """a leg's file by its own name, or the hero's and seed's of a results folder (ue_headless.py's: <folder>/campaign_<hero>..._s<seed>/<job>/leg_<leg>.sav)"""
     if os.path.isfile(w): return os.path.abspath(w)
     leg, at, d = w.partition("@"); assert at and os.path.isdir(d), f"no such file, nor <leg>@<folder>: {w}"
-    fs = [os.path.join(a, f) for a, _, b in os.walk(d) for f in b if f == f"leg_{leg}.sav" and re.search(rf"campaign_{h}(_[a-z-]+)?_s{s}([\\/.]|$)", os.path.relpath(a, d))]
+    fs = [os.path.join(a, f) for a, _, b in os.walk(d) for f in b if f == f"leg_{leg}.sav" and re.search(rf"campaign_{h}(_[A-Za-z0-9-]+)?_s{s}([\\/.]|$)", os.path.relpath(a, d))]
     assert fs, f"no leg_{leg}.sav of {h}, seed {s}, in {d}"; return os.path.abspath(max(fs, key=os.path.getmtime))
 
 
-def job_id(r): return f"{r['mode']}_{r['hero']}" + (f"_t{r['land']}" + (f"_{re.sub(r'[^A-Za-z0-9]+', '-', r['biome'])}" if r["biome"] else "") if r["mode"] == "wild" else "") + ("_from-" + re.sub(r"^leg_|\.sav$", "", os.path.basename(r["from"])) if r.get("from") else "") + f"_s{r['seed']}"
+def job_id(r): return f"{r['mode']}_{r['hero']}" + (f"_t{r['land']}" + (f"_{re.sub(r'[^A-Za-z0-9]+', '-', r['biome'])}" if r["biome"] else "") if r["mode"] == "wild" else "") + ("_from-" + re.sub(r"[^A-Za-z0-9]+", "-", re.sub(r"^leg_|\.sav$", "", os.path.basename(r["from"])))[:16] if r.get("from") else "") + f"_s{r['seed']}"
 
 
 def read(paths):

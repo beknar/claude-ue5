@@ -81,7 +81,7 @@ class Run:          # (what a job's run.jsonl has said so far: read on from wher
     def land(s): return s.d.get("mode") == "wild" or s.d.get("kind") == "land"
     def world(s, e):          # (a long run on another map, or at another leg of the same: her way, rooms and finds begin anew there; the rooms read so far are kept for whom they belong to)
         d = s.d
-        for q in ("room", "done", "goal", "doing", "to", "finds", "materials", "walked_m", "biome", "tiers", "title", "gfirst", "gtop"): d.pop(q, None)
+        for q in ("room", "done", "goal", "doing", "to", "finds", "materials", "walked_m", "biome", "tiers", "title", "gfirst", "gtop", "bosses"): d.pop(q, None)
         d.update({q: e.get(q) for q in ("map", "kind", "tiers", "title", "biome", "gfirst", "gtop") if q in e}); d["places"] = d.get("places", 0) + 1
         w = "_" + "".join(c if c.isalnum() else "n" if c == "-" else "_" for c in e["key"]) if e.get("key") and e.get("map") in ("caves", "bunkers") else ""
         d["layout"] = "%s%s_s%s" % (e.get("map"), w, e.get("seed", d.get("seed"))); s.path, s.rooms, s.marks, s.in_, s.sent, s.done = [], [], [], None, 0, None; s.here = [None, None]
