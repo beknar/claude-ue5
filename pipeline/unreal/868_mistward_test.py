@@ -5877,7 +5877,9 @@ def step_rogue12fx():
     G["pawn"].set_actor_hidden_in_game(True)
     G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-22, yaw=0.0)); yield from wait(0.3)
     try:
-        for k, path in enumerate(RJ.get("screen", [])):
+        # (-opt "fx=<path>+<path>": these instead)
+        fx = dict(kv.split("=", 1) for kv in (sys.argv[3] if len(sys.argv) > 3 else "").split(";") if "=" in kv).get("fx", "")
+        for k, path in enumerate(fx.split("+") if fx else RJ.get("screen", [])):
             sys_ = unreal.load_asset(path)
             if not sys_: res["shots"].append({"n": k, "path": path, "missing": True}); continue
             L = G["pawn"].get_actor_location()
@@ -15282,15 +15284,22 @@ def step_traps35():
     top = lambda n: f"{n} {J['roman'][F[n]['grades'][1] - 1]}"; val = lambda n, k: F[n][k][-1] if isinstance(F[n][k], list) else F[n][k]
     try:
         cvar27("rd.Traps35", 1); cvar27("rd.Poisons35", 1); c, spot, yw, runs = yield from l35_room(); g = G["gen"]; kind = l35_kind(g); res["kind"] = kind; its = {str(i.name): i for i in g.get_editor_property("items")}; res["items"] = len([n for n in its if its[n].kind == unreal.RDItemKind.TRAP35])
-        # (a way with a wall 5 to 7.5 m off on its whole width, for the Ram Plate)
-        wall = [r for r in runs if 480 <= r[0] and r[1] <= 760]; wy = wall[0][2] if wall else None; res["wall_way"] = wall[0] if wall else None; c.select_weapon(0); yield from wait(0.5)
+        # (a way with a flat wall across its whole width, she 6.2 m before it, for the Ram Plate)
+        wall = sorted((r for r in runs if r[0] >= 480 and r[1] - r[0] < 60), key=lambda r: r[0]); wy = wall[0][2] if wall else None; wb = max(wall[0][0] - 620.0, 0.0) if wall else 0.0; res["wall_way"] = list(wall[0]) + [wb] if wall else None; c.select_weapon(0); yield from wait(0.5)
         def lines(): return [str(l).split("|", 6) for l in g.get_trap_lines35()]
-        def trial(n, coat=None, y=None, d=420.0, two=True, pic=None):
-            yield from l35_clear(ms); y_ = yw if y is None else y; put(spot(0, 0, y_), y_); c.set_health(c.get_max_health()); o = {}
+        def trial(n, **kw):
+            # (a monster come in from another room that springs it first: once more)
+            for _ in range(3):
+                o = yield from trial_(n, **kw)
+                if any(sum(v) for v in o["did"].values()): break
+                g.debug_clear_section(I2(0, 0), 0, g.get_start_room_center()); yield from wait(0.8)
+            return o
+        def trial_(n, coat=None, y=None, d=420.0, two=True, pic=None, sb=0.0):
+            yield from l35_clear(ms); y_ = yw if y is None else y; put(spot(sb, 0, y_), y_); c.set_health(c.get_max_health()); o = {}
             if coat: c.add_item(coat, 1); c.use_item(coat); o["coat_before"] = int(str(c.get_coat_line35()).split("|")[1])
             yield from wait(0.8); c.add_item(n, 1); o["dps"] = round(c.trap_dps35(), 2); o["laid"] = bool(c.use_item(n)); yield from wait(0.25); o["state"] = [l[1] for l in lines() if l[0] == n][-1:]
             if coat: o["coat_after"] = int(str(c.get_coat_line35()).split("|")[1]) if "none" not in str(c.get_coat_line35()) else 0
-            yield from wait(0.9); a = l35_foe(ms, kind, spot(d, 0, y_), 200.0, 0.0); b = l35_foe(ms, kind, spot(d, 70, y_), 200.0, 0.0) if two else None; yield from wait(0.2); h0 = {m: hp(m) for m in ms}; quiet(False); t0 = now(); sprung = None
+            yield from wait(0.9); a = l35_foe(ms, kind, spot(sb + d, 0, y_), 200.0, 0.0); b = l35_foe(ms, kind, spot(sb + d, 70, y_), 200.0, 0.0) if two else None; yield from wait(0.2); h0 = {m: hp(m) for m in ms}; quiet(False); t0 = now(); sprung = None
             while now() - t0 < 9:
                 L = [l for l in lines() if l[0] == n]
                 if L and L[-1][1] == "2": sprung = now(); break
@@ -15309,7 +15318,7 @@ def step_traps35():
             o["venoms"] = [int(l35_state(m)["venoms"]) if alive(m) else -1 for m in ms]; o["aggro"] = [bool(m.is_aggro()) for m in ms]; return o
         T = res["traps"]
         for n in F: T[n] = yield from trial(top(n), pic="traps35_" + F[n]["icon"].split("_")[1])
-        res["low"] = yield from trial("Spike Trap I"); res["wall"] = (yield from trial(top("Ram Plate"), y=wy, d=300.0, two=False)) if wy is not None else None
+        res["low"] = yield from trial("Spike Trap I"); res["wall"] = (yield from trial(top("Ram Plate"), y=wy, d=300.0, two=False, sb=wb)) if wy is not None else None
         res["coated"] = yield from trial(top("Spike Trap"), coat="Creeping Nightshade V"); res["coated_mist"] = yield from trial(top("Venom Mist"), coat="Cold Sap V")
         # ---- four at a time; the fifth stays in the bag; let them lie: a restart takes them up
         yield from l35_clear(ms); c.add_item("Jaw Snare I", 5); u = []
@@ -15319,12 +15328,13 @@ def step_traps35():
         rc = {str(r.item): r for r in g.get_editor_property("recipes")}; n = "Fire Pot I"
         for pt in rc[n].get_editor_property("parts"): c.add_item(pt.get_editor_property("any_of")[0], pt.get_editor_property("count"))
         n0 = c.get_item_count(n); made = bool(c.craft(n)); res["made"] = {"made": made, "got": c.get_item_count(n) - n0, "makes": J["makes"], "offered": len([x for x in (str(y) for y in g.get_station_recipes14("None")) if x in its and its[x].kind == unreal.RDItemKind.TRAP35])}
+        for t_ in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDTrapLaid35): t_.destroy_actor()          # (a fifth is refused)
         # ---- a boss: not moved by a Displacer, thrown a third as far
         b = yield from l35_boss(); res["boss"] = {"there": b is not None}
         if b:
             p_ = b.get_actor_location(); y = b.get_actor_rotation().yaw; rad = b.capsule_component.get_scaled_capsule_radius(); sf = g.section_floor_z(g.world_to_section(p_)); put(V(p_.x + math.cos(math.radians(y)) * (rad + 190), p_.y + math.sin(math.radians(y)) * (rad + 190), sf), y + 180); c.set_health(c.get_max_health())
             for n in ("Displacer V", "Ram Plate V"):
-                yield from wait(0.8); c.add_item(n, 1); p0 = b.get_actor_location(); ok = bool(c.use_item(n)); yield from wait(2.4); L = [l for l in lines() if l[0] == n]; res["boss"][n] = {"laid": ok, "did": L[-1][6] if L else "", "moved_cm": round(dist2(p0, b.get_actor_location()))}
+                yield from wait(0.8); c.add_item(n, 1); p0 = b.get_actor_location(); ok = bool(c.use_item(n)); says = str(c.message); st_ = [round(c.get_health()), bool(c.is_attacking()), c.get_item_count(n), round(G["pawn"].get_actor_location().z - sf)]; yield from wait(2.4); L = [l for l in lines() if l[0] == n]; res["boss"][n] = {"laid": ok, "says": says, "state": st_, "did": L[-1][6] if L else "", "moved_cm": round(dist2(p0, b.get_actor_location()))}
         # ---- autoplay: a bag of each, its own fights
         c = yield from restart("Rogue"); g = G["gen"]; res["taken_up"] = len(list(g.get_trap_lines35())); quiet(False); g.set_editor_property("autoplay_ignore_player", True)
         for n in ("Adder Venom II", "Creeping Nightshade II", "Drowsing Poppy II"): c.add_item(n, 3)
@@ -15386,7 +15396,7 @@ def step_forge35():
             for kd in (unreal.RDItemKind.WEAPON, unreal.RDItemKind.ARMOUR, unreal.RDItemKind.SHIELD):
                 n = next((x for x in W if min(its[x].tiers) == t and its[x].kind == kd), None)
                 if not n: res["worn"].append({"tier": t, "kind": str(kd), "none": True}); continue
-                b = n.replace("Forged ", ""); o = {"tier": t, "work": n, "like": b, "amount": [round(its[b].amount, 3), round(its[n].amount, 3)], "durability": [round(its[b].durability), round(its[n].durability)]}
+                b = n.replace("Master-Forged ", "").replace("Forged ", ""); o = {"tier": t, "work": n, "like": b, "amount": [round(its[b].amount, 3), round(its[n].amount, 3)], "durability": [round(its[b].durability), round(its[n].durability)]}
                 if kd == unreal.RDItemKind.ARMOUR: c.add_item(n, 1); o["on"] = bool(c.wear_armour(n)) and str(c.get_worn_armour()) == n; c.take_off_armour() if hasattr(c, "take_off_armour") else None
                 elif kd == unreal.RDItemKind.WEAPON:
                     for x in (b, n): c.add_item(x, 1)
@@ -15411,7 +15421,7 @@ def step_forge35():
         except Exception: return False
     w = [o for o in res["worn"] if not o.get("none")]
     conds = {"no_error": "error" not in res, "enough": ck(lambda: all(res["tiers"].get(t, 0) >= 8 for t in (2, 3, 4, 5)) and all(res["tiers"].get(t, 0) >= 3 for t in range(6, 31))), "made": ck(lambda: res["made"]["made"] and res["made"]["got"] == 1 and len(res["offered"]) >= 8),
-        "not_early": ck(lambda: not res["early"]["made"]), "better": ck(lambda: len(w) >= 11 and all(o["on"] and o["amount"][1] > o["amount"][0] for o in w) and all(1.05 < o["damage"][1] / o["damage"][0] < 1.2 for o in w if "damage" in o)), "no_draw": ck(lambda: res["draws"]["works"] == 0 and res["draws"]["lists"] > 500),
+        "not_early": ck(lambda: not res["early"]["made"]), "better": ck(lambda: len(w) >= 11 and all(o["on"] and o["amount"][1] > o["amount"][0] for o in w) and all(1.05 < o["damage"][1] / o["damage"][0] < (1.5 if "Master-Forged" in o["work"] else 1.2) for o in w if "damage" in o)), "no_draw": ck(lambda: res["draws"]["works"] == 0 and res["draws"]["lists"] > 500),
         "switch_off": ck(lambda: not res["off"]["made"]), "warriors_alone": ck(lambda: not res["warlock"]["made"] and res["warlock"]["offered"] == 0)}
     res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("forge35", not res["failed"], **res)
 
@@ -15424,7 +15434,7 @@ def step_wraps35():
         cvar27("rd.Wraps35", 1); c = yield from restart("MartialArtist"); g = G["gen"]; quiet(True); mine = {str(i.name) for i in g.get_editor_property("items") if str(i.make35) in ("Wraps", "WrapMat")}; res["things"] = len(mine); g.debug_clear_section(I2(0, 0), 0, g.get_start_room_center()); yield from wait(1.0)
         ctr = g.get_start_room_center(); put(ctr, 0.0); res["made"] = l35_parts(c, g, J["sets"][0]["name"]); m0 = float(c.get_dex_line35().split("|")[6])
         for k, s in enumerate(J["sets"]):
-            n = s["name"]; c.add_item(n, 1); o = {"set": n, "on": bool(c.wear_armour(n))}; yield from wait(0.5); cs = [x for x in G["pawn"].get_components_by_class(unreal.SkeletalMeshComponent) if prop(x, "skeletal_mesh_asset", None) and s["like"][:4] and "MartialArtist_" in x.get_editor_property("skeletal_mesh_asset").get_name()]
+            n = s["name"]; c.add_item(n, 1); o = {"set": n, "on": bool(c.wear_armour(n))}; yield from wait(0.5); cs = [x for x in G["pawn"].get_components_by_class(unreal.SkeletalMeshComponent) if prop(x, "skeletal_mesh_asset", None) and s["like"][:4] and any(k_ in x.get_editor_property("skeletal_mesh_asset").get_name() for k_ in ("MartialArtist_", "MA_Wraps35_"))]
             o["cloth"] = sorted({x.get_material(0).get_name() for x in cs if x.get_material(0)}); ev0 = c.evaded35; lost = []; N = 400
             for _ in range(N):
                 c.set_health(c.get_max_health()); h0 = c.get_health(); c.apply_damage(20.0, None); d = h0 - c.get_health(); lost += [d] if d > 0 and len(lost) < 40 else []          # (the first blows: it wears, and worn out takes half)

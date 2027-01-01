@@ -68,12 +68,20 @@ The metals by grade: I Iron Ingot or Copper Ingot or Bronze Ingot or Scrap Metal
 Works of her own ("Forged ...") for tiers 2 to 5. They are made at the forge, and none needs to have been found first. Tier 1's are the things she could already make there.
 
 - **Each is made after a found thing** she can wield or wear: blows x 1.12, 4 points more off a blow (at most 85 %), and it lasts 1.6 times as long.
+- **Master-Forged:** tier 5 has one found weapon of hers, so the best of each other kind of tier 4 weapon is forged again there, at tier 5's strength.
 - **Never found or sold.** No other hero makes them.
 - **Parts:** what breaking its like down gives at tier 1, times 1.5 / 2 / 2.5 / 3 / 3.5 for tiers 1 to 5, and the tier's essence (1 Dim Essence, 2 Bright Essence, 2 Brilliant Essence, 3 Radiant Essence).
 - **From tier 6 on** the best works of each tier come again in the tier's quality (Fine, Masterwork, Exalted, Celestial, Divine): up to 2 weapons, 1 shield and 1 armour a tier.
 - **The forge's list** leaves out the works more than four tiers under the tier she has reached.
 
-The works by name are not listed here: `989 forge` has not written `forge35_works.json` yet.
+| Tier | Weapons | Shields | Armour |
+|---|---|---|---|
+| 2 | Forged Paladin's Sword (51), Forged Templar Sword (47), Forged Footman's Flail (42), Forged Spiked Mace (42), Forged Toothed Bone Sword (38) | Forged Dock Shield (16 %), Forged Heraldic Shield (16 %) | Forged Crocodile Warrior’s Armour (34 %), Forged Bedvar’s Armour (29 %), Forged Orc Raider’s Armour (29 %) |
+| 3 | Forged Dark Knight's Sword (70), Forged Bedvar's Warhammer (59), Forged Scrap Club (48), Forged Wakizashi (48), Forged Crossbow (43) | Forged Eastern Shield (24 %), Forged Rider's Shield (20 %) | Forged Bear Warrior’s Armour (39 %), Forged Executioner’s Armour (34 %), Forged Gnur’s Armour (34 %) |
+| 4 | Forged Troll's Maul (87), Forged Ursag's Horn Blade (87), Forged Knight's Flail (80), Forged Orc Warhammer (73), Forged Dwarf Crossbow (60) | Forged Lady Knight's Shield (32 %), Forged Plate Knight's Shield (32 %) | Forged Broddi’s Dwarf Armour (49 %), Forged Dardan’s Armour (39 %), Forged Dark Knight’s Armour (49 %) |
+| 5 | Master-Forged Troll's Maul (106), Master-Forged Ursag's Horn Blade (106), Master-Forged Knight's Flail (98), Forged Alien Mace (90), Master-Forged Orc Warhammer (90) | Forged Broddi's Shield (44 %), Forged Scutum (40 %) | Forged Epic Plate (Female) (54 %), Forged Costalmed’s Armour (44 %), Forged Epic Plate (Male) (54 %) |
+
+In brackets a weapon's damage, and what a shield or armour takes off a blow.
 
 ## The Martial Artist's own armour
 
@@ -100,6 +108,8 @@ A spell with a group strength deals more for every further foe it reaches, up to
 - **A burst, a cloud, a ring:** everyone it reaches is hurt by the number reached.
 - **One after the other** (a spell that pierces or leaps): each is hurt by its place in the row, twice the share a place, so the sum over the row is the same.
 - **A piercing bolt** with a burst of its own also gives half its damage to those close round the first foe it goes through.
+- **A bolt that struck one foe alone** (Frost Shard 1.5 m; Gale 2.5 m; Bone Spear 2 m; Mind Spike 2.6 m; Soul Rend 3.2 m) also gives half its damage to those within that distance of the first foe it strikes.
+- **A leaping spell** leaps further: Chain Lightning 3 times more.
 - **Life Drain** instead draws its share of the drain from each other foe close to the one it drains.
 
 | Spell | More for each further foe | Each of eight is hurt, on average |
@@ -109,7 +119,7 @@ A spell with a group strength deals more for every further foe it reaches, up to
 | Shadow Lash | 10 % | x 1.70 |
 | Bone Spear | 8 % | x 1.56 |
 | Life Drain | 50 % of the drain from each other foe | (see above) |
-| Chain Lightning | 5 % | x 1.15 (it reaches 4) |
+| Chain Lightning | 5 % | x 1.35 |
 | Mind Spike | 10 % | x 1.70 |
 | Plague Cloud | 5 % | x 1.35 |
 | Fireball | 6 % | x 1.42 |

@@ -1,6 +1,6 @@
 {
  "_note": "The list of 2026-12-31, PR 2: the Rogue's poisons (C++ RD/RDList35a.cpp, rd.Poisons35; 989 poisons writes them on every map of the game). A family's numbers are lists, one a grade, the first for its first grade: hits (blows a coat lasts), now (a share of the blow more, at once), over (a second of her weapon's damage a second, a dose; stack doses), seconds (how long over, slow, weaken and expose last), slow / weaken / expose (shares), confuse / sleep / paralyse (seconds), wake (how many times harder the blow that wakes it lands). A single number is every grade's. Parts: '@essence' is the grade's own essence; a list is any of the things named. Every part but those of the wilds falls from what she kills in the dungeon of that tier; the wilds' herbs stand in for them.",
- "maps": ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "bunkers", "martial_arts"],
+ "maps": ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "bunkers"],
  "heroes": ["Rogue"],
  "essence": ["Faint Essence", "Dim Essence", "Bright Essence", "Brilliant Essence", "Radiant Essence"],
  "roman": ["I", "II", "III", "IV", "V"],

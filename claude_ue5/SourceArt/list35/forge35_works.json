@@ -1,0 +1,325 @@
+{
+ "_note": "written by 989 forge on mistward_castle: read by blender_numpy/crafts35_doc.py",
+ "works": [
+  {
+   "tier": 2,
+   "name": "Forged Paladin's Sword",
+   "like": "Paladin's Sword",
+   "kind": "weapon",
+   "damage_or_armour": 51.0,
+   "durability": 157
+  },
+  {
+   "tier": 2,
+   "name": "Forged Templar Sword",
+   "like": "Templar Sword",
+   "kind": "weapon",
+   "damage_or_armour": 47.0,
+   "durability": 144
+  },
+  {
+   "tier": 2,
+   "name": "Forged Footman's Flail",
+   "like": "Footman's Flail",
+   "kind": "weapon",
+   "damage_or_armour": 42.0,
+   "durability": 144
+  },
+  {
+   "tier": 2,
+   "name": "Forged Spiked Mace",
+   "like": "Spiked Mace",
+   "kind": "weapon",
+   "damage_or_armour": 42.0,
+   "durability": 150
+  },
+  {
+   "tier": 2,
+   "name": "Forged Toothed Bone Sword",
+   "like": "Toothed Bone Sword",
+   "kind": "weapon",
+   "damage_or_armour": 38.0,
+   "durability": 112
+  },
+  {
+   "tier": 2,
+   "name": "Forged Dock Shield",
+   "like": "Dock Shield",
+   "kind": "shield",
+   "damage_or_armour": 0.16,
+   "durability": 240
+  },
+  {
+   "tier": 2,
+   "name": "Forged Heraldic Shield",
+   "like": "Heraldic Shield",
+   "kind": "shield",
+   "damage_or_armour": 0.16,
+   "durability": 240
+  },
+  {
+   "tier": 2,
+   "name": "Forged Crocodile Warrior’s Armour",
+   "like": "Crocodile Warrior’s Armour",
+   "kind": "armour",
+   "damage_or_armour": 0.34,
+   "durability": 640
+  },
+  {
+   "tier": 2,
+   "name": "Forged Bedvar’s Armour",
+   "like": "Bedvar’s Armour",
+   "kind": "armour",
+   "damage_or_armour": 0.29,
+   "durability": 440
+  },
+  {
+   "tier": 2,
+   "name": "Forged Orc Raider’s Armour",
+   "like": "Orc Raider’s Armour",
+   "kind": "armour",
+   "damage_or_armour": 0.29,
+   "durability": 600
+  },
+  {
+   "tier": 3,
+   "name": "Forged Dark Knight's Sword",
+   "like": "Dark Knight's Sword",
+   "kind": "weapon",
+   "damage_or_armour": 70.0,
+   "durability": 158
+  },
+  {
+   "tier": 3,
+   "name": "Forged Bedvar's Warhammer",
+   "like": "Bedvar's Warhammer",
+   "kind": "weapon",
+   "damage_or_armour": 59.0,
+   "durability": 157
+  },
+  {
+   "tier": 3,
+   "name": "Forged Scrap Club",
+   "like": "Scrap Club",
+   "kind": "weapon",
+   "damage_or_armour": 48.0,
+   "durability": 133
+  },
+  {
+   "tier": 3,
+   "name": "Forged Wakizashi",
+   "like": "Wakizashi",
+   "kind": "weapon",
+   "damage_or_armour": 48.0,
+   "durability": 128
+  },
+  {
+   "tier": 3,
+   "name": "Forged Crossbow",
+   "like": "Crossbow",
+   "kind": "weapon",
+   "damage_or_armour": 43.0,
+   "durability": 118
+  },
+  {
+   "tier": 3,
+   "name": "Forged Eastern Shield",
+   "like": "Eastern Shield",
+   "kind": "shield",
+   "damage_or_armour": 0.24,
+   "durability": 320
+  },
+  {
+   "tier": 3,
+   "name": "Forged Rider's Shield",
+   "like": "Rider's Shield",
+   "kind": "shield",
+   "damage_or_armour": 0.2,
+   "durability": 208
+  },
+  {
+   "tier": 3,
+   "name": "Forged Bear Warrior’s Armour",
+   "like": "Bear Warrior’s Armour",
+   "kind": "armour",
+   "damage_or_armour": 0.39,
+   "durability": 760
+  },
+  {
+   "tier": 3,
+   "name": "Forged Executioner’s Armour",
+   "like": "Executioner’s Armour",
+   "kind": "armour",
+   "damage_or_armour": 0.34,
+   "durability": 480
+  },
+  {
+   "tier": 3,
+   "name": "Forged Gnur’s Armour",
+   "like": "Gnur’s Armour",
+   "kind": "armour",
+   "damage_or_armour": 0.34,
+   "durability": 640
+  },
+  {
+   "tier": 4,
+   "name": "Forged Troll's Maul",
+   "like": "Troll's Maul",
+   "kind": "weapon",
+   "damage_or_armour": 87.0,
+   "durability": 166
+  },
+  {
+   "tier": 4,
+   "name": "Forged Ursag's Horn Blade",
+   "like": "Ursag's Horn Blade",
+   "kind": "weapon",
+   "damage_or_armour": 87.0,
+   "durability": 160
+  },
+  {
+   "tier": 4,
+   "name": "Forged Knight's Flail",
+   "like": "Knight's Flail",
+   "kind": "weapon",
+   "damage_or_armour": 80.0,
+   "durability": 152
+  },
+  {
+   "tier": 4,
+   "name": "Forged Orc Warhammer",
+   "like": "Orc Warhammer",
+   "kind": "weapon",
+   "damage_or_armour": 73.0,
+   "durability": 155
+  },
+  {
+   "tier": 4,
+   "name": "Forged Dwarf Crossbow",
+   "like": "Dwarf Crossbow",
+   "kind": "weapon",
+   "damage_or_armour": 60.0,
+   "durability": 120
+  },
+  {
+   "tier": 4,
+   "name": "Forged Lady Knight's Shield",
+   "like": "Lady Knight's Shield",
+   "kind": "shield",
+   "damage_or_armour": 0.32,
+   "durability": 384
+  },
+  {
+   "tier": 4,
+   "name": "Forged Plate Knight's Shield",
+   "like": "Plate Knight's Shield",
+   "kind": "shield",
+   "damage_or_armour": 0.32,
+   "durability": 400
+  },
+  {
+   "tier": 4,
+   "name": "Forged Broddi’s Dwarf Armour",
+   "like": "Broddi’s Dwarf Armour",
+   "kind": "armour",
+   "damage_or_armour": 0.49,
+   "durability": 920
+  },
+  {
+   "tier": 4,
+   "name": "Forged Dardan’s Armour",
+   "like": "Dardan’s Armour",
+   "kind": "armour",
+   "damage_or_armour": 0.39,
+   "durability": 760
+  },
+  {
+   "tier": 4,
+   "name": "Forged Dark Knight’s Armour",
+   "like": "Dark Knight’s Armour",
+   "kind": "armour",
+   "damage_or_armour": 0.49,
+   "durability": 880
+  },
+  {
+   "tier": 5,
+   "name": "Master-Forged Troll's Maul",
+   "like": "Troll's Maul",
+   "kind": "weapon",
+   "damage_or_armour": 106.0,
+   "durability": 166
+  },
+  {
+   "tier": 5,
+   "name": "Master-Forged Ursag's Horn Blade",
+   "like": "Ursag's Horn Blade",
+   "kind": "weapon",
+   "damage_or_armour": 106.0,
+   "durability": 160
+  },
+  {
+   "tier": 5,
+   "name": "Master-Forged Knight's Flail",
+   "like": "Knight's Flail",
+   "kind": "weapon",
+   "damage_or_armour": 98.0,
+   "durability": 152
+  },
+  {
+   "tier": 5,
+   "name": "Forged Alien Mace",
+   "like": "Alien Mace",
+   "kind": "weapon",
+   "damage_or_armour": 90.0,
+   "durability": 154
+  },
+  {
+   "tier": 5,
+   "name": "Master-Forged Orc Warhammer",
+   "like": "Orc Warhammer",
+   "kind": "weapon",
+   "damage_or_armour": 90.0,
+   "durability": 155
+  },
+  {
+   "tier": 5,
+   "name": "Forged Broddi's Shield",
+   "like": "Broddi's Shield",
+   "kind": "shield",
+   "damage_or_armour": 0.44,
+   "durability": 480
+  },
+  {
+   "tier": 5,
+   "name": "Forged Scutum",
+   "like": "Scutum",
+   "kind": "shield",
+   "damage_or_armour": 0.4,
+   "durability": 384
+  },
+  {
+   "tier": 5,
+   "name": "Forged Epic Plate (Female)",
+   "like": "Epic Plate (Female)",
+   "kind": "armour",
+   "damage_or_armour": 0.54,
+   "durability": 960
+  },
+  {
+   "tier": 5,
+   "name": "Forged Costalmed’s Armour",
+   "like": "Costalmed’s Armour",
+   "kind": "armour",
+   "damage_or_armour": 0.44,
+   "durability": 816
+  },
+  {
+   "tier": 5,
+   "name": "Forged Epic Plate (Male)",
+   "like": "Epic Plate (Male)",
+   "kind": "armour",
+   "damage_or_armour": 0.54,
+   "durability": 960
+  }
+ ]
+}

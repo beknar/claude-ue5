@@ -183,16 +183,23 @@ def forge(g):
         if not bd: continue
         rank = max([f.get_editor_property("weapon").get_editor_property("damage_rating") for f in fits] or [0]) if kd == IK.WEAPON else i.get_editor_property("amount")
         pool[min(ts)][K[kd]].append((rank, nm, i, bd, ty))          # (once, at its lowest tier: a name is one thing)
+    # (a tier with few found things of a kind: the best of each type of the tier before, forged again at this tier's strength)
+    again = {(t, kd): [] for t in range(1, 6) for kd in K.values()}
+    for t in range(2, 6):
+        for kd, n in J["most"].items():
+            seen = {e[4] for e in pool[t][kd]}; more = [e for e in sorted(pool[t - 1][kd], key=lambda e: (-e[0], e[1])) if kd == "weapon" and not (e[4] in seen or seen.add(e[4]))]
+            again[t, kd] = more[:max(0, n - len(pool[t][kd]))]
     out = []; n_q = 0; lines = []
     for t in range(1, 6):
         for kd, L in pool[t].items():
+            old = {e[1] for e in again[t, kd]}; L = L + again[t, kd]
             # (the best of each type first, then the rest by rank)
             L.sort(key=lambda e: (-e[0], e[1])); seen = set(); first = [e for e in L if not (e[4] in seen or seen.add(e[4]))]; L = first + [e for e in L if e not in first]
             for q, qn in enumerate(QUAL):
                 if q == 0 and t == 1: continue          # (tier 1's are the found ones themselves: 914)
                 gt = t + 5 * q
                 for rank, nm, i, bd, ty in L[:J["most" if q == 0 else "deep_most"][kd]]:
-                    c = copy_struct(unreal.RDItemDef, i); nn = f"{qn}Forged {nm}"; dur = (1.0 + T25["quality_durability_step"] * q) * B["durability"]
+                    c = copy_struct(unreal.RDItemDef, i); nn = f"{qn}{'Master-Forged' if nm in old else 'Forged'} {nm}"; dur = (1.0 + T25["quality_durability_step"] * q) * B["durability"]
                     for fld, v in (("name", nn), ("tiers", [gt]), ("weight", 0.0), ("make35", unreal.Name("Forged")), ("durability", i.get_editor_property("durability") * dur), ("looks", "forged by her own hand  ·  " + str(i.get_editor_property("looks")))): c.set_editor_property(fld, v)
                     if kd == "armour": c.set_editor_property("fits", [f for f in c.get_editor_property("fits") if str(f.get_editor_property("hero")) == "Warrior"])
                     else:
@@ -239,8 +246,27 @@ def cloths():
     return out
 
 
+def trimmed(src, name, cut):
+    """her copy of a set's mesh without the parts ('cut') that lie wholly within a band of heights of her rest pose; made anew each run, in place"""
+    AU = unreal.GeometryScript_AssetUtils; path = f"/Game/JRPG/HeroArmour/MartialArtist/Wraps35/SK_MA_Wraps35_{''.join(ch for ch in name if ch.isalnum())}"
+    d = unreal.DynamicMesh(); AU.copy_mesh_from_skeletal_mesh(src, d, unreal.GeometryScriptCopyMeshFromAssetOptions(), unreal.GeometryScriptMeshReadLOD())
+    Q = unreal.GeometryScript_MeshQueries; L = unreal.GeometryScript_List; tl = lambda r: next(x for x in (r if isinstance(r, tuple) else (r,)) if isinstance(x, (unreal.GeometryScriptTriangleList, unreal.GeometryScriptVectorList)))
+    tri = [(int(t.x), int(t.y), int(t.z)) for t in L.convert_triangle_list_to_array(tl(Q.get_all_triangle_indices(d, True)))]; z = [v.z for v in L.convert_vector_list_to_array(tl(Q.get_all_vertex_positions(d, False)))]
+    up = list(range(len(z)))
+    def root(a):
+        while up[a] != a: up[a] = up[up[a]]; a = up[a]
+        return a
+    for a, b, c in tri: up[root(a)] = root(b); up[root(c)] = root(b)
+    lo, hi = {}, {}
+    for a in {v for t in tri for v in t}: r = root(a); lo[r] = min(lo.get(r, 1e9), z[a]); hi[r] = max(hi.get(r, -1e9), z[a])
+    off = {r for r in lo if any(lo[r] >= a and hi[r] <= b for a, b in cut)}; ids = [i for i, t in enumerate(tri) if root(t[0]) in off]; assert 0 < len(ids) < len(tri), ("989: nothing or all of it cut", name, len(ids), len(tri))
+    unreal.GeometryScript_MeshEdits.delete_triangles_from_mesh(d, L.convert_array_to_index_list(ids, unreal.GeometryScriptIndexType.TRIANGLE))
+    m = unreal.load_asset(path) or unreal.EditorAssetLibrary.duplicate_asset(src.get_path_name().split(".")[0], path); o = unreal.GeometryScriptCopyMeshToAssetOptions(); o.set_editor_property("enable_recompute_normals", False); o.set_editor_property("enable_recompute_tangents", True)
+    AU.copy_mesh_to_skeletal_mesh(d, m, o, unreal.GeometryScriptMeshWriteLOD()); unreal.EditorAssetLibrary.save_loaded_asset(m, False); REPORT.append(f"wraps: {name}: {len(off)} of {len(lo)} parts left off, {len(ids)} of {len(tri)} triangles"); return m
+
+
 def wraps_fn():
-    J = read("wraps35.json"); mats = cloths()
+    J = read("wraps35.json"); mats = cloths(); cuts = {}
     def fn(g):
         its, rs, gone = without(g, ("Wraps", "WrapMat")); by = {str(i.get_editor_property("name")): i for i in its}; art = {str(k) for k in g.get_editor_property("ui_art").keys()}; looks = g.get_editor_property("weapon_looks16"); perks = g.get_editor_property("armour_perks16")
         for k in [k for k in looks.keys() if str(k) in gone]: looks.pop(k)
@@ -253,6 +279,8 @@ def wraps_fn():
             out.append(c); by[m["name"]] = c
         for t, s in enumerate(J["sets"], 1):
             like = by.get(s["like"]); assert like, ("989: no such armour", s["like"]); fits = [f for f in like.get_editor_property("fits") if str(f.get_editor_property("hero")) == J["hero"]]; assert fits and len(fits[0].get_editor_property("meshes")), ("989: no fit for her", s["like"])
+            if s.get("cut"):
+                ms = list(fits[0].get_editor_property("meshes")); assert len(ms) == 1; cuts[s["name"]] = cuts.get(s["name"]) or trimmed(ms[0], s["name"], s["cut"]); f = copy_struct(type(fits[0]), fits[0]); f.set_editor_property("meshes", [cuts[s["name"]]]); fits = [f]
             for q, qn in enumerate(QUAL):
                 c = copy_struct(unreal.RDItemDef, like); nn = qn + s["name"]
                 for fld, v in (("name", nn), ("weight", 0.0), ("tiers", [t + 5 * q]), ("fits", fits), ("looks", s["looks"]), ("slower", 0.0), ("speed_rating", 10), ("damage_rating", min(10, round(s["armour"] * 20))), ("make35", unreal.Name("Wraps")),

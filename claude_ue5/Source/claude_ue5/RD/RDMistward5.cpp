@@ -853,7 +853,7 @@ void ARDDungeonGenerator::TickAutoplay(float Dt)
 			if (!bDid && UsesPoisons35())
 			{
 				const int32 Use35 = bHid && AmbushArm >= 0 ? AmbushArm : BestNear >= 0 && Gap < 260.f ? BestNear : BestFar >= 0 ? BestFar : BestNear;
-				if (Gap < 1200.f && Pc->AutoCoat35(Use35, Foe->IsBoss35())) AutoplayStats.FindOrAdd(TEXT("coats"))++;
+				if (Gap < 1900.f && Pc->AutoCoat35(Use35, Foe->IsBoss35())) AutoplayStats.FindOrAdd(TEXT("coats"))++;
 				int32 Near35 = 0;
 				for (const ARDMonster* M : GetMonsters()) if (IsValid(M) && !M->IsDead() && !M->IsAlly() && M->IsAggro() && FVector::Dist2D(M->GetActorLocation(), L) < 1300.f) ++Near35;
 				if (!bHid && Pc->AutoTrap35(Near35, Gap, Foe->IsBoss35())) { bDid = true; AutoplayStats.FindOrAdd(TEXT("traps laid"))++; }
