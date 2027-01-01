@@ -178,7 +178,7 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon") int32 BlindMisses = 0;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon") float GetSlowShare() const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon") float GetCurseShare() const;
-	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon") bool IsBurning() const { return Burns.Num() > 0; }
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon") bool IsBurning() const { for (const FBurn& B : Burns) if (B.Src35.IsNone() || B.Type35 == ERDDamageType::Fire) return true; return false; }
 	/** walking speed now (its kind's, by its tier, slowed) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon") float GetWalkSpeed() const { return WalkSpeed; }
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon") float GetAttackInterval() const { return AttackInterval; }
@@ -436,6 +436,36 @@ private:
 	float DoomTaken = 0.f, DreadTaken = 0.f, SunderUntil = -100.f, SunderShare = 0.f, WeakenUntil = -100.f, WeakenShare = 0.f;
 public:
 
+	// ---- the list of 2026-12-31, PRs 2 and 3 (RDList35a.cpp, RDList35b.cpp): the Rogue's poisons and traps on it
+	/** one dose: Dps her weapon's damage a second, Src where it comes from (the same again refreshes or stacks); true: it died of it */
+	bool Poison35(const FRDPoison35& P, float Dps, FName Src, AActor* From);
+	void AddVenom35(float PerSecond, float Seconds, int32 Stack, FName Src, ERDDamageType Type);
+	/** how long a hold of Seconds takes on it now (a boss a third, each within 20 s of the last half as long; 0: none), and counts it */
+	float HoldTime35(float Seconds);
+	/** held still, stiff or asleep; the seconds it took (0: none) */
+	float HoldStill35(float Seconds, bool bSleep, float InWakeMul);
+	/** struck: a sleeper wakes, the blow this many times as hard */
+	float WakeBlow35();
+	AActor* ConfusedFoe35() const;
+	void ConfusedBlow35(ARDMonster* On, float Dmg);
+	void VenomTick35(float& Acc, ERDDamageType Type);
+	/** set down somewhere else, her lost for so long */
+	void SetDown35(const FVector& To, float Lost);
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List35") bool IsConfused35() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List35") bool IsAsleep35() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List35") bool IsParalysed35() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List35") float GetChill35() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List35") int32 GetVenoms35() const;
+	bool IsBoss35() const { return bBoss || bFinalBoss; }
+	bool IsRoomGuard35() const { return HomeRoom >= 0; }
+	bool IsFixed35() const { return Foe34.bFixed; }
+	/** what it is under, in words for its name line; its state for the tests: "asleep s|paralysed s|confused s|chill|venoms|venom a second|
+	 *  doses|holds|holds shrugged|wakes|confusions|blows confused|elite|its blows' share" */
+	FString StateWords35() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List35") FString GetState35() const;
+	float AsleepUntil35 = -100.f, ParalysedUntil35 = -100.f, ConfusedUntil35 = -100.f, ChillUntil35 = -100.f, ChillShare35 = 0.f, WakeMul35 = 1.f, LastHold35 = -100.f;
+	int32 Holds35 = 0, HoldsShrugged35 = 0, Wakes35 = 0, Confusions35 = 0, ConfusedBlows35 = 0, Poisoned35 = 0;
+
 	// ---- mistward_castle
 	/** as strong as a monster of tier InTier, times the multipliers, bigger by ScaleMul; its bar's name (a boss, a guard) */
 	void Empower(int32 InTier, float HealthMul, float DamageMul, float ScaleMul, const FString& InTitle);
@@ -651,7 +681,9 @@ private:
 	/** the way round (1, -1), when it turns next, and this tick it steps sideways (its turn then not to where it moves) */
 	float CircleSign = 1.f, CircleFlip = 0.f;
 	bool bCircling = false;
-	struct FBurn { float PerSecond = 0.f; float Left = 0.f; float Drain = 0.f; };
+	// (the list of 2026-12-31: a poison's or a trap's fire's own, by where it comes from (Src35), refreshed or stacked (AddVenom35))
+	struct FBurn { float PerSecond = 0.f; float Left = 0.f; float Drain = 0.f; FName Src35 = NAME_None; ERDDamageType Type35 = ERDDamageType::None; };
+	float VenomAcc35 = 0.f, FireAcc35 = 0.f;
 	TArray<FBurn> Burns;
 	TWeakObjectPtr<AActor> CurrentFoe;
 	void TickStatus(float Dt);

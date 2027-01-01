@@ -861,6 +861,26 @@ public:
 	/** the list of 2026-11-12's seventh phase: the Rogue's arts' props in the world (the monsters' decoys among them) and the shared
 	 *  meshes they lay (a disc for the acid's pool, a plane for a crosshair, a cylinder for the hook's rope, its material), 925 */
 	TArray<TWeakObjectPtr<class ARDArtProp>> ArtProps;
+	/** the list of 2026-12-31, PRs 2 and 3: the traps the Rogue has laid (RDList35b.cpp); "<trap>|<state>|x|y|z|<coat>|<what it did>" each */
+	TArray<TWeakObjectPtr<class ARDTrapLaid35>> LaidTraps35;
+	void ClearTraps35();
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List35") TArray<FString> GetTrapLines35() const;
+	static bool Poisons35On();
+	static bool Traps35On();
+	/** her hero brews poisons and lays traps; why this one is not for her (empty: it is, or it is neither) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List35") bool UsesPoisons35() const;
+	FString RogueThingRefusal35(const FRDItemDef& It) const;
+	// ---- PRs 4 to 6 (RDList35c.cpp): a spell's strength against a group, the forge's works, the wraps and their materials
+	static float Group35(const FRDSpellDef& S, int32 Foes, bool bInTurn = false);
+	static float Near35(const FRDSpellDef& S);
+	static FString GroupWords35(const FRDSpellDef& S);
+	FString MakeRefusal35(const FRDItemDef& It) const;
+	bool TownSells35(const FRDItemDef& It) const;
+	/** the hero of the day has the wraps' fits (the Martial Artist) and rd.Wraps35 is on */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List35") bool WearsWraps35() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List35") FName WrapThing35(int32 Gt, int32 Salt) const;
+	void WrapsOf35(FIntPoint Section, int32 Index, TArray<FName>& Out) const;
+	void AddWraps35(const FVector& At, int64 Key, TArray<FName>& Got) const;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Rogue12") TObjectPtr<UStaticMesh> ArtDisc = nullptr;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Rogue12") TObjectPtr<UStaticMesh> ArtPlane = nullptr;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Rogue12") TObjectPtr<UStaticMesh> ArtCylinder = nullptr;
@@ -1255,6 +1275,7 @@ public:
 	/** the list of 2026-11-10: the heroes who brew healing and mana potions at the anvil (empty: everyone; 914 sets the Mage and the
 	 *  Martial Artist on every map of the game) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List10") TArray<FName> PotionBrewers;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List35") TArray<FName> PoisonHeroes35;          // (the list of 2026-12-31: who brews poisons and lays traps)
 	/** the highest tier open (1 before any other opens; MaxTier 0: every recipe's) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Mistward3") int32 GetHighestOpenTier() const;
 	/** why the anvil does not offer it ("" when it does) */

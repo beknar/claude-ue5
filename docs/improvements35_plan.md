@@ -24,6 +24,8 @@ Names: C++ `RD/RDList35<letter>.cpp` and `RD/RDRunCampaign35.cpp`, switches `rd.
 
 ## PR 1: this plan
 
+**As built (2026-12-31):** pieces 2 to 6 go in as one PR. Their C++ shares the same files (`RDTypes.h`, `RDCombat`, `RDMonster`, `RDSpells`) and was written and built together. What they came to, number by number: [crafts35.md](crafts35.md).
+
 ## PR 2: the Rogue's poisons (`989 poisons`, `RDList35a.cpp`, `rd.Poisons35`)
 
 A vial is used from the pack or the quick bar and coats the weapon in her hand: so many blows or bolts that land carry it. Only the Rogue uses and brews them, at the alchemist's table.
@@ -41,7 +43,7 @@ A vial is used from the pack or the quick bar and coats the weapon in her hand: 
 | Nightmare's Breath | combined: over time, weaker, confused | 4, 5 |
 | Last Breath | combined: at once, over time, paralysed | 5 |
 
-Recipes from parts the runs did find at each tier. Autoplay coats her weapon before a fight when she carries a vial. The coat shows on the HUD with its blows left, and as a tint on the foe.
+Recipes from parts the runs did find at each tier. Autoplay coats her weapon before a fight when she carries a vial. The coat shows on the HUD with its blows left; on the foe its state is written on the name line (POISONED, PARALYSED, ASLEEP, CONFUSED).
 
 Test `868 poison35`: each of them on a live foe, the effect read on the foe (health over time, speed, whom it strikes), a boss's third, the halving, another hero refused, the save and the way between levels keep the coat.
 
@@ -70,7 +72,7 @@ Autoplay lays one when three or more come at her and she has room. Meshes and ef
 - From tier 6 on the same works in the quality of the tier (Fine and on), so the forge at Vel Morrath is worth a visit.
 - How much better is set by what the other classes' best crafts give them (the trials), not guessed.
 
-Test `868 forge35`: every recipe made from its parts at the forge, put on, its numbers read against the found piece; another hero refused.
+Test `868 forge35`: the works counted tier by tier, a tier 2 one made from its parts at the forge without one having been found, one of each kind at tiers 2, 3, 4, 5 and 8 read against the found piece, none in any draw, another hero refused.
 
 ## PR 5: the Martial Artist's own armour (`989 wraps`, `rd.Wraps35`)
 
@@ -78,9 +80,9 @@ Test `868 forge35`: every recipe made from its parts at the forge, put on, its n
 - Materials: five of their own, one a tier, found in the dungeons' containers by a draw of its own when she is the hero, in the wilds' chests, and dear in the towns. The sets themselves are found too, rarely.
 - From tier 6 on in the tier's quality.
 
-Test `868 wraps35`: each worn (the picture from four sides), its armour read by a blow, refused to the five others, the materials' share in 20 seeds' containers, and the old draws unchanged.
+Test `868 wraps35`: each worn (a picture of each), its armour, the blows that miss and her chi read in play, refused to the Warrior, the Rogue and the Mage, the materials' share of 3000 draws at five tiers, and the other draws unchanged.
 
-## PR 6: later spells against groups, and the Dexterity Rings (`989 spells,rings`, `RDList35c.cpp`, `rd.Group35`, `rd.DexRings35`)
+## PR 6: later spells against groups, and the Dexterity Rings (`989 spells`, `RDList35c.cpp`, `rd.Group35`, `rd.DexRings35`; the rings' uses are code alone)
 
 - **Group strength**: a spell of an area, a piercing or a leaping one deals more for every further foe it reaches, up to eight. Against one foe nothing changes, so what was balanced stays so. Each later damage spell gets its own share (`SourceArt/list35/spells35.json`), so that against eight foes standing still a later spell beats an earlier one. Aim, per second of casting against eight: none of the damage spells from place 5 on below her Fire, and the order rising with the place.
 - **Dexterity Rings**: beside ranged damage, each ring gives by its rank 1 to 10 (two ranks a tier): blows and shots faster, evasion, the Rogue's energy back sooner, her poisons and traps stronger, and her daggers' damage. The ring's words say all of it.

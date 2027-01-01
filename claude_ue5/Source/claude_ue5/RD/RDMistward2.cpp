@@ -230,6 +230,7 @@ bool URDCombatComponent::IsQuickableItem(FName Item) const
 	// (the list of 2026-12-01: "enable ability to put armor into the quick slots": a set her hero can wear (its weight hers and a fit made
 	// for her); used, it goes on (the worn one comes off), used again while worn it comes off, as the inventory does)
 	if (K == ERDItemKind::Armour) return Generator->ArmourRefusal(Generator->Items[Ix], Item.ToString()).IsEmpty();
+	if (K == ERDItemKind::Poison35 || K == ERDItemKind::Trap35) return Generator->RogueThingRefusal35(Generator->Items[Ix]).IsEmpty();          // (the list of 2026-12-31)
 	return K == ERDItemKind::Torch || K == ERDItemKind::Light || K == ERDItemKind::Shield || K == ERDItemKind::Healing || K == ERDItemKind::Mana || K == ERDItemKind::Speed
 		|| (K == ERDItemKind::Food && Generator->bQuickUse14);
 }
@@ -758,7 +759,7 @@ bool URDCombatComponent::RemoveSlash(int32 Index)
 	return true;
 }
 
-float URDCombatComponent::GetHaste() const { return GetWorld() && GetWorld()->GetTimeSeconds() < HasteUntil ? HasteShare : 0.f; }
+float URDCombatComponent::GetHaste() const { return (GetWorld() && GetWorld()->GetTimeSeconds() < HasteUntil ? HasteShare : 0.f) + DexHaste35(); }          // (the list of 2026-12-31: a Dexterity Ring's)
 float URDCombatComponent::GetSlashEvade() const { return GetWorld() && GetWorld()->GetTimeSeconds() < SlashEvadeUntil ? SlashEvadeShare : 0.f; }
 bool URDCombatComponent::HasSlashShield() const { return bSlashShieldUp; }
 float URDCombatComponent::GetSlashDeflect() const { return GetWorld() && GetWorld()->GetTimeSeconds() < DeflectUntil ? DeflectShare : 0.f; }

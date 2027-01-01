@@ -296,6 +296,7 @@ bool ARDMonster::ApplyDamageAt(float Amount, AActor* From, const FVector* At)
 bool ARDMonster::ApplyDamageEx(float Amount, AActor* From, const FVector* At, bool bFlinch, bool bWound)
 {
 	if (!bCombat || bDead || Amount <= 0.f) return false;
+	if (bWound) Amount *= WakeBlow35();          // (the list of 2026-12-31: a sleeper struck: it wakes, and the blow is the harder; 1 awake)
 	// (the list of 2026-12-17, PR 14: the hit's damage type, kept for Elemental Ruin, the number's colour and the test's log; the
 	// frame for the resistances of PR 15)
 	if (Section && Section->Generator)
@@ -339,7 +340,7 @@ bool ARDMonster::ApplyDamageEx(float Amount, AActor* From, const FVector* At, bo
 		HitMachine32(At ? *At : FVector::ZeroVector);
 		if (Health <= 0.f) { Die(); return true; }
 		// (the list of 2026-12-28, PR 12: a drone or a gun of the bunkers is jolted by a blow, as a body flinches)
-		if (Foe34.bMachine && bFlinch && TakeFlinch34())
+		if (Foe34.bMachine && bFlinch && !IsParalysed35() && TakeFlinch34())
 		{
 			AttackTime = -1.f; AttackCooldown = FMath::Max(AttackCooldown, 0.45f); Stun = 0.3f;
 			if (GetHitAnim) { Clip32(GetHitAnim, false, 0.08f); Stun = FMath::Clamp(RDClipLength(GetHitAnim) * 0.6f, 0.25f, 0.55f); }
@@ -376,6 +377,7 @@ bool ARDMonster::ApplyDamageEx(float Amount, AActor* From, const FVector* At, bo
 	}
 	if (Health <= 0.f) { Die(); return true; }
 	if (!bFlinch) return false;
+	if (IsParalysed35()) return false;          // (the list of 2026-12-31: held stiff: a flinch would end the hold sooner)
 	if (Foe34.FlinchGap > 0.f && !TakeFlinch34()) return false;          // (the list of 2026-12-28, PR 12)
 	// (the final boss's poise: one flinch in FinalBossPoise seconds; her blows every second kept a rehearsal's boss flinching,
 	// his punches lost in their wind-up and him rooted, 8 blows landed in 30 s)
@@ -683,7 +685,7 @@ void ARDMonster::TickStatus(float Dt)
 	{
 		FBurn& B = Burns[I];
 		const float T = FMath::Min(Dt, B.Left);
-		BurnAcc += B.PerSecond * T; Drain += B.PerSecond * T * B.Drain;
+		(B.Src35.IsNone() ? BurnAcc : B.Type35 == ERDDamageType::Fire ? FireAcc35 : VenomAcc35) += B.PerSecond * T; Drain += B.PerSecond * T * B.Drain;
 		if ((B.Left -= Dt) <= 0.f) Burns.RemoveAt(I);
 	}
 	if (Pc && Drain > 0.f) Pc->HealBy(Drain);
@@ -699,6 +701,7 @@ void ARDMonster::TickStatus(float Dt)
 			if (Pc) Pc->CountSpellDamage(A);
 			if (ApplyDamageEx(A, From, nullptr, false, false) && Pc) ++Pc->Kills;
 		}
+		VenomTick35(VenomAcc35, ERDDamageType::Necrotic); VenomTick35(FireAcc35, ERDDamageType::Fire);          // (the list of 2026-12-31)
 	}
 }
 
@@ -725,6 +728,7 @@ AActor* ARDMonster::PickFoe(URDCombatComponent* Pc, bool& bFoePlayer) const
 		}
 		return Best;
 	}
+	if (IsConfused35()) return ConfusedFoe35();          // (the list of 2026-12-31: confused: the nearest of its own, or no one)
 	// (the list of 2026-12-25, PR 6: a peaceful kind of a side, struck: the one that struck it, no one else)
 	if (bPassive18 && Side32 != NAME_None)
 	{
@@ -986,6 +990,7 @@ bool ARDMonster::TickCombat(float Dt)
 				if (bAlly && GetWorld()->GetTimeSeconds() < AllyBoostUntil) Dmg *= AllyBoost;
 				// (mistward6: a blow that passes a hidden Rogue by carries no poison, weakness or slowness either)
 				if (bFoePlayer) { const bool bHerHidden = Pc->IsStealthed(); Pc->ApplyDamage(Dmg, this); if (Pc->bLastBlowLanded29) ++B29.HerLanded; if (Foe34.Knock >= 0 && SwingK32 == Foe34.Knock && Pc->bLastBlowLanded29 && !Pc->bLastBlowAbsorbed) { ++Knocks34; G->Knock29(this, Pc); } if (Ability != ERDMonsterAbility::None && !IsSilenced() && !bHerHidden && !Pc->bLastBlowAbsorbed) Pc->ApplyMonsterAbility(Ability, AbilityPower, Dmg); }
+				else if (ARDMonster* Fc = Cast<ARDMonster>(P); Fc && !bAlly && !Fc->IsAlly() && IsConfused35()) ConfusedBlow35(Fc, Dmg);          // (the list of 2026-12-31: her doing)
 				else if (ARDMonster* Fs = Cast<ARDMonster>(P); Fs && !bAlly && !Fs->IsAlly())
 				{
 					// (the list of 2026-12-25, PR 6: two sides: a death that is no doing of hers pays her nothing)
@@ -1008,9 +1013,9 @@ bool ARDMonster::TickCombat(float Dt)
 		{
 			// (a shot: its own longer wait; its blows may follow at once when its foe closes in)
 			if (bHealSwing) { HealWaitLeft = HealWait; bHealSwing = false; HealTarget = nullptr; }
-			else if (bRangedSwing) { RangedWaitLeft = RangedWait; bRangedSwing = false; }
+			else if (bRangedSwing) { RangedWaitLeft = RangedWait / (1.f - FMath::Min(GetChill35(), 0.8f)); bRangedSwing = false; }
 			else if (bBeamSwing) { BeamWaitLeft = BeamWait; bBeamSwing = false; }
-			else AttackCooldown = AttackInterval / (bAlly ? FMath::Max(AllyPace, 0.1f) : 1.f) * (1.f + CurseAmount11(ERDCurseEffect::Lethargy));          // (an ally: the Summoner's frenzy; Hex of Lethargy's slower blows)
+			else AttackCooldown = AttackInterval / (bAlly ? FMath::Max(AllyPace, 0.1f) : 1.f) * (1.f + CurseAmount11(ERDCurseEffect::Lethargy)) / (1.f - FMath::Min(GetChill35(), 0.8f));          // (an ally: the Summoner's frenzy; Hex of Lethargy's slower blows)
 			EndFistFx();
 			AttackTime = -1.f; bWalkingAnim = true; SetWalkingAnim(false);
 		}
@@ -1018,7 +1023,7 @@ bool ARDMonster::TickCombat(float Dt)
 	}
 	// (the list of 2026-11-22's phase 25: a medic heals its side before anything else it would do, its blows too (in reach of her it struck
 	// and never healed))
-	if (bHeals && !bAlly && CellExit.IsZero() && TryHeal(Dt)) { CombatBranch = TEXT("heal"); return true; }
+	if (bHeals && !bAlly && CellExit.IsZero() && !IsConfused35() && TryHeal(Dt)) { CombatBranch = TEXT("heal"); return true; }
 	ChaseTimer -= Dt;
 	const bool bSameSection = !FoeMo || FoeMo->Section == Section;
 	// (Brokenspire: a room's guard takes no foe outside its room; one it was after walks out, and it goes back about the room)
@@ -1085,9 +1090,9 @@ bool ARDMonster::TickCombat(float Dt)
 	}
 	// (the list of 2026-12-17, PR 21b: out in the wilds a pack's ring round her, a caster's distance, a charge, a swoop (RDList29y.cpp;
 	// none with rd.WildBehave29 0))
-	if (B29.Kind != 0 && bOpenGround && !bAlly && TickBehave29(P, bFoePlayer, D, Dist, Dz, Gap, Dt)) return true;
+	if (B29.Kind != 0 && bOpenGround && !bAlly && !IsConfused35() && TickBehave29(P, bFoePlayer, D, Dist, Dz, Gap, Dt)) return true;
 	// (the list of 2026-12-25, PR 11: a gunner keeps its distance and goes behind what stands near to reload (RDList32f.cpp))
-	if (HasGun32() && Gun32.Keep > 0.f && !bAlly && CellExit.IsZero() && TickGunner32(P, D, Dist, Dz, Gap, Dt)) return true;
+	if (HasGun32() && Gun32.Keep > 0.f && !bAlly && CellExit.IsZero() && !IsConfused35() && TickGunner32(P, D, Dist, Dz, Gap, Dt)) return true;
 	if (Foe34.bFixed && TickFixed34(P, D, Dist, Dz, Gap, Dt)) return true;          // (the list of 2026-12-28, PR 12: a gun on its feet)
 	if (Gap <= Reach * 0.7f)
 	{
@@ -1125,8 +1130,8 @@ bool ARDMonster::TickCombat(float Dt)
 	// (the final boss struck while his band is up: he comes in to his fists, no lance or light on the way (a test's, struck at
 	// 9 m, threw and called and never came))
 	const bool bProvoked = bFinalBoss && !bAlly && G->FinalBandNear > G->FinalBossCloseBand && GetWorld()->GetTimeSeconds() - LastHurtTime < G->FinalBossStruckHold;
-	if (!bProvoked && bSkyBeam && CellExit.IsZero() && TrySkyBeam(P, D, Dist, Dz, Gap, Dt)) { CombatBranch = TEXT("beam"); return true; }
-	if (!bProvoked && bShoots && G->bMonsterRanged && CellExit.IsZero() && TryShoot(P, D, Dist, Dz, Gap, Dt)) { CombatBranch = TEXT("shoot"); return true; }
+	if (!bProvoked && bSkyBeam && CellExit.IsZero() && !IsConfused35() && TrySkyBeam(P, D, Dist, Dz, Gap, Dt)) { CombatBranch = TEXT("beam"); return true; }
+	if (!bProvoked && bShoots && G->bMonsterRanged && CellExit.IsZero() && !IsConfused35() && TryShoot(P, D, Dist, Dz, Gap, Dt)) { CombatBranch = TEXT("shoot"); return true; }
 	// (the final boss: back from her, circling, while his band fights her)
 	if (bFinalBoss && !bAlly && bFoePlayer && CellExit.IsZero() && TickFinalHold(P, D, Dist, Dz, Dt)) { CombatBranch = TEXT("hold"); return true; }
 	// (the final boss just out of his blows' reach between them (she stands off a little): round her, closing in, not pressing

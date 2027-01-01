@@ -1,0 +1,24 @@
+{
+ "_note": "The list of 2026-12-31, PR 5: the Martial Artist's own armour (C++ RD/RDList35c.cpp, rd.Wraps35; 989 wraps): five sets, one a tier, and their five materials. 'like' is the light set whose fit to her body it wears, in a cloth of its own ('cloth': tint, roughness, metal, the weave's repeats over the mesh's texture). armour: the share each blow takes less; evade: blows that miss her; chi: her mana back sooner. Tiers 6 and on: the same in the tier's quality (910's: armour and wear more). Found rarely, made at the anvil of the tier's own material, which only she finds, and the tier's essence.",
+ "hero": "MartialArtist", "count": [3, 4, 5, 6, 7], "quality_cost": 1, "evade_step": 0.01, "chi_step": 0.05,
+ "essence": ["Faint Essence", "Dim Essence", "Bright Essence", "Brilliant Essence", "Radiant Essence"],
+ "sets": [
+  {"name": "Pilgrim's Wraps", "like": "Orme’s Armour", "armour": 0.12, "evade": 0.03, "chi": 0.10, "durability": 220, "type": "wraps", "icon": "wraps35_pilgrim", "looks": "undyed linen wound tight over shoulder, wrist and shin",
+   "cloth": {"tint": [0.62, 0.53, 0.38], "rough": 0.9, "metal": 0.0, "tile": 14}, "with": [["thread", ["Cured Leather Strip", "Leather Strips"], 1]]},
+  {"name": "Tiger Gi", "like": "Desert Hero’s Armour", "armour": 0.20, "evade": 0.04, "chi": 0.14, "durability": 300, "type": "wraps", "icon": "wraps35_tiger", "looks": "a heavy rust-red gi with black bracers and boots",
+   "cloth": {"tint": [0.42, 0.13, 0.04], "rough": 0.8, "metal": 0.0, "tile": 16}, "with": [["leather", ["Light Leather"], 2]]},
+  {"name": "Crane Silks", "like": "Tiefling’s Armour", "armour": 0.27, "evade": 0.06, "chi": 0.18, "durability": 380, "type": "wraps", "icon": "wraps35_crane", "looks": "layered white silk, cool to the touch, that turns a blade by giving way",
+   "cloth": {"tint": [0.72, 0.76, 0.82], "rough": 0.35, "metal": 0.0, "tile": 22}, "with": [["leather", ["Light Leather"], 2]]},
+  {"name": "Iron Lotus", "like": "Orc Skirmisher’s Armour", "armour": 0.35, "evade": 0.07, "chi": 0.22, "durability": 480, "type": "wraps", "icon": "wraps35_lotus", "looks": "petals of blued iron over dark cloth, riveted to move with her",
+   "cloth": {"tint": [0.16, 0.20, 0.30], "rough": 0.38, "metal": 0.9, "tile": 10}, "with": [["steel", ["Steel Ingot"], 2]]},
+  {"name": "Dragonscale Gi", "like": "Orc Bruiser’s Armour", "armour": 0.42, "evade": 0.08, "chi": 0.26, "durability": 600, "type": "wraps", "icon": "wraps35_dragon", "looks": "small green-gold scales sewn on silk: it weighs nothing and nothing bites it",
+   "cloth": {"tint": [0.07, 0.16, 0.06], "rough": 0.42, "metal": 0.6, "tile": 18}, "with": [["steel", ["Steel Ingot"], 3]]}
+ ],
+ "materials": [
+  {"name": "Pilgrim's Linen", "icon": "wrapmat35_linen", "looks": "a bolt of close-woven linen blessed on the road"},
+  {"name": "Tiger Hide", "icon": "wrapmat35_tiger", "looks": "a striped hide, supple and hard to cut"},
+  {"name": "Crane Silk", "icon": "wrapmat35_silk", "looks": "a skein of silk as white as the bird it is named for"},
+  {"name": "Lotus Iron", "icon": "wrapmat35_lotus", "looks": "thin blue iron folded so often that it bends like a leaf"},
+  {"name": "Dragon Scale", "icon": "wrapmat35_scale", "looks": "a palmful of small green scales, warm in the hand"}
+ ]
+}

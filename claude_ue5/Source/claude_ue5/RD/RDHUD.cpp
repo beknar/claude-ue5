@@ -267,7 +267,8 @@ void ARDHUD::DrawCombat(float Sc)
 		// (the list of 2026-12-17, PR 15: its resistance or weakness to each type she has hit it with; none with rd.Resist29 0)
 		const FString Rm29 = Mo->ResistMarks29();
 		// (mistward5, the user's of 2026-11-01: its name and its bar only, no hit points)
-		const FString N = Gen->bNameOnlyBars ? Nm.ToUpper() + Rm29 : FString::Printf(TEXT("%s  %.0f%s%s"), *Nm.ToUpper(), Mo->GetHealth(), *Marks, *Rm29);
+		const FString St35 = Mo->StateWords35();          // (the list of 2026-12-31: poisoned, asleep, paralysed, confused)
+		const FString N = Gen->bNameOnlyBars ? Nm.ToUpper() + St35 + Rm29 : FString::Printf(TEXT("%s  %.0f%s%s%s"), *Nm.ToUpper(), Mo->GetHealth(), *Marks, *St35, *Rm29);
 		float Tw, Th; UI.TextSize(N, Tw, Th, Small, Sc, ERDType::Label);
 		UI.Text(N, RDInk, S.X - Tw * 0.5f, A.Y - Th - 3.f * Sc, Small, Sc, ERDType::Label);
 	}
@@ -378,7 +379,7 @@ void ARDHUD::DrawCombat(float Sc)
 				TArray<FString> Q; Bl.ParseIntoArray(Q, TEXT("|"));
 				if (Q.Num() < 3) continue;
 				const bool bGood = Q[2] == TEXT("1");
-				const FString T = FString::Printf(TEXT("%s  %.0fs"), *Q[0], FMath::CeilToFloat(FCString::Atof(*Q[1])));
+				const FString T = FCString::Atof(*Q[1]) > 0.f ? FString::Printf(TEXT("%s  %.0fs"), *Q[0], FMath::CeilToFloat(FCString::Atof(*Q[1]))) : Q[0];          // (one without a time of its own: none shown)
 				float Tw, Th; UI.TextSize(T, Tw, Th, Small, Sc, ERDType::Label);
 				const FVector2D C1(Bx, A.Y - 8.f * Sc - Up), C0(Bx - Tw - 16.f * Sc, A.Y - 8.f * Sc - Th - 8.f * Sc - Up);
 				Box(C0, C1, bGood ? FLinearColor(0.16f, 0.12f, 0.30f, 0.85f) : FLinearColor(0.32f, 0.08f, 0.08f, 0.85f));
@@ -1874,6 +1875,8 @@ FString ARDHUD::DescribeItem(const FRDItemDef& It) const
 	case ERDItemKind::Mana: return Mp > 0.f ? FString::Printf(TEXT("Restores %.0f%% of your mana  (%.0f)"), It.Amount * 100.f, It.Amount * Mp) : FString(TEXT("No use to you: you have no mana"));
 	case ERDItemKind::Speed: return FString::Printf(TEXT("You move %.0f%% faster for %.0f seconds"), It.Amount * 100.f, It.Seconds) + Buff;
 	case ERDItemKind::Food: return FString::Printf(TEXT("Restores %.0f%% of your hit points a second for %.0f s  (%.1f HP/s)"), It.Amount * 100.f, It.Seconds, It.Amount * Hp) + Buff;
+	case ERDItemKind::Poison35: case ERDItemKind::Trap35:          // (the list of 2026-12-31: what it does, in her numbers now)
+		return (It.Looks.IsEmpty() ? FString() : It.Looks.Left(1).ToUpper() + It.Looks.Mid(1) + TEXT("  ")) + (Cb ? Cb->ThingWords35(It) : FString());
 	case ERDItemKind::Recipe:
 	{
 		// (a recipe found: what it teaches, where that is made and what it takes)
@@ -1899,6 +1902,7 @@ FString ARDHUD::DescribeItem(const FRDItemDef& It) const
 		if (It.DamageRating > 0) S += FString::Printf(TEXT("Damage reduction %d / 10, speed %d / 10.  "), It.DamageRating, It.SpeedRating);
 		S += FString::Printf(TEXT("Worn, each blow on you takes %.0f%% less"), It.Amount * 100.f);
 		S += It.Slower > 0.f ? FString::Printf(TEXT(" and you move %.0f%% slower."), It.Slower * 100.f) : FString(TEXT("."));
+		if (Cb) S += Cb->ArmourWords35(It);          // (the list of 2026-12-31: a wrap's own gifts)
 		if (Gen) S += Gen->ArmourResistWords29(It.Name);          // (the list of 2026-12-17, PR 15: its resistances by type)
 		if (It.Durability > 0.f)
 		{
@@ -1951,7 +1955,7 @@ FString ARDHUD::DescribeItem(const FRDItemDef& It) const
 		const int32 Si = Gen ? Gen->FindSpell(It.Spell) : -1;
 		if (Si < 0) return TEXT("A scroll");
 		const FRDSpellDef& Sp = Gen->Spells[Si];
-		FString S = FString::Printf(TEXT("Read, it casts %s (%s, tier %d) once at no mana: %s."), *Sp.Name.ToString(), RDSpellTypeName(Sp.Type), Sp.Tier, *Sp.Effect);
+		FString S = FString::Printf(TEXT("Read, it casts %s (%s, tier %d) once at no mana: %s."), *Sp.Name.ToString(), RDSpellTypeName(Sp.Type), Sp.Tier, *(Sp.Effect + ARDDungeonGenerator::GroupWords35(Sp)));
 		if (Sp.Cooldown > 0.f) S += FString::Printf(TEXT("  Its cooldown is the spell's (%.0f s)."), Sp.Cooldown);
 		S += Gen->CardWords29(It);          // (the list of 2026-12-17, PR 16: its hurt's type)
 		S += TEXT("  The scroll is used up.");
@@ -1967,6 +1971,7 @@ FString ARDHUD::DescribeItem(const FRDItemDef& It) const
 		const bool bMartialDex = It.RingKind == ERDRingKind::Dexterity && Gen && Gen->DexterityBoosts(TEXT("unarmed"));
 		FString S = FString::Printf(TEXT("+%.0f%% %s while you wear it (%s; one ring of each kind at a time, rings of a kind do not add up)."),
 			It.Amount * 100.f, bMartialDex ? TEXT("damage with your punches, kicks, knives and daggers (not your chi attacks)") : What[(int32)It.RingKind], Who[(int32)It.RingKind]);
+		if (Cb) S += Cb->DexWords35(It);          // (the list of 2026-12-31)
 		if (Gen && !Gen->HeroWearsRing(It.RingKind)) S += FString::Printf(TEXT("  The %s cannot wear it."), *Gen->PlayerTitle.ToLower());
 		return S;
 	}
@@ -1978,7 +1983,7 @@ FString ARDHUD::DescribeItem(const FRDItemDef& It) const
 		const int32 Si = Gen ? Gen->FindSpell(It.Spell) : -1;
 		if (Si < 0) return TEXT("A spell tome");
 		const FRDSpellDef& Sp = Gen->Spells[Si];
-		FString S = FString::Printf(TEXT("Teaches %s (%s): %s.  %.0f mana"), *Sp.Name.ToString(), RDSpellTypeName(Sp.Type), *Sp.Effect, Sp.Mana);
+		FString S = FString::Printf(TEXT("Teaches %s (%s): %s.  %.0f mana"), *Sp.Name.ToString(), RDSpellTypeName(Sp.Type), *(Sp.Effect + ARDDungeonGenerator::GroupWords35(Sp)), Sp.Mana);
 		if (Sp.DamageType != ERDDamageType::None) S += FString::Printf(TEXT(", %s damage"), RDDamageTypeName(Sp.DamageType));          // (the list of 2026-12-17, PR 14)
 		if (Sp.Cooldown > 0.f) S += FString::Printf(TEXT(", cooldown %.0f s"), Sp.Cooldown);
 		S += TEXT(".");
@@ -2617,7 +2622,7 @@ void ARDHUD::DrawInventory(float Sc)
 			if (Sp)
 			{
 				static const TCHAR* TypeName[4] = { TEXT("Offense"), TEXT("Protection"), TEXT("Curse"), TEXT("Summoning") };
-				Para(FString::Printf(TEXT("%s spell:  %s"), TypeName[(int32)Sp->Type], *Sp->Effect), RDInk, Sc * 1.05f);
+				Para(FString::Printf(TEXT("%s spell:  %s"), TypeName[(int32)Sp->Type], *(Sp->Effect + ARDDungeonGenerator::GroupWords35(*Sp))), RDInk, Sc * 1.05f);
 				FString Num;
 				if (Sp->Cooldown > 0.f) Num += FString::Printf(TEXT("cooldown %.0f s"), Sp->Cooldown);
 				if (Sp->Duration > 0.f) Num += (Num.IsEmpty() ? FString() : FString(TEXT("  ·  "))) + FString::Printf(TEXT("lasts %.0f s"), Sp->Duration);
@@ -2805,7 +2810,7 @@ void ARDHUD::DrawCrafting(float Sc)
 	FString RecipeGroup;
 	auto GroupHead = [&](const FString& G)
 	{
-		const TCHAR* Hd = G == TEXT("1repair") ? TEXT("REPAIR ITEMS  (THEY MEND WHAT YOU WEAR AND WIELD)") : G == TEXT("2potion") ? TEXT("POTIONS")
+		const TCHAR* Hd = G == TEXT("1repair") ? TEXT("REPAIR ITEMS  (THEY MEND WHAT YOU WEAR AND WIELD)") : G == TEXT("2potion") ? TEXT("POTIONS") : G == TEXT("2poison") ? TEXT("POISONS") : G == TEXT("5trap") ? TEXT("TRAPS")
 			: G == TEXT("3scroll") ? TEXT("SCROLLS") : G == TEXT("4food") ? TEXT("FOOD")
 		               : G == TEXT("6arms") ? TEXT("WEAPONS AND SHIELDS") : G == TEXT("7armour") ? TEXT("ARMOUR") : TEXT("OTHER THINGS");
 		if (!RecipeGroup.IsEmpty()) Y += 8.f * Sc;

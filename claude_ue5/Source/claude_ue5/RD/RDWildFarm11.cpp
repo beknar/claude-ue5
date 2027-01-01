@@ -191,6 +191,7 @@ void ARDDungeonGenerator::OpenWildBox(ARDWildChunk* C, int32 Index)
 	// (PR #303's review: the potions' and wards' finds after the box's own "one at least", which they had turned off: an empty roll with a
 	// find gave the find alone, and the box's contents changed for every seed)
 	AddPotionFinds29(D.At, D.Key, Got);          // (the list of 2026-12-17, PR 22: a resistance potion, a component or a ward's recipe, on a stream of its own)
+	AddWraps35(D.At, D.Key, Got);          // (the list of 2026-12-31, PR 5: a wrap's material, on a stream of its own)
 	AddWardFinds29(D.At, D.Key, Got);          // (the list of 2026-12-17, PR 23: a rune or glyph, a blank, an essence or a ward's recipe, on a stream of its own)
 	if (Got.Num() == 0) { PlayerCombat->ShowMessage(TEXT("Empty: nothing inside")); return; }
 	TArray<FName> Order; TMap<FName, int32> N;

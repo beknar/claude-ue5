@@ -22,7 +22,7 @@ FName ARDDungeonGenerator::RecipeStationOf(const FRDRecipe& Rc, int32 Ix) const
 	if (AnvilMade16.Contains(Items[Ix].Name)) return NAME_None;          // (the caves' linings: worked at the anvil whatever their kind (PR #117's review))
 	switch (Items[Ix].Kind)
 	{
-	case ERDItemKind::Healing: case ERDItemKind::Mana: case ERDItemKind::Speed: return FName(TEXT("Alchemist"));
+	case ERDItemKind::Healing: case ERDItemKind::Mana: case ERDItemKind::Speed: case ERDItemKind::Poison35: return FName(TEXT("Alchemist"));
 	case ERDItemKind::Scroll: return FName(TEXT("Librarian"));
 	default: return NAME_None;
 	}

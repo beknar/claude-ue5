@@ -1,0 +1,39 @@
+{
+ "_note": "The list of 2026-12-31, PR 6: what a spell deals more for every further foe it reaches, up to eight (FRDSpellDef::Group35, C++ RD/RDList35c.cpp, rd.Group35; 989 spells). Against one foe nothing changes. 'near': half of the blow to those within so many cm of the first it strikes (Near35); 'leaps': more leaps of a chain (Leaps35): both only with rd.Group35. 'set' are other fields of the spell given anew. Tuned by the trials against eight standing foes (docs/combat_simulation_lessons.md).",
+ "group": {
+  "Frost Shard": 0.05,
+  "Gale": 0.06,
+  "Shadow Lash": 0.1,
+  "Bone Spear": 0.08,
+  "Life Drain": 0.5,
+  "Chain Lightning": 0.05,
+  "Mind Spike": 0.1,
+  "Plague Cloud": 0.05,
+  "Fireball": 0.06,
+  "Blood Nova": 0.1,
+  "Soul Rend": 0.12,
+  "Blizzard": 0.05,
+  "Corpse Explosion": 0.07,
+  "Hellfire Pillar": 0.07,
+  "Void Rift": 0.06,
+  "Meteor Storm": 0.06,
+  "Singularity": 0.07,
+  "Starfall": 0.07,
+  "Apocalypse": 0.08
+ },
+ "set": {
+  "Chain Lightning": {
+   "count": 4
+  }
+ },
+ "near": {
+  "Frost Shard": 150,
+  "Gale": 250,
+  "Bone Spear": 200,
+  "Mind Spike": 260,
+  "Soul Rend": 320
+ },
+ "leaps": {
+  "Chain Lightning": 3
+ }
+}

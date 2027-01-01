@@ -189,6 +189,14 @@ The list of 2026-12-09, PR 1 (RD/RDList26a.cpp; each a "failed" list, the old ru
            vehicles: it drives, charges, shoots, never in a wall or a pillar, she always gets out; its weak places; every hero hurts it; its wreck kept
   bunkerfoes34 (the list of 2026-12-28, PR 12: 988 foes, RD/RDBunkerFoes34.cpp; -lv bunkers) who lives in the bunkers: the kinds and the boss of every
            tier; each of the eight new ones seen, on its feet, walking, striking or shooting, hurt, dead; a shield, a burst, a turning gun
+  poison35 (the list of 2026-12-31, PR 2: 989 poisons, RD/RDList35a.cpp, rd.Poisons35) each of the Rogue's ten poisons on a live foe, read on the
+           foe; a boss's third, the halving, a bolt, the brewing, a save, the switch off, the Warrior refused
+  traps35  (PR 3: 989 traps, RD/RDList35b.cpp, rd.Traps35) each of her nine traps sprung by a live foe: hurt, held, moved, thrown, poisoned; her coat in
+           one, four at a time, made at the anvil, a boss, autoplay
+  forge35  (PR 4: 989 forge, RD/RDList35c.cpp, rd.Forge35) the Warrior's works by tier against the found things, one made unfound, none in a draw
+  wraps35  (PR 5: 989 wraps, rd.Wraps35) the Martial Artist's five sets worn: armour, blows missed, chi; the materials' share; the other draws unchanged
+  group35  (PR 6: 989 spells, rd.Group35) each later damage spell at eight standing foes and at one, with the switch on and off, beside her Fire Bolt
+  dexring35 (PR 6: rd.DexRings35) a Dexterity Ring's other uses by rank on the Rogue and the Martial Artist, and with the switch off
 Writes SourceArt/mistward/test_<tag>.json and logs "MWTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -15134,7 +15142,387 @@ def step_bunkerfoes34():
 STEPS["bunkerfoes34"] = step_bunkerfoes34
 
 
+# ================================================================================================ the list of 2026-12-31 (989): the Rogue's poisons and traps
+L35 = os.path.join(os.path.dirname(OUT), "list35")
+def l35_room(hero="Rogue"):
+    """her in the emptied start hall, facing along its clearest way: (combat, spot(d, side), yaw, the clear runs by way)"""
+    c = yield from restart(hero); g = G["gen"]; quiet(True); g.debug_clear_section(I2(0, 0), 0, g.get_start_room_center()); yield from wait(0.8)
+    ctr = g.get_start_room_center(); floor = g.section_floor_z(I2(0, 0)); far = 2000.0; runs = []
+    for k in range(36):
+        a = math.radians(k * 10); r = lambda s_: hit_of24(V(ctr.x - math.sin(a) * s_, ctr.y + math.cos(a) * s_, floor + 60), V(ctr.x - math.sin(a) * s_ + math.cos(a) * far, ctr.y + math.cos(a) * s_ + math.sin(a) * far, floor + 60))
+        h = [q[2] if q else far for q in (r(-60), r(0), r(60))]; runs.append((min(h), max(h), k * 10.0))
+    yw = max(runs)[2]; spot = lambda d, s=0.0, y=None: V(ctr.x + math.cos(math.radians(yw if y is None else y)) * d - math.sin(math.radians(yw if y is None else y)) * s, ctr.y + math.sin(math.radians(yw if y is None else y)) * d + math.cos(math.radians(yw if y is None else y)) * s, floor)
+    put(spot(0), yw); yield from wait(0.4); return c, spot, yw, runs
+def l35_state(m):
+    p = str(m.get_state35()).split("|"); k = ("asleep", "paralysed", "confused", "chill", "venoms", "venom_s", "doses", "holds", "shrugged", "wakes", "confusions", "confused_blows", "elite", "blow_share")
+    return {a: float(b) for a, b in zip(k, p)}
+def l35_kind(g):
+    """a tier-1 fighter of blows, no machine, no healer: the one nearest a person's height"""
+    ds = [d for d in g.get_editor_property("monsters") if d.tier == 1 and not d.shoots and d.weight > 0 and not prop(d, "heals", False) and not prop(d, "machine32", False)]
+    return str(min(ds or list(g.get_editor_property("monsters")), key=lambda d: abs(prop(d, "height", 180.0) - 180.0)).name)
+def l35_foe(ms, kind, at, hm=60.0, dm=0.0):
+    m = G["gen"].spawn_monster_named(kind, at, 1, hm, dm, 1.0); assert m, ("not spawned", kind); ms.append(m); return m
+def l35_clear(ms):
+    for m in ms:
+        try: p_ = m.get_actor_location(); m.set_actor_location(V(p_.x, p_.y, p_.z - 1500), False, True)
+        except Exception: pass
+    drop(ms); ms.clear(); yield from wait(0.3)
+def l35_blow(c, i, sec=5.0):
+    """one attack with weapon i, to its end"""
+    t0 = time.time()
+    while not c.start_attack_with(i) and time.time() - t0 < 3: yield
+    yield
+    while c.is_attacking() and time.time() - t0 < sec: yield
+    yield from wait(0.12)
+def l35_boss():
+    """tier 1's hall emptied has opened tier 2: its boss, or None"""
+    g = G["gen"]; t0 = time.time()
+    while time.time() - t0 < 8:
+        b = [m for m in g.get_monsters() if alive(m) and m.boss]
+        if b: return b[0]
+        yield from rwait(0.3)
+    return None
 
+
+def step_poison35():
+    """the list of 2026-12-31, PR 2 (989 poisons, RD/RDList35a.cpp, rd.Poisons35): each of the Rogue's ten poisons put on her daggers and struck into a live foe, what it does read
+    on the foe: what it lost, its state, how far it walked, whom it struck; a low grade against the top one; three doses; a hold's halving and a boss's third; a bolt carries it too;
+    the blows left count down; no other hero uses or brews one; brewed at the alchemist's table; the coat kept by a save; nothing with the switch off"""
+    J = json.load(open(os.path.join(L35, "poisons35.json"), encoding="utf-8")); F = {f["name"]: f for f in J["families"]}; res = {"pictures": []}; ms = []; snap = saves_snapshot()
+    top = lambda n: f"{n} {J['roman'][F[n]['grades'][1] - 1]}"; val = lambda n, k, g=5: (F[n][k][g - F[n]["grades"][0]] if isinstance(F[n][k], list) else F[n][k])
+    line = lambda: (lambda p: dict(vial=p[0], left=int(p[1]), of=int(p[2]), coatings=int(p[3]), blows=int(p[4]), dealt=float(p[5]), dps=float(p[6])))(str(cb().get_coat_line35()).split("|"))
+    try:
+        cvar27("rd.Poisons35", 1); c, spot, yw, runs = yield from l35_room(); g = G["gen"]; kind = l35_kind(g); res["kind"] = kind; its = {str(i.name): i for i in g.get_editor_property("items")}
+        res["items"] = len([n for n in its if its[n].kind == unreal.RDItemKind.POISON35]); D = 0; c.select_weapon(D); yield from wait(0.6); res["weapon"] = str(g.get_editor_property("weapons")[D].name)
+        def coat(n, i=None):
+            if i is not None: c.select_weapon(i); yield from wait(0.5)
+            c.add_item(n, 1); ok = bool(c.use_item(n)); yield from wait(0.2); return ok
+        def fresh(d=120.0, hm=60.0, dm=0.0, s=0.0):
+            yield from l35_clear(ms); put(spot(0), yw); m = l35_foe(ms, kind, spot(d, s), hm, dm); yield from wait(0.4); return m
+        # ---- her plain blow, and each poison's
+        m = yield from fresh(); h0 = hp(m); yield from l35_blow(c, D); plain = h0 - hp(m); h0 = hp(m); yield from l35_blow(c, D); plain2 = h0 - hp(m); res["plain"] = [round(plain, 2), round(plain2, 2), round(c.get_damage_of(D), 2)]
+        W = c.get_damage_of(D)
+        a = res["adder"] = {}
+        for gr in (1, 5):
+            n = f"Adder Venom {J['roman'][gr - 1]}"; m = yield from fresh(); yield from coat(n); d0 = line()["dealt"]; h0 = hp(m); yield from l35_blow(c, D); q = line(); a[gr] = {"lost": round(h0 - hp(m), 2), "venom": round(q["dealt"] - d0, 2), "want": round(val("Adder Venom", "now", gr) * W, 2), "left": q["left"], "of": q["of"], "blows": q["blows"]}
+        nm = "poison35_adder"; shot(nm, "1280x720"); res["pictures"].append(nm); yield from rwait(0.8)
+        n = top("Creeping Nightshade"); m = yield from fresh(); yield from coat(n); o = res["nightshade"] = {"doses": []}
+        for _ in range(4): yield from l35_blow(c, D); o["doses"].append(int(l35_state(m)["venoms"]))
+        o["venom_s"] = l35_state(m)["venom_s"]; o["want_s"] = round(3 * val("Creeping Nightshade", "over") * line()["dps"], 3); h0 = hp(m); t0 = now(); yield from wait(3.0); o["lost_s"] = round((h0 - hp(m)) / (now() - t0), 3); yield from wait(8.0); h0 = hp(m); yield from wait(2.0); o["after_it"] = round(h0 - hp(m), 3)
+        n = top("Witherroot"); m = yield from fresh(); yield from coat(n); yield from l35_blow(c, D); h0 = hp(m); s = l35_state(m); yield from l35_blow(c, D); res["wither"] = {"blow_share": s["blow_share"], "want": 1 - val("Witherroot", "weaken"), "next_blow": round((h0 - hp(m)) / max(W, 0.01), 2), "want_next": 1 + val("Witherroot", "expose")}
+        # ---- slowed: how fast it comes at her, before and after
+        o = res["cold"] = {}
+        for k in ("plain", "cold"):
+            m = yield from fresh(); put(spot(0), yw)
+            if k == "cold": yield from coat(top("Cold Sap")); yield from l35_blow(c, D); o["chill"] = l35_state(m)["chill"]
+            m.set_actor_location(V(spot(1000).x, spot(1000).y, m.get_actor_location().z), False, True); quiet(False); yield from wait(1.0); p0 = m.get_actor_location(); t0 = now(); yield from wait(1.2); o[k + "_cm_s"] = round(dist2(p0, m.get_actor_location()) / max(now() - t0, 0.01)); quiet(True)
+        # ---- confused: two live foes at her, one struck
+        m = yield from fresh(120.0, 60.0, 1.0); b = l35_foe(ms, kind, spot(330, 60), 60.0, 1.0); yield from coat(top("Madcap Spore")); quiet(False); yield from wait(0.3); yield from l35_blow(c, D); s = l35_state(m); hb = hp(b); t0 = now(); foes = set(); put(spot(-700), yw); c.set_health(c.get_max_health())
+        while now() - t0 < 5.5:
+            f = m.get_foe(); foes.add("none" if f is None else "its own" if f == b else "her"); yield from wait(0.1)
+        q = l35_state(m); res["madcap"] = {"seconds": s["confused"], "want": val("Madcap Spore", "confuse"), "went_for": sorted(foes), "blows": int(q["confused_blows"]), "other_lost": round(hb - hp(b), 2)}; nm = "poison35_madcap"; shot(nm, "1280x720"); res["pictures"].append(nm); yield from rwait(0.8); quiet(True)
+        # ---- asleep: still until struck, and that blow
+        m = yield from fresh(); yield from coat(top("Drowsing Poppy")); quiet(False); yield from l35_blow(c, D); s = l35_state(m); p0 = m.get_actor_location(); yield from wait(2.5); o = res["poppy"] = {"seconds": s["asleep"], "want": val("Drowsing Poppy", "sleep"), "moved_cm": round(dist2(p0, m.get_actor_location()), 1)}; h0 = hp(m); yield from l35_blow(c, D); q = l35_state(m); o.update(wake_blow=round((h0 - hp(m)) / max(W, 0.01), 2), want_blow=val("Drowsing Poppy", "wake"), wakes=int(q["wakes"])); quiet(True)
+        # ---- paralysed: a foe on its way stands; the halving
+        m = yield from fresh(700.0); m.set_actor_location(V(spot(120).x, spot(120).y, m.get_actor_location().z), False, True); yield from coat(top("Basilisk Bile")); quiet(False); yield from l35_blow(c, D); s = l35_state(m); put(spot(-500), yw); p0 = m.get_actor_location(); yield from wait(max(s["paralysed"] - 0.4, 0.1)); mv = dist2(p0, m.get_actor_location()); yield from wait(1.6); o = res["basilisk"] = {"seconds": s["paralysed"], "want": val("Basilisk Bile", "paralyse"), "moved_cm": round(mv, 1), "after_cm": round(dist2(p0, m.get_actor_location())), "again": []}; quiet(True)
+        for _ in range(3):
+            put(spot(0), yw); m.set_actor_location(V(spot(120).x, spot(120).y, m.get_actor_location().z), False, True); yield from wait(0.2); n0 = l35_state(m)["holds"] + l35_state(m)["shrugged"]; yield from l35_blow(c, D); s = l35_state(m); o["again"].append(s["paralysed"]); yield from wait(s["paralysed"] + 0.2)
+            if line()["left"] <= 0: yield from coat(top("Basilisk Bile"))
+        # ---- the combined ones
+        for n, key_ in (("Widow's Kiss", "widow"), ("Nightmare's Breath", "nightmare"), ("Last Breath", "last")):
+            m = yield from fresh(); yield from coat(top(n)); d0 = line()["dealt"]; yield from l35_blow(c, D); s = l35_state(m); res[key_] = {"at_once": round(line()["dealt"] - d0, 2), "venoms": int(s["venoms"]), "chill": s["chill"], "blow_share": s["blow_share"], "confused": s["confused"], "paralysed": s["paralysed"]}
+        # ---- a bolt carries it
+        X = next((i for i, w in enumerate(g.get_editor_property("weapons")) if prop(w, "bolt_mesh", None)), -1); m = yield from fresh(500.0); yield from coat(top("Adder Venom"), X); b0 = line(); yield from l35_blow(c, X); yield from wait(1.0); q = line(); res["bolt"] = {"weapon": X, "blows": q["blows"] - b0["blows"], "left": b0["left"] - q["left"], "dealt": round(q["dealt"] - b0["dealt"], 2)}
+        # ---- a boss: a third
+        b = yield from l35_boss(); res["boss"] = {"there": b is not None}
+        if b:
+            yield from l35_clear(ms); c.select_weapon(D); yield from wait(0.5); yield from coat(top("Basilisk Bile")); p_ = b.get_actor_location(); y = b.get_actor_rotation().yaw; r_ = b.capsule_component.get_scaled_capsule_radius() + 80; sf = g.section_floor_z(g.world_to_section(p_)); t_ = V(p_.x + math.cos(math.radians(y)) * r_, p_.y + math.sin(math.radians(y)) * r_, sf); put(t_, y + 180); c.set_health(c.get_max_health()); yield from l35_blow(c, D); res["boss"].update(paralysed=l35_state(b)["paralysed"], want=round(val("Basilisk Bile", "paralyse") / 3, 2), doses=l35_state(b)["doses"]); put(spot(0), yw)
+        # ---- brewed at the alchemist's table; the hero refused
+        rc = {str(r.item): r for r in g.get_editor_property("recipes")}; al = [str(n) for n in g.get_station_recipes14("Alchemist")]; n = "Cold Sap I"
+        for pt in rc[n].get_editor_property("parts"): c.add_item(pt.get_editor_property("any_of")[0], pt.get_editor_property("count"))
+        n0 = c.get_item_count(n); made = bool(c.craft(n)); res["brew"] = {"offered": len([x for x in al if x in its and its[x].kind == unreal.RDItemKind.POISON35]), "made": made, "got": c.get_item_count(n) - n0, "makes": J["makes"], "anvil_offers": len([x for x in (str(y) for y in g.get_station_recipes14("None")) if x in its and its[x].kind == unreal.RDItemKind.POISON35])}
+        # ---- kept by a save
+        c.select_weapon(D); yield from wait(0.5); yield from coat(top("Widow's Kiss")); b0 = line(); sv = res["save"] = {"before": [b0["vial"], b0["left"]], "saved": bool(g.save_game_now("save_poison35", "test", "Poison 35"))}; yield from rwait(1.0); L = yield from load27("save_poison35"); g = G["gen"]; c = cb(); quiet(True); c.select_weapon(D); yield from wait(0.5); q = line(); sv.update(reopened=L.get("reopened"), after=[q["vial"], q["left"]])
+        # ---- the switch; another hero
+        cvar27("rd.Poisons35", 0); c.add_item("Adder Venom I", 1); res["off"] = {"used": bool(c.use_item("Adder Venom I")), "says": str(c.message)}; cvar27("rd.Poisons35", 1)
+        c = yield from restart("Warrior"); g = G["gen"]; quiet(True); c.add_item("Adder Venom I", 1); res["warrior"] = {"used": bool(c.use_item("Adder Venom I")), "says": str(c.message), "kept": c.get_item_count("Adder Venom I"), "offered": len([x for x in (str(y) for y in g.get_station_recipes14("Alchemist")) if x in its and x.split(" ")[-1] in J["roman"]])}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-1500:]
+    finally:
+        cvar27("rd.Poisons35", 1)
+        try: drop(ms); quiet(False)
+        except Exception: pass
+        saves_restore(snap)
+    near = lambda a_, b_, k=0.12: abs(a_ - b_) <= k * max(abs(b_), 0.01)
+    def ck(f):
+        try: return bool(f())
+        except Exception: return False
+    R_ = res; conds = {"no_error": "error" not in res, "all_there": ck(lambda: R_["items"] == sum(f["grades"][1] - f["grades"][0] + 1 for f in J["families"])),
+        "adder": ck(lambda: all(near(x["venom"], x["want"]) and x["left"] == x["of"] - 1 for x in R_["adder"].values()) and R_["adder"][5]["venom"] > 2 * R_["adder"][1]["venom"]),
+        "nightshade": ck(lambda: R_["nightshade"]["doses"] == [1, 2, 3, 3] and near(R_["nightshade"]["venom_s"], R_["nightshade"]["want_s"]) and near(R_["nightshade"]["lost_s"], R_["nightshade"]["want_s"], 0.25) and R_["nightshade"]["after_it"] == 0),
+        "wither": ck(lambda: near(R_["wither"]["blow_share"], R_["wither"]["want"], 0.03) and near(R_["wither"]["next_blow"], R_["wither"]["want_next"], 0.08)),
+        "cold": ck(lambda: near(R_["cold"]["chill"], val("Cold Sap", "slow"), 0.02) and R_["cold"]["plain_cm_s"] > 80 and R_["cold"]["cold_cm_s"] < 0.7 * R_["cold"]["plain_cm_s"]),
+        "madcap": ck(lambda: R_["madcap"]["seconds"] > 0.8 * R_["madcap"]["want"] and "its own" in R_["madcap"]["went_for"] and R_["madcap"]["blows"] >= 1 and R_["madcap"]["other_lost"] > 0),
+        "poppy": ck(lambda: R_["poppy"]["seconds"] > 0.85 * R_["poppy"]["want"] and R_["poppy"]["moved_cm"] < 6 and near(R_["poppy"]["wake_blow"], R_["poppy"]["want_blow"], 0.1) and R_["poppy"]["wakes"] == 1),
+        "basilisk": ck(lambda: R_["basilisk"]["seconds"] > 0.8 * R_["basilisk"]["want"] and R_["basilisk"]["moved_cm"] < 6 and R_["basilisk"]["after_cm"] > 40),
+        "halved": ck(lambda: (lambda q: 0.35 * R_["basilisk"]["want"] < q[0] <= 0.51 * R_["basilisk"]["want"] and q[1] <= 0.26 * R_["basilisk"]["want"] and q[2] <= q[1])(R_["basilisk"]["again"])),
+        "widow": ck(lambda: R_["widow"]["at_once"] > 0 and R_["widow"]["venoms"] == 1 and R_["widow"]["chill"] > 0.3), "nightmare": ck(lambda: R_["nightmare"]["venoms"] == 1 and R_["nightmare"]["blow_share"] < 0.75 and R_["nightmare"]["confused"] > 3),
+        "last": ck(lambda: R_["last"]["at_once"] > 0 and R_["last"]["venoms"] == 1 and R_["last"]["paralysed"] > 1.8), "bolt": ck(lambda: R_["bolt"]["blows"] == 1 and R_["bolt"]["left"] == 1 and R_["bolt"]["dealt"] > 0),
+        "boss_a_third": ck(lambda: 0.6 * R_["boss"]["want"] < R_["boss"]["paralysed"] <= R_["boss"]["want"] + 0.02), "brewed": ck(lambda: R_["brew"]["made"] and R_["brew"]["got"] == R_["brew"]["makes"] and R_["brew"]["offered"] >= 4 and R_["brew"]["anvil_offers"] == 0),
+        "kept_by_a_save": ck(lambda: R_["save"]["reopened"] and R_["save"]["after"] == R_["save"]["before"]), "switch_off": ck(lambda: not R_["off"]["used"]), "not_the_warrior": ck(lambda: not R_["warrior"]["used"] and R_["warrior"]["kept"] == 1 and "Rogue" in R_["warrior"]["says"] and R_["warrior"]["offered"] == 0)}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("poison35", not res["failed"], **res)
+
+
+def step_traps35():
+    """the list of 2026-12-31, PR 3 (989 traps, RD/RDList35b.cpp, rd.Traps35): each of the Rogue's nine traps laid before her feet and sprung by a live foe that comes at her, with a second one
+    behind it: what it noted and what the foes show for it: what they lost, where they stood before and after (the Ram Plate in the open and before a wall, the Displacer), how long they stood
+    still, who was poisoned (her coat in a Spike Trap and in a mist; three blows of it gone); four at a time; a boss; made at the anvil, by no other hero; laid by the keys and by autoplay"""
+    J = json.load(open(os.path.join(L35, "traps35.json"), encoding="utf-8")); F = {f["name"]: f for f in J["families"]}; res = {"traps": {}, "pictures": []}; ms = []
+    top = lambda n: f"{n} {J['roman'][F[n]['grades'][1] - 1]}"; val = lambda n, k: F[n][k][-1] if isinstance(F[n][k], list) else F[n][k]
+    try:
+        cvar27("rd.Traps35", 1); cvar27("rd.Poisons35", 1); c, spot, yw, runs = yield from l35_room(); g = G["gen"]; kind = l35_kind(g); res["kind"] = kind; its = {str(i.name): i for i in g.get_editor_property("items")}; res["items"] = len([n for n in its if its[n].kind == unreal.RDItemKind.TRAP35])
+        # (a way with a wall 5 to 7.5 m off on its whole width, for the Ram Plate)
+        wall = [r for r in runs if 480 <= r[0] and r[1] <= 760]; wy = wall[0][2] if wall else None; res["wall_way"] = wall[0] if wall else None; c.select_weapon(0); yield from wait(0.5)
+        def lines(): return [str(l).split("|", 6) for l in g.get_trap_lines35()]
+        def trial(n, coat=None, y=None, d=420.0, two=True, pic=None):
+            yield from l35_clear(ms); y_ = yw if y is None else y; put(spot(0, 0, y_), y_); c.set_health(c.get_max_health()); o = {}
+            if coat: c.add_item(coat, 1); c.use_item(coat); o["coat_before"] = int(str(c.get_coat_line35()).split("|")[1])
+            yield from wait(0.8); c.add_item(n, 1); o["dps"] = round(c.trap_dps35(), 2); o["laid"] = bool(c.use_item(n)); yield from wait(0.25); o["state"] = [l[1] for l in lines() if l[0] == n][-1:]
+            if coat: o["coat_after"] = int(str(c.get_coat_line35()).split("|")[1]) if "none" not in str(c.get_coat_line35()) else 0
+            yield from wait(0.9); a = l35_foe(ms, kind, spot(d, 0, y_), 200.0, 0.0); b = l35_foe(ms, kind, spot(d, 70, y_), 200.0, 0.0) if two else None; yield from wait(0.2); h0 = {m: hp(m) for m in ms}; quiet(False); t0 = now(); sprung = None
+            while now() - t0 < 9:
+                L = [l for l in lines() if l[0] == n]
+                if L and L[-1][1] == "2": sprung = now(); break
+                yield
+            o["sprung"] = sprung is not None; at0 = {m: m.get_actor_location() for m in ms}; o["at_her_cm"] = [round(dist2(G["pawn"].get_actor_location(), at0[m])) for m in ms]
+            if pic: yield from wait(max(val(n.rsplit(" ", 1)[0], "delay") - 0.1, 0.35) if "delay" in F[n.rsplit(" ", 1)[0]] else 0.35); shot(pic, "1280x720"); res["pictures"].append(pic)
+            # (still while held: each tenth of a second's step)
+            still = {m: 0.0 for m in ms}; last = dict(at0); s0 = {m: l35_state(m) for m in ms}; o["state_at"] = [{k: v for k, v in s0[m].items() if k in ("paralysed", "venoms", "chill", "doses")} for m in ms]; t1 = now(); run_ = True
+            while now() - t1 < 3.0:
+                yield from wait(0.1); p_ = ms[0].get_actor_location()
+                if run_ and dist2(p_, last[ms[0]]) < 3: still[ms[0]] = now() - t1
+                elif now() - t1 > 0.2: run_ = False
+                last[ms[0]] = p_
+            quiet(True); L = [l for l in lines() if l[0] == n]; did = [x.split("|") for x in (L[-1][6] if L else "").split(";") if x]; nm = lambda m: m.get_name()
+            o["still_s"] = round(still[ms[0]], 1); o["lost"] = [round(h0[m] - hp(m), 2) for m in ms]; o["moved_cm"] = [round(dist2(at0[m], m.get_actor_location())) for m in ms]; o["did"] = {w: [sum(1 for x in did if x[0] == nm(m) and x[1] == w) for m in ms] for w in sorted({x[1] for x in did})}; o["sums"] = {w: [round(sum(float(x[2]) for x in did if x[0] == nm(m) and x[1] == w), 1) for m in ms] for w in sorted({x[1] for x in did})}
+            o["venoms"] = [int(l35_state(m)["venoms"]) if alive(m) else -1 for m in ms]; o["aggro"] = [bool(m.is_aggro()) for m in ms]; return o
+        T = res["traps"]
+        for n in F: T[n] = yield from trial(top(n), pic="traps35_" + F[n]["icon"].split("_")[1])
+        res["low"] = yield from trial("Spike Trap I"); res["wall"] = (yield from trial(top("Ram Plate"), y=wy, d=300.0, two=False)) if wy is not None else None
+        res["coated"] = yield from trial(top("Spike Trap"), coat="Creeping Nightshade V"); res["coated_mist"] = yield from trial(top("Venom Mist"), coat="Cold Sap V")
+        # ---- four at a time; the fifth stays in the bag; let them lie: a restart takes them up
+        yield from l35_clear(ms); c.add_item("Jaw Snare I", 5); u = []
+        for k in range(5): put(spot(-300 + 160 * k), yw); yield from wait(0.9); u.append(bool(c.use_item("Jaw Snare I")))
+        res["four"] = {"laid": u, "left": c.get_item_count("Jaw Snare I"), "says": str(c.message), "waiting": sum(1 for l in lines() if l[1] in "01")}; shot("traps35_four", "1280x720"); yield from rwait(0.8)
+        # ---- made at the anvil
+        rc = {str(r.item): r for r in g.get_editor_property("recipes")}; n = "Fire Pot I"
+        for pt in rc[n].get_editor_property("parts"): c.add_item(pt.get_editor_property("any_of")[0], pt.get_editor_property("count"))
+        n0 = c.get_item_count(n); made = bool(c.craft(n)); res["made"] = {"made": made, "got": c.get_item_count(n) - n0, "makes": J["makes"], "offered": len([x for x in (str(y) for y in g.get_station_recipes14("None")) if x in its and its[x].kind == unreal.RDItemKind.TRAP35])}
+        # ---- a boss: not moved by a Displacer, thrown a third as far
+        b = yield from l35_boss(); res["boss"] = {"there": b is not None}
+        if b:
+            p_ = b.get_actor_location(); y = b.get_actor_rotation().yaw; rad = b.capsule_component.get_scaled_capsule_radius(); sf = g.section_floor_z(g.world_to_section(p_)); put(V(p_.x + math.cos(math.radians(y)) * (rad + 190), p_.y + math.sin(math.radians(y)) * (rad + 190), sf), y + 180); c.set_health(c.get_max_health())
+            for n in ("Displacer V", "Ram Plate V"):
+                yield from wait(0.8); c.add_item(n, 1); p0 = b.get_actor_location(); ok = bool(c.use_item(n)); yield from wait(2.4); L = [l for l in lines() if l[0] == n]; res["boss"][n] = {"laid": ok, "did": L[-1][6] if L else "", "moved_cm": round(dist2(p0, b.get_actor_location()))}
+        # ---- autoplay: a bag of each, its own fights
+        c = yield from restart("Rogue"); g = G["gen"]; res["taken_up"] = len(list(g.get_trap_lines35())); quiet(False); g.set_editor_property("autoplay_ignore_player", True)
+        for n in ("Adder Venom II", "Creeping Nightshade II", "Drowsing Poppy II"): c.add_item(n, 3)
+        for n in ("Spike Trap II", "Fire Pot II", "Deadfall II"): c.add_item(n, 4)
+        g.start_autoplay(75.0, False); t0 = now(); k0 = c.kills
+        while g.is_autoplaying() and now() - t0 < 85: yield from wait(0.5)
+        st = md(g.autoplay_stats); res["autoplay"] = {"coats": st.get("coats", 0), "traps": st.get("traps laid", 0), "kills": c.kills - k0, "attacks": st.get("attacks", 0), "poison_dealt": round(float(c.poison_dealt35), 1), "trap_dealt": round(float(c.trap_dealt35), 1)}; g.set_editor_property("autoplay_ignore_player", False)
+        cvar27("rd.Traps35", 0); c.add_item("Spike Trap II", 1); yield from wait(1.0); res["off"] = bool(c.use_item("Spike Trap II")); cvar27("rd.Traps35", 1)
+        c = yield from restart("Warrior"); g = G["gen"]; quiet(True); c.add_item("Spike Trap I", 1); res["warrior"] = {"used": bool(c.use_item("Spike Trap I")), "says": str(c.message), "kept": c.get_item_count("Spike Trap I")}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-1500:]
+    finally:
+        cvar27("rd.Traps35", 1)
+        try: drop(ms); quiet(False); G["gen"].set_editor_property("autoplay_ignore_player", False)
+        except Exception: pass
+    def ck(f):
+        try: return bool(f())
+        except Exception: return False
+    near = lambda a_, b_, k=0.12: abs(a_ - b_) <= k * max(abs(b_), 0.01); T = res["traps"]; hurt = lambda o: o["sums"].get("hurt", [0, 0])
+    conds = {"no_error": "error" not in res, "all_there": ck(lambda: res["items"] == sum(f["grades"][1] - f["grades"][0] + 1 for f in J["families"])), "all_sprung": ck(lambda: len(T) == 9 and all(o["laid"] and o["state"] == ["0"] and o["sprung"] for o in T.values())),
+        "spike": ck(lambda: (lambda o: near(hurt(o)[0], val("Spike Trap", "now") * o["dps"]) and hurt(o)[1] > 0 and o["lost"][0] >= 0.9 * hurt(o)[0])(T["Spike Trap"]) and hurt(res["low"])[0] < 0.7 * hurt(T["Spike Trap"])[0]),
+        "snare": ck(lambda: sum(T["Jaw Snare"]["did"]["held"]) == 1 and max(T["Jaw Snare"]["sums"]["held"]) >= 8.5), "fire": ck(lambda: min(T["Fire Pot"]["lost"]) > 0 and "burning" in T["Fire Pot"]["did"]),
+        "mist": ck(lambda: min(T["Venom Mist"]["did"]["poisoned"]) >= 2 and min(T["Venom Mist"]["lost"]) > 0), "ram_open": ck(lambda: max(T["Ram Plate"]["sums"].get("thrown", [0])) >= 0.9 * val("Ram Plate", "push") or "wall" in T["Ram Plate"]["did"]),
+        "ram_wall": ck(lambda: res["wall"]["did"]["wall"][0] == 1 and res["wall"]["did"]["stunned"][0] == 1 and near(hurt(res["wall"])[0], (val("Ram Plate", "now") + val("Ram Plate", "wall")) * res["wall"]["dps"])),
+        "deadfall": ck(lambda: near(max(hurt(T["Deadfall"])), val("Deadfall", "now") * T["Deadfall"]["dps"]) and sum(T["Deadfall"]["did"]["stunned"]) >= 1), "displacer": ck(lambda: max(T["Displacer"]["sums"]["moved"]) > 800 and not T["Displacer"]["aggro"][T["Displacer"]["sums"]["moved"].index(max(T["Displacer"]["sums"]["moved"]))]),
+        "pit": ck(lambda: sum(T["Hunter's Pit"]["did"]["held"]) == 2 and min(hurt(T["Hunter's Pit"])) > 0 and T["Hunter's Pit"]["still_s"] >= 2.5), "web": ck(lambda: sum(T["Widow's Web"]["did"]["held"]) == 2 and min(T["Widow's Web"]["did"]["poisoned"]) >= 2 and "burning" in T["Widow's Web"]["did"]),
+        "coat_in_it": ck(lambda: min(res["coated"]["did"]["poisoned"]) == 1 and res["coated"]["coat_before"] - res["coated"]["coat_after"] == 3 and max(res["coated"]["venoms"]) >= 1), "coat_in_the_mist": ck(lambda: max(x["chill"] for x in res["coated_mist"]["state_at"]) >= 0.45 or res["coated_mist"]["did"]["poisoned"][0] >= 2),
+        "four_at_a_time": ck(lambda: res["four"]["laid"] == [True] * 4 + [False] and res["four"]["left"] == 1 and res["four"]["waiting"] == 4), "made": ck(lambda: res["made"]["made"] and res["made"]["got"] == 3 and res["made"]["offered"] >= 3),
+        "boss": ck(lambda: "not moved" in res["boss"]["Displacer V"]["did"] and res["boss"]["Displacer V"]["moved_cm"] < 120 and ("wall" in res["boss"]["Ram Plate V"]["did"] or "thrown" in res["boss"]["Ram Plate V"]["did"])), "taken_up": res.get("taken_up") == 0,
+        "autoplay": ck(lambda: res["autoplay"]["coats"] >= 1 and res["autoplay"]["poison_dealt"] > 0), "switch_off": res.get("off") is False, "not_the_warrior": ck(lambda: not res["warrior"]["used"] and res["warrior"]["kept"] == 1 and "Rogue" in res["warrior"]["says"])}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("traps35", not res["failed"], **res)
+
+
+STEPS.update({"poison35": step_poison35, "traps35": step_traps35})
+
+
+def l35_weapon(c, item):
+    return next((i for i, w in enumerate(G["gen"].get_editor_property("weapons")) if str(w.item) == item), -1)
+
+
+def l35_parts(c, g, n):
+    rc = next(r for r in g.get_editor_property("recipes") if str(r.item) == n)
+    for pt in rc.get_editor_property("parts"): c.add_item(pt.get_editor_property("any_of")[0], pt.get_editor_property("count"))
+    n0 = c.get_item_count(n); made = bool(c.craft(n))
+    return {"made": made, "got": max(c.get_item_count(n) - n0, int(made and l35_weapon(c, n) >= 0)), "says": str(c.message)}
+
+
+def step_forge35():
+    """the list of 2026-12-31, PR 4 (989 forge, rd.Forge35): the Warrior's works: how many a tier, a tier 2 one made at the forge from its parts without one having been found, one of each tier and
+    kind in her hand or on her against the found one; kept out of every draw; a tier not open refused; another hero refused; nothing with the switch off"""
+    res = {"tiers": {}, "worn": []}
+    try:
+        cvar27("rd.Forge35", 1); c = yield from restart("Warrior"); g = G["gen"]; quiet(True); its = {str(i.name): i for i in g.get_editor_property("items")}; W = [n for n in its if str(its[n].make35) == "Forged"]
+        for n in W: t = min(its[n].tiers); res["tiers"][t] = res["tiers"].get(t, 0) + 1
+        g.debug_clear_section(I2(0, 0), 0, g.get_start_room_center()); yield from wait(1.5); offered = [str(n) for n in g.get_station_recipes14("Forge")]; res["offered"] = [n for n in offered if n in W]
+        t2 = [n for n in W if min(its[n].tiers) == 2]; t3 = [n for n in W if min(its[n].tiers) == 3]; res["made"] = dict(l35_parts(c, g, t2[0]), work=t2[0], looted=bool(g.has_looted(t2[0]))); res["early"] = dict(l35_parts(c, g, t3[0]), work=t3[0])
+        for t in (2, 3, 4, 5, 8):
+            for kd in (unreal.RDItemKind.WEAPON, unreal.RDItemKind.ARMOUR, unreal.RDItemKind.SHIELD):
+                n = next((x for x in W if min(its[x].tiers) == t and its[x].kind == kd), None)
+                if not n: res["worn"].append({"tier": t, "kind": str(kd), "none": True}); continue
+                b = n.replace("Forged ", ""); o = {"tier": t, "work": n, "like": b, "amount": [round(its[b].amount, 3), round(its[n].amount, 3)], "durability": [round(its[b].durability), round(its[n].durability)]}
+                if kd == unreal.RDItemKind.ARMOUR: c.add_item(n, 1); o["on"] = bool(c.wear_armour(n)) and str(c.get_worn_armour()) == n; c.take_off_armour() if hasattr(c, "take_off_armour") else None
+                elif kd == unreal.RDItemKind.WEAPON:
+                    for x in (b, n): c.add_item(x, 1)
+                    yield from wait(0.2); i, j = l35_weapon(c, b), l35_weapon(c, n); o["damage"] = [round(c.get_damage_of(i), 2), round(c.get_damage_of(j), 2)] if min(i, j) >= 0 else None
+                    if j >= 0: c.select_weapon(j); yield from wait(0.4); o["on"] = c.get_editor_property("weapon_index") == j if prop(c, "weapon_index", None) is not None else True
+                else: c.add_item(n, 1); o["on"] = True
+                res["worn"].append(o)
+        # ---- in no draw: every list of 6 games' containers of the start hall's set
+        seen = 0; lists = 0
+        for sd in range(6):
+            g.restart_play(3500 + sd); yield from wait(1.0)
+            for k in range(200):
+                L = g.loot_list_of(I2(0, 0), k); lists += 1; seen += sum(1 for x in L if str(x) in W)
+        res["draws"] = {"lists": lists, "works": seen}; c = cb(); cvar27("rd.Forge35", 0); g.debug_clear_section(I2(0, 0), 0, g.get_start_room_center()); yield from wait(1.0); res["off"] = l35_parts(c, g, t2[0]); cvar27("rd.Forge35", 1)
+        c = yield from restart("Warlock"); g = G["gen"]; quiet(True); g.debug_clear_section(I2(0, 0), 0, g.get_start_room_center()); yield from wait(1.0); res["warlock"] = dict(l35_parts(c, g, t2[0]), offered=len([1 for x in g.get_station_recipes14("Forge") if str(x) in W]))
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-1500:]
+    finally: cvar27("rd.Forge35", 1); quiet(False)
+    def ck(f):
+        try: return bool(f())
+        except Exception: return False
+    w = [o for o in res["worn"] if not o.get("none")]
+    conds = {"no_error": "error" not in res, "enough": ck(lambda: all(res["tiers"].get(t, 0) >= 8 for t in (2, 3, 4, 5)) and all(res["tiers"].get(t, 0) >= 3 for t in range(6, 31))), "made": ck(lambda: res["made"]["made"] and res["made"]["got"] == 1 and len(res["offered"]) >= 8),
+        "not_early": ck(lambda: not res["early"]["made"]), "better": ck(lambda: len(w) >= 11 and all(o["on"] and o["amount"][1] > o["amount"][0] for o in w) and all(1.05 < o["damage"][1] / o["damage"][0] < 1.2 for o in w if "damage" in o)), "no_draw": ck(lambda: res["draws"]["works"] == 0 and res["draws"]["lists"] > 500),
+        "switch_off": ck(lambda: not res["off"]["made"]), "warriors_alone": ck(lambda: not res["warlock"]["made"] and res["warlock"]["offered"] == 0)}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("forge35", not res["failed"], **res)
+
+
+def step_wraps35():
+    """the list of 2026-12-31, PR 5 (989 wraps, rd.Wraps35): the Martial Artist's five sets worn: their cloth on her, what a blow takes, the share that misses, her chi back; pictures; the first made
+    from its material; the materials' share of draws by tier; every other thing in the containers as with the switch off; the five other heroes refused and never finding any"""
+    J = json.load(open(os.path.join(L35, "wraps35.json"), encoding="utf-8")); res = {"sets": [], "pictures": []}
+    try:
+        cvar27("rd.Wraps35", 1); c = yield from restart("MartialArtist"); g = G["gen"]; quiet(True); mine = {str(i.name) for i in g.get_editor_property("items") if str(i.make35) in ("Wraps", "WrapMat")}; res["things"] = len(mine); g.debug_clear_section(I2(0, 0), 0, g.get_start_room_center()); yield from wait(1.0)
+        ctr = g.get_start_room_center(); put(ctr, 0.0); res["made"] = l35_parts(c, g, J["sets"][0]["name"]); m0 = float(c.get_dex_line35().split("|")[6])
+        for k, s in enumerate(J["sets"]):
+            n = s["name"]; c.add_item(n, 1); o = {"set": n, "on": bool(c.wear_armour(n))}; yield from wait(0.5); cs = [x for x in G["pawn"].get_components_by_class(unreal.SkeletalMeshComponent) if prop(x, "skeletal_mesh_asset", None) and s["like"][:4] and "MartialArtist_" in x.get_editor_property("skeletal_mesh_asset").get_name()]
+            o["cloth"] = sorted({x.get_material(0).get_name() for x in cs if x.get_material(0)}); ev0 = c.evaded35; lost = []; N = 400
+            for _ in range(N):
+                c.set_health(c.get_max_health()); h0 = c.get_health(); c.apply_damage(20.0, None); d = h0 - c.get_health(); lost += [d] if d > 0 and len(lost) < 40 else []          # (the first blows: it wears, and worn out takes half)
+            c.set_health(c.get_max_health()); o.update(missed=round((c.evaded35 - ev0) / N, 3), took=round(sum(lost) / max(len(lost), 1) / 20.0, 3), armour=s["armour"], evade=s["evade"]); c.set_mana(0.0); t0 = now(); yield from wait(1.5); o["chi_s"] = round(c.get_mana() / (now() - t0), 3); o["chi_factor"] = float(c.get_dex_line35().split("|")[6])
+            c.mend_armour() if hasattr(c, "mend_armour") else None; G["pawn"].set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=155.0), True); yield from wait(0.3); nm = f"wraps35_{k + 1}"; shot(nm, "1920x1080"); res["pictures"].append(nm); yield from rwait(0.8); res["sets"].append(o)
+        n = {t: [str(g.wrap_thing35(t, k * 7919 + 13)) for k in range(3000)] for t in (1, 3, 5, 7, 30)}; res["share"] = {t: {x: round(L.count(x) / len(L), 4) for x in sorted(set(L)) if x != "None"} for t, L in n.items()}
+        def lists(): return [[str(x) for x in g.loot_list_of(I2(0, 0), k)] for k in range(200)]
+        a = lists(); cvar27("rd.Wraps35", 0); b = lists(); res["off"] = {"with": sum(1 for L in a for x in L if x in mine), "without": sum(1 for L in b for x in L if x in mine), "rest_the_same": [[x for x in L if x not in mine] for L in a] == b}; cvar27("rd.Wraps35", 1); res["others"] = {}
+        for h in ("Warrior", "Rogue", "Mage"):
+            c = yield from restart(h); g = G["gen"]; quiet(True); c.add_item(J["sets"][1]["name"], 1); res["others"][h] = {"on": bool(c.wear_armour(J["sets"][1]["name"])), "says": str(c.message), "found": sum(1 for L in lists() for x in L if x in mine)}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-1500:]
+    finally: cvar27("rd.Wraps35", 1); quiet(False)
+    def ck(f):
+        try: return bool(f())
+        except Exception: return False
+    conds = {"no_error": "error" not in res, "made": ck(lambda: res["made"]["made"]), "on_in_their_cloth": ck(lambda: len(res["sets"]) == 5 and all(o["on"] and len(o["cloth"]) and all(x.startswith("MI_L35_") for x in o["cloth"]) for o in res["sets"])),
+        "armour": ck(lambda: all(abs(o["took"] - (1 - o["armour"])) < 0.02 for o in res["sets"])), "evade": ck(lambda: all(abs(o["missed"] - o["evade"]) < 0.035 for o in res["sets"]) and sum(o["missed"] for o in res["sets"]) > 0.18), "chi": ck(lambda: all(abs(o["chi_factor"] - 1 - s["chi"]) < 0.001 for o, s in zip(res["sets"], J["sets"])) and res["sets"][4]["chi_s"] > res["sets"][0]["chi_s"]),
+        "share": ck(lambda: all(0.13 < sum(v for x, v in S_.items() if x in [m["name"] for m in J["materials"]]) < 0.19 for S_ in res["share"].values()) and "Pilgrim's Linen" in res["share"][1] and "Dragon Scale" in res["share"][30]), "rest_the_same": ck(lambda: res["off"]["rest_the_same"] and res["off"]["with"] > 0 and res["off"]["without"] == 0),
+        "hers_alone": ck(lambda: all(not o["on"] and o["found"] == 0 for o in res["others"].values()))}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("wraps35", not res["failed"], **res)
+
+
+def step_group35():
+    """the list of 2026-12-31, PR 6 (989 spells, rd.Group35): each later damage spell cast once at eight standing foes, with the switch on and off, and at one: what the eight lost; her Fire Bolt's
+    beside it; against one foe nothing changes"""
+    J = json.load(open(os.path.join(L35, "spells35.json"), encoding="utf-8")); res = {"spells": {}}; ms = []
+    try:
+        c, spot, yw, runs = yield from l35_room("Mage"); g = G["gen"]; kind = l35_kind(g); g.set_editor_property("infinite_mana", True); sp = list(g.get_editor_property("spells")); ix = {str(s.name): i for i, s in enumerate(sp)}
+        # (eight round a middle 4.5 m ahead, as they stand about her: a ring of two widths)
+        ring = [(450 + 110 * math.cos(math.radians(a)) * (1 if k % 2 else 1.5), 110 * math.sin(math.radians(a)) * (1 if k % 2 else 1.5)) for k, a in enumerate(range(0, 360, 45))]
+        def once(n, foes, on, near=False):
+            yield from l35_clear(ms); cvar27("rd.Group35", on); s = sp[ix[n]]; wi = next(i for i, w in enumerate(g.get_editor_property("weapons")) if w.spell_index == ix[n]); off = -250 if s.reach < 600 or str(s.kind).split(".")[-1].split(":")[0] == "NOVA" else 0; put(spot(-off if off else 0), yw)
+            if "Corpse" in n:
+                for k in (-60, 60): d = g.spawn_monster_named(kind, spot(450 + k, 0), 1, 0.01, 0.0, 1.0); d.apply_damage(1e6, None)
+                yield from wait(0.3)
+            for d, e in ring[:foes]: l35_foe(ms, kind, spot(d, e), 4000.0, 0.0)
+            yield from wait(0.25); t = min(ms, key=lambda m: dist2(m.get_actor_location(), G["pawn"].get_actor_location())); h0 = sum(hp(m) for m in ms); c.set_health(c.get_max_health()); c.cast_spell_now(wi, t); yield from wait(1.6 + (s.duration + 1.0 if str(s.kind).split(".")[-1].split(":")[0] not in ("NOVA", "LASH", "REND", "CORPSE", "APOCALYPSE") else 0.0)); return round(h0 - sum(hp(m) for m in ms), 1)
+        for n in ["Fire Bolt", "Dark Fire"] + list(J["group"]):
+            if n not in ix: res["spells"][n] = None; continue
+            c.learn_spell(n); yield; o = res["spells"][n] = {"slot": sp[ix[n]].slot, "mana": sp[ix[n]].mana, "cooldown": sp[ix[n]].cooldown}
+            o["eight"] = yield from once(n, 8, 1); o["eight_before"] = yield from once(n, 8, 0); o["one"] = yield from once(n, 1, 1); o["one_before"] = yield from once(n, 1, 0)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-1500:]
+    finally:
+        cvar27("rd.Group35", 1)
+        try: drop(ms); quiet(False); G["gen"].set_editor_property("infinite_mana", False)
+        except Exception: pass
+    S_ = {n: o for n, o in res["spells"].items() if o}; fb = (S_.get("Fire Bolt") or {}).get("eight", 0); rnd = ("Meteor Storm", "Starfall", "Corpse Explosion")          # (where they fall, and which corpse, is drawn)
+    res["stronger"] = {n: round(o["eight"] / max(o["eight_before"], 0.1), 2) for n, o in S_.items()}; res["against_fire"] = {n: round(o["eight"] / max(fb, 0.1), 2) for n, o in sorted(S_.items(), key=lambda e: e[1]["slot"])}
+    conds = {"no_error": "error" not in res, "all": len(S_) >= 18, "stronger_by_group": all(res["stronger"][n] > 1.1 for n in S_ if n in J["group"] and n not in rnd), "one_the_same": all(abs(o["one"] - o["one_before"]) <= 0.06 * max(o["one_before"], 1) for n, o in S_.items() if n not in rnd),
+        "later_beat_fire": all(res["against_fire"][n] > 1.0 for n in S_ if n in J["group"])}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("group35", not res["failed"], **res)
+
+
+def step_dexring35():
+    """the list of 2026-12-31, PR 6 (rd.DexRings35, RD/RDList35c.cpp): a Dexterity Ring's other uses by its rank on the Rogue and the Martial Artist: how long a blow takes, the share of blows that miss
+    her, her energy back, her daggers' damage, a poison's and a trap's strength; its words; nothing with the switch off"""
+    res = {}
+    try:
+        for hero in ("Rogue", "MartialArtist"):
+            c, spot, yw, runs = yield from l35_room(hero); g = G["gen"]; R_ = res[hero] = {}
+            def read(tag):
+                o = R_[tag] = {}; q = c.get_dex_line35().split("|"); o["rank"] = float(q[0]); o["haste"] = float(q[1]); o["evade"] = float(q[2]); o["poison"] = float(q[4]); o["damage"] = round(c.get_damage_of(0), 3); o["trap_dps"] = round(c.trap_dps35(), 3); c.select_weapon(0); yield from wait(0.5); T = []
+                for _ in range(3):
+                    t0 = now()
+                    while not c.start_attack_with(0) and now() - t0 < 3: yield
+                    t0 = now(); yield
+                    while c.is_attacking() and now() - t0 < 5: yield
+                    T.append(now() - t0)
+                o["blow_s"] = round(sum(T) / 3, 3); e0 = c.evaded35
+                for _ in range(600): c.set_health(c.get_max_health()); c.apply_damage(5.0, None)
+                o["missed"] = round((c.evaded35 - e0) / 600, 3); c.set_health(c.get_max_health())
+                if hero == "Rogue": c.set_dex_energy(0.0); t0 = now(); yield from wait(2.0); o["energy_s"] = round(c.get_dex_energy() / (now() - t0), 3)
+            yield from read("none")
+            for n in (4, 10): c.add_item(f"Dexterity Ring {n}", 1); R_[f"on{n}"] = bool(c.wear_ring(f"Dexterity Ring {n}")); yield from read(f"ring{n}")
+            R_["words"] = [str(l) for l in g.get_item_words35(f"Dexterity Ring 10")] if hasattr(g, "get_item_words35") else None
+            cvar27("rd.DexRings35", 0); yield from read("off"); cvar27("rd.DexRings35", 1)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-1500:]
+    finally: cvar27("rd.DexRings35", 1); quiet(False)
+    def ck(f):
+        try: return bool(f())
+        except Exception: return False
+    near = lambda a_, b_, k: abs(a_ - b_) <= k
+    def hero_ok(h):
+        r = res[h]; n, a, b, o = r["none"], r["ring4"], r["ring10"], r["off"]; boost = 0.5 if h == "Rogue" else 1.0
+        return {"rank": n["rank"] == 0 and near(a["rank"], 4, .01) and near(b["rank"], 10, .01) and o["rank"] == 0, "faster": b["blow_s"] < 0.93 * n["blow_s"] and a["blow_s"] < n["blow_s"], "missed": n["missed"] == 0 and near(a["missed"], 0.04, 0.025) and near(b["missed"], 0.10, 0.04) and o["missed"] == 0,
+                "damage": b["damage"] > a["damage"] > n["damage"], "off_as_before": o["damage"] == n["damage"] if h == "Rogue" else o["damage"] == b["damage"], "energy": h != "Rogue" or (near(b["energy_s"] / n["energy_s"], 1.5, 0.12) and near(o["energy_s"] / n["energy_s"], 1.0, 0.1)), "poison": near(b["poison"], 1.3, 0.001)}
+    conds = {"no_error": "error" not in res}
+    for h in ("Rogue", "MartialArtist"): conds.update({f"{h}_{k}": ck(lambda: v) for k, v in (hero_ok(h) if ck(lambda: hero_ok(h)) else {"read": False}).items()})
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("dexring35", not res["failed"], **res)
+
+
+STEPS.update({"forge35": step_forge35, "wraps35": step_wraps35, "group35": step_group35, "dexring35": step_dexring35})
 def run():
     G["saves"] = saves_snapshot()
     # (the editor's windows over the game's view (a floating Message Log covered it) hidden while input is sent to it; shown

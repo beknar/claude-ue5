@@ -583,7 +583,7 @@ int32 ARDDungeonGenerator::PriceOf(FName Item) const
 	case ERDItemKind::Food: Base = 4.f; break;
 	case ERDItemKind::Armour: Base = 60.f; break;
 	case ERDItemKind::Weapon: Base = 40.f; break;
-	case ERDItemKind::Component: Base = 3.f; break;
+	case ERDItemKind::Component: Base = It.Make35.IsNone() ? 3.f : 45.f; break;          // (the list of 2026-12-31: a wrap's material is dear)
 	case ERDItemKind::Repair: Base = 16.f; break;
 	case ERDItemKind::Ring: Base = 80.f; break;
 	case ERDItemKind::Tome: Base = 120.f; break;
@@ -591,6 +591,8 @@ int32 ARDDungeonGenerator::PriceOf(FName Item) const
 	case ERDItemKind::Torch: Base = 6.f; break;
 	case ERDItemKind::Slash: Base = 100.f; break;
 	case ERDItemKind::Scroll: Base = 25.f; break;
+	case ERDItemKind::Poison35: Base = 8.f; break;          // (the list of 2026-12-31: what a store gives for one: none sells them)
+	case ERDItemKind::Trap35: Base = 5.f; break;
 	case ERDItemKind::Book: Base = 20.f; break;          // (the list of 2026-12-17, PR 24: a gatherer's notebook in a store)
 	case ERDItemKind::Recipe: Base = 90.f; break;          // (the list of 2026-11-16's sixth phase: read once, its price not grown as the used-up things')
 	default: return 0;                   // (teleport rings, keys: not for sale)
@@ -607,6 +609,7 @@ TArray<FName> ARDDungeonGenerator::TownStock() const
 	for (const FRDItemDef& It : Items)
 	{
 		if (RDLowTier(It) > T) continue;
+		if (TownSells35(It)) { Out.Add(It.Name); continue; }          // (the list of 2026-12-31: her wraps' materials, dear)
 		if (!CaveItemAllowed16(It)) continue;          // (the list of 2026-11-22's caves: their things are found or made, never sold (PR #117's review))
 		if (SeaFoods21.Contains(It.Name)) continue;          // (the list of 2026-12-01: the sea's goods are the fishmonger's alone)
 		const bool bScroll = It.Kind == ERDItemKind::Scroll;

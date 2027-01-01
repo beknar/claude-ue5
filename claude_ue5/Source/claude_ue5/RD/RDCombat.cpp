@@ -347,6 +347,7 @@ float URDCombatComponent::GetBonusOf(int32 Index) const
 	// (the Martial Artist: her knives' share more, and a Dexterity ring on her fists and knives too)
 	Bonus += Generator->TypeBonusOf(W.WeaponType);
 	if (!bRanged && Generator->DexterityBoosts(W.WeaponType)) Bonus += GetRingBonus(ERDRingKind::Dexterity);
+	Bonus += DexDagger35(W);          // (the list of 2026-12-31: half of it on the Rogue's daggers)
 	return Bonus;
 }
 
@@ -508,6 +509,7 @@ void URDCombatComponent::Strike()
 	const FRDSlashDef* Sl = SlashOf(AttackIndex);          // (the third list: the slash on the weapon)
 	const FName HitSound = HitSoundOf(*W);
 	const float Mb = ManaBladeBonus(false);          // (the sixth phase: the Warlock's mana blade, its mana taken once if the blow lands)
+	bool bCoat35 = false;
 	for (ARDMonster* Mo : Generator->GetMonsters())
 	{
 		if (!Mo || Mo->IsDead() || Mo->IsBuried29()) continue;          // (PR #305's review: a hidden ambusher is not struck)
@@ -533,8 +535,10 @@ void URDCombatComponent::Strike()
 		if (bKilled) ++Kills;
 		// (its bonus and its effect on every monster the blow lands on; the hit's mark where it met it)
 		if (Sl) SlashHit(*Sl, Mo, Dmg, bBody ? BodyAt : Mo->GetActorLocation() - D.GetSafeNormal() * Rad * 0.8f, true);
+		bCoat35 |= PoisonHit35(AttackIndex, Mo);          // (the list of 2026-12-31: the poison on her blade)
 		if (bAmbushArmed) AmbushDamage += Dmg;
 	}
+	if (bCoat35) SpendCoat35(AttackIndex, 1);          // (one of its blows, however many it met)
 	if (bAny && bAmbushArmed) ++Ambushes;
 	if (bAny && Mb > 0.f) ManaBladeBonus(true);
 	Generator->StrikeRubble16(L, Fw, W->Reach, WeaponGear16(AttackIndex));          // (the list of 2026-11-22's caves: rubble before her)
@@ -587,6 +591,7 @@ void URDCombatComponent::ApplyDamage(float Amount, AActor* From)
 	if (Now < VeilUntil && SpellR.FRand() < VeilEvade) { ++Evaded; return; }
 	// (the third list's slashes on her: a petal slash's evasion, a crystal slash's shield, a pulse slash's deflection)
 	if (Now < SlashEvadeUntil && SpellR.FRand() < SlashEvadeShare) { ++Evaded; SlashProcs.FindOrAdd(TEXT("evaded"))++; return; }
+	if (const float Ev35 = Evade35(); Ev35 > 0.f && SpellR.FRand() < Ev35) { ++Evaded; ++Evaded35; return; }          // (the list of 2026-12-31: a Dexterity Ring's, the wraps')
 	if (bSlashShieldUp) { bSlashShieldUp = false; ++WardBlocks; SlashProcs.FindOrAdd(TEXT("shield_took"))++; return; }
 	if (Now < DeflectUntil && DeflectShare > 0.f && SpellR.FRand() < DeflectShare)
 		if (ARDMonster* Mo = Cast<ARDMonster>(From); Mo && !Mo->IsDead())
@@ -980,7 +985,7 @@ void URDCombatComponent::TickComponent(float Dt, ELevelTick TickType, FActorComp
 	}
 	// out of a fight the hit points come back (not in random_dungeonmagic_level4: RegenPerSecond 0); mana comes back slowly
 	if (Health < MaxHealth && Generator->RegenPerSecond > 0.f && Now - LastHurtTime > Generator->RegenDelay) Health = FMath::Min(MaxHealth, Health + Generator->RegenPerSecond * Dt);
-	if (Mana < MaxMana) Mana = Generator->bInfiniteMana ? MaxMana : FMath::Min(MaxMana, Mana + Generator->GetManaRegen(MaxMana) * Dt);
+	if (Mana < MaxMana) Mana = Generator->bInfiniteMana ? MaxMana : FMath::Min(MaxMana, Mana + Generator->GetManaRegen(MaxMana) * (1.f + ArmourPerk16().Mana35) * Dt);
 	TickStealth(Dt, Now);          // (mistward6: the Rogue's stealth runs out, her dexterity energy comes back)
 	TickEffects(Dt);
 }
@@ -1061,6 +1066,7 @@ void URDCombatComponent::ClearItems()
 	WornRings.Reset(); UpdateMaxima();
 	Sockets16.Reset();          // (the list of 2026-11-22's caves: a new game's gear holds no stones; RestoreCarry gives hers back after)
 	GunMags34.Reset();          // (the list of 2026-12-28, PR 13: a new game's guns come loaded)
+	Coats35.Reset(); CoatLeft35.Reset(); AutoUsed35.Reset(); Coatings35 = PoisonBlows35 = TrapsLaid35 = TrapsSprung35 = 0; PoisonDealt35 = TrapDealt35 = 0.f;          // (the list of 2026-12-31: nor is a blade poisoned)
 	GearWards29.Reset(); SpellWards29.Reset(); WardsSet29 = WardsRefused29 = 0;          // (the list of 2026-12-17, PR 23: nor wards)
 	ReadyAt.Reset(); SpellsLearned = WeaponsBrokenDown = 0;
 	Carried.Reset(); CarriedOrder.Reset(); ArmourWear.Reset();
@@ -1142,6 +1148,13 @@ bool URDCombatComponent::UseItem(FName Name)
 	if (Generator->PotionFamily29(Name) >= 0) return DrinkPotion29(Name);          // (the list of 2026-12-17, PR 22: a resistance potion drunk for its roll)
 	if (Generator->WardFamily29(Name) >= 0) return SetWard29(Name);          // (the list of 2026-12-17, PR 23: a ward set into the piece in use)
 	if (It.Kind == ERDItemKind::Book) return Generator->ReadBook29(Name);          // (the list of 2026-12-17, PR 24: a book read, kept)
+	if (It.Kind == ERDItemKind::Poison35) return CoatWeapon35(Name);          // (the list of 2026-12-31: a vial on the weapon in her hand)
+	if (It.Kind == ERDItemKind::Trap35)
+	{
+		if (const FString No = Generator->RogueThingRefusal35(It); !No.IsEmpty()) { SetMessage(No); return false; }
+		if (bInventoryOpen) SetInventoryOpen(false);          // (laid in the world, not in the bag)
+		return LayTrap35(Name);
+	}
 	if (It.Kind == ERDItemKind::Armour) return WearArmour(Name);          // (worn, not used up)
 	if (Generator->SocketStones16.Contains(Name)) return SetSocket16(Name);          // (the list of 2026-11-22's caves: a socket stone set)
 	if (const int32 Ct = Generator->UseCaveThing16(Name); Ct >= 0) { if (Ct > 0) RemoveItem(Name, 1); return Ct > 0; }          // (phase 16: a cave's map, a fragment)
@@ -1313,7 +1326,7 @@ TArray<FString> URDCombatComponent::GetAllInventoryLines() const
 		for (const FRDSecondaryDef& Sd : Generator->Secondaries)
 			if (Sd.Kind == ERDSecondaryKind::Passive && Sd.Hero == Generator->CurrentHero && GetSecondaryRank(Sd.Name) > 0) Out.Add(FString::Printf(TEXT("passive|%s|%d"), *Sd.Name.ToString(), GetSecondaryRank(Sd.Name)));
 	auto KindOf = [this](FName N) { const int32 Ix = Generator ? Generator->FindItem(N) : -1; return Ix >= 0 ? Generator->Items[Ix].Kind : ERDItemKind::Healing; };
-	auto Usable = [](ERDItemKind K) { return K == ERDItemKind::Healing || K == ERDItemKind::Mana || K == ERDItemKind::Speed || K == ERDItemKind::Food; };
+	auto Usable = [](ERDItemKind K) { return K == ERDItemKind::Healing || K == ERDItemKind::Mana || K == ERDItemKind::Speed || K == ERDItemKind::Food || K == ERDItemKind::Poison35 || K == ERDItemKind::Trap35; };
 	for (const FName& N : CarriedOrder) if (Usable(KindOf(N))) Out.Add(FString::Printf(TEXT("item|%s|%d"), *N.ToString(), GetItemCount(N)));
 	for (const FName& N : CarriedOrder) if (KindOf(N) == ERDItemKind::Repair) Out.Add(FString::Printf(TEXT("repair|%s|%d"), *N.ToString(), GetItemCount(N)));
 	for (const FName& N : CarriedOrder)
@@ -1579,7 +1592,7 @@ TArray<FString> URDCombatComponent::GetCraftLines() const
 		// (the list of 2026-11-10: each recipe's group, its own section on the anvil: repair items apart from the rest)
 		const ERDItemKind Rk = Ri >= 0 ? Generator->Items[Ri].Kind : ERDItemKind::Component;
 		const TCHAR* Grp = Rk == ERDItemKind::Repair ? TEXT("1repair") : (Rk == ERDItemKind::Healing || Rk == ERDItemKind::Mana || Rk == ERDItemKind::Speed) ? TEXT("2potion")
-			: Rk == ERDItemKind::Scroll ? TEXT("3scroll") : Rk == ERDItemKind::Food ? TEXT("4food")
+			: Rk == ERDItemKind::Poison35 ? TEXT("2poison") : Rk == ERDItemKind::Trap35 ? TEXT("5trap") : Rk == ERDItemKind::Scroll ? TEXT("3scroll") : Rk == ERDItemKind::Food ? TEXT("4food")
 			// (the list of 2026-11-10: the forge's arms and armour under headings of their own)
 			: Rk == ERDItemKind::Weapon || Rk == ERDItemKind::Shield ? TEXT("6arms") : Rk == ERDItemKind::Armour ? TEXT("7armour") : TEXT("5other");
 		Out.Add(FString::Printf(TEXT("recipe|%s|%d|%s|%s"), *Rc.Item.ToString(), PlanCraft(Rc, Take) ? 1 : 0, *FString::Join(Ps, TEXT(";")), Grp));
@@ -2656,7 +2669,7 @@ void URDCombatComponent::LaunchBolt()
 	const FRotator R = B.Vel.Rotation();
 	// (level 5: a spell of the table: its bolt pierces, jumps, carries its colours)
 	const FRDSpellDef* S = SpellOf(AttackIndex);
-	if (S) { B.Spell = W->SpellIndex; B.bPierce = S->bPierce; B.ChainLeft = S->Count > 0 && S->Radius > 0.f ? S->Count : 0; }
+	if (S) { B.Spell = W->SpellIndex; B.bPierce = S->bPierce; B.ChainLeft = S->Count > 0 && S->Radius > 0.f ? S->Count + (ARDDungeonGenerator::Group35(*S, 2) > 1.f ? S->Leaps35 : 0) : 0; }
 	if (S && !S->Element.IsNone()) LastCastElement = S->Element;          // (the list of 2026-11-11: Elemental Ruin's element)
 	// (the list of 2026-12-17: its type, from the same spell as the element: its own, else its element's (PR #287's review))
 	if (S && (!S->Element.IsNone() || S->DamageType != ERDDamageType::None)) LastCastType29 = SpellType29(S);
@@ -2840,6 +2853,7 @@ void URDCombatComponent::Burst(FBolt& B, const FVector& At, ARDMonster* Direct)
 		Hurt(Direct, Dmg, At);
 		// (the list of 2026-12-28, PR 13: once a gun's shot, with the whole shot's damage, however many of its pellets land)
 		if (const FRDSlashDef* Sl = SlashOf(B.Weapon); Sl && (B.Shot34 == 0 || B.Shot34 != SlashShot34)) { SlashShot34 = B.Shot34; SlashHit(*Sl, Direct, B.Shot34 > 0 ? B.Whole34 : Dmg, At, true); }      // (the third list: the slash lands with the bolt)
+		if (PoisonHit35(B.Weapon, Direct)) SpendCoat35(B.Weapon, 1);          // (the list of 2026-12-31: the poison on its point)
 	}
 	for (ARDMonster* Mo : Generator->GetMonsters())
 	{
