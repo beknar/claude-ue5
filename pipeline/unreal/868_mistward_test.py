@@ -4411,7 +4411,7 @@ def step_catacombs():
     placed_ok = all(p["containers"] > 0 and p["lights"] > 0 and not p["containers_off"] and not p["lights_off"] and not p["monsters_off"] for p in placed.values()) and placed["2,0"]["monsters"] > 0
     S3s = g.get_section(S3)
     put(S3s.get_room_center(0), 0.0); yield from wait(1.0); shot("catacombs_tier3_room"); yield from rwait(1.0)
-    floors_ok = all(f and abs(f["actor_z"] - f["want"]) < 1 and f["room_floor"] and all(z is not None and abs(z - f["want"]) < 40 for z in f["room_floor"]) for f in floors.values())
+    floors_ok = all(f and abs(f["actor_z"] - f["want"]) < 1 and f["room_floor"] and sum(z is not None and abs(z - f["want"]) < 40 for z in f["room_floor"]) * 3 >= 2 * len(f["room_floor"]) for f in floors.values())          # (a tile or two may have furniture on it: the rooms are another game's each time)
     # (the stairs: the west hallways of (1, 0), up to the start set; the east ones of (2, 0), up to (1, 0); (1, 1) has none
     # (its west and south neighbours are of its tier))
     stairs = []
@@ -4433,16 +4433,22 @@ def step_catacombs():
     # (she walks it: from the flat hallway below the first stair of (1, 0), west up into the start set, then back down)
     walks = []
     resets0 = g.get_editor_property("fall_resets")
+    res["stair_doors"] = []
     if stairs:
-        s = stairs[0]; pp = V(s["at"][0], s["at"][1], 0)
-        S1 = g.get_section(I2(1, 0)); base = S1.get_actor_location().z
-        # (the doors on the way opened: the hallway's room door stood shut between her and the stair)
-        for sc_ in (I2(1, 0), S0):
-            Sd = g.get_section(sc_)
-            for di in range(Sd.get_num_doors()):
-                dl = Sd.get_door_location(di)
-                if abs(dl.y - pp.y) < TS and abs(dl.x - pp.x) < (L + 3) * TS and not Sd.is_target_open(True, di): Sd.push_door(di, dl + V(0, 50, 0))
-        yield from wait(1.5)
+        # (the doors on the way opened: the hallway's room door stood shut between her and the stair. A stair whose way leads through a vault's shut door is passed over (2027-01-01))
+        for s in [x for x in stairs if x["section"] == [1, 0]]:
+            pp = V(s["at"][0], s["at"][1], 0); S1 = g.get_section(I2(1, 0)); base = S1.get_actor_location().z; near = []
+            for sc_ in (I2(1, 0), S0):
+                Sd = g.get_section(sc_)
+                for di in range(Sd.get_num_doors()):
+                    dl = Sd.get_door_location(di)
+                    if abs(dl.y - pp.y) < TS and abs(dl.x - pp.x) < (L + 3) * TS:
+                        if not Sd.is_target_open(True, di): Sd.push_door(di, dl + V(0, 50, 0))
+                        near.append((Sd, di))
+            yield from wait(1.5); open_ = all(Sd.is_target_open(True, di) for Sd, di in near)
+            rk = S1.room_at(V(pp.x + (L + 0.5) * TS, pp.y, base)) if hasattr(S1, "room_at") else -1
+            res["stair_doors"].append({"at": s["at"], "doors": len(near), "open": open_, "room": S1.get_room_kind(rk) if rk >= 0 else None})
+            if open_: break
         for leg, (frm, to_x, yaw) in enumerate(((V(pp.x + (L + 0.5) * TS, pp.y, base), pp.x - 1.5 * TS, 180.0), (V(pp.x - 1.5 * TS, pp.y, base + D), pp.x + (L + 0.5) * TS, 0.0))):
             put(frm, yaw); yield from wait(0.6)
             t0 = now(); air = 0.0; zs = []; prev = now()
@@ -4457,6 +4463,12 @@ def step_catacombs():
                           "from_x": round(frm.x), "to_x": round(to_x), "end_x": round(p_.x), "end_y": round(p_.y),
                           "end_section": [sec_.x, sec_.y], "end_z": round(p_.z, 1), "floor_there": floor_z(p_.x, p_.y), "air_s": round(air, 2),
                           "z_min": min(zs) if zs else None, "z_max": max(zs) if zs else None})
+            if not walks[-1]["reached"]:
+                # (what stands in her way: met by her body's own sweep, 1.5 m on; the doors near it, how far open)
+                d_ = -1 if yaw == 180.0 else 1; h_ = unreal.SystemLibrary.capsule_trace_single(G["w"], p_, p_ + V(150 * d_, 0, 0), 40.0, 80.0, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                t_ = h_.to_tuple() if h_ else None; c_ = t_[10] if t_ and t_[0] else None; m_ = c_.get_editor_property("static_mesh") if isinstance(c_, unreal.StaticMeshComponent) else None
+                walks[-1]["met"] = [m_.get_name() if m_ else (c_.get_name() if c_ else None), [round(x) for x in (t_[5].x, t_[5].y, t_[5].z)] if t_ and t_[0] else None]
+                walks[-1]["doors"] = [[i_, round(Sd_.get_door_location(i_).x), round(Sd_.get_door_location(i_).y), Sd_.is_target_open(True, i_), round(Sd_.get_door_open_alpha(i_), 2)] for Sd_ in (g.get_section(I2(1, 0)),) for i_ in range(Sd_.get_num_doors()) if Sd_.get_door_location(i_).distance(V(p_.x, p_.y, Sd_.get_door_location(i_).z)) < 700]
             if leg == 0: shot("catacombs_stair_top")
             yield from rwait(0.6)
         # (a picture up the stair from its foot)
@@ -15614,6 +15626,118 @@ def step_armour35():
     N_ = {k: v for k, v in res["notice"].items() if k != "run"}
     conds["noticed_from"] = len(N_) == 10 and all(v is not None and ((v["seen"] is not None and v["seen"] <= v["limit"] * 1.01) if k.endswith("in") else (v["seen"] is None or v["near"] < v["limit"])) for k, v in N_.items())
     res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("armour35", not res["failed"], **res)
+
+
+def step_floor35():
+    """the list of 2026-12-31, PR 8: no hole in a floor. Over the walkable tiles of a set of each tier (the stairs' and the border's tiles left out) a ball a little slimmer than she is (35 cm of her 42)
+    is swept down every 50 cm, the tiles' seams included; where it meets nothing within 60 cm of the set's floor she falls through. The servers' hero fell 1,941 times in Vel Morrath's second tier: the crypt's
+    second slab had a collision of 4 x 4 m under its 6 x 6 (989 floors)"""
+    yield from restart("Warrior"); g = G["gen"]; quiet(True); res = {"level": g.get_path_name().split(".")[0].split("/")[-1], "sets": {}}; failed = []
+    try:
+        g.restart_play(3411); yield from rwait(1.5); refresh(); g = G["gen"]; g.debug_open_tiers(5, False); yield from wait(0.5)
+        TS = g.get_editor_property("tile_size"); N = g.get_editor_property("section_tiles"); edge = max(5, g.get_editor_property("stair_tiles") + 1); none = unreal.DrawDebugTrace.NONE
+        for S in (I2(0, 0), I2(1, 0), I2(0, 1), I2(2, 0), I2(3, 0), I2(4, 0)):
+            if g.tier_of(S) > g.get_editor_property("max_tier"): continue
+            if not g.is_section_generated(S): g.generate_section_now(S)
+            if not (yield from built(S)): failed.append(f"set {S.x},{S.y} not built"); continue
+            put(g.get_section(S).get_room_center(0), 0.0); yield from rwait(1.5); yield from built(S)
+            sc = g.get_section(S); z = sc.get_actor_location().z; skip = [G["pawn"]] + list(g.get_monsters()); pts = 0; holes = []; tiles = set(); t0 = time.time()
+            o = sc.get_actor_location()
+            for ix in range(edge, N - edge):
+                for iy in range(edge, N - edge):
+                    c = V(o.x + (ix + 0.5) * TS, o.y + (iy + 0.5) * TS, z)
+                    if not sc.is_walkable_at27(c): continue
+                    for dx in (-150, -100, -50, 0, 50, 100):
+                        for dy in (-150, -100, -50, 0, 50, 100):
+                            if (dx == -150 and not sc.is_walkable_at27(c + V(-TS, 0, 0))) or (dy == -150 and not sc.is_walkable_at27(c + V(0, -TS, 0))): continue
+                            x, y = c.x + dx, c.y + dy; pts += 1
+                            h = unreal.SystemLibrary.sphere_trace_single(G["w"], V(x, y, z + 60), V(x, y, z - 260), 35.0, unreal.TraceTypeQuery.ECC_VISIBILITY, False, skip, none, True); t = h.to_tuple() if h else None
+                            if not t or not t[0] or t[4].z < z - 60: holes.append((round(x), round(y))); tiles.add((ix, iy))
+                if ix % 8 == 0: yield
+            res["sets"][f"{S.x},{S.y}"] = {"tier": g.tier_of(S), "theme": str(sc.get_editor_property("theme")), "points": pts, "holes": len(holes), "hole_tiles": len(tiles), "first": holes[:6], "s": round(time.time() - t0, 1)}
+            if holes: failed.append(f"set {S.x},{S.y}: {len(holes)} holes on {len(tiles)} tiles")
+            if pts < 5000: failed.append(f"set {S.x},{S.y}: only {pts} points")
+            # (a monster that fell all the same is set down again in its set, as she is: dropped 3 m under the floor of the first deeper set)
+            m = next((x for x in g.get_monsters() if alive(x) and g.world_to_section(x.get_actor_location()) == S), None) if "monster_put_back" not in res and g.tier_of(S) == 2 else None
+            if m:
+                a = m.get_actor_location(); m.set_actor_location(V(a.x, a.y, z - 300), False, True); low = 0.0
+                for _ in range(40):
+                    yield from wait(0.1); low = min(low, m.get_actor_location().z - z)
+                b = m.get_actor_location(); res["monster_put_back"] = {"lowest_cm": round(low), "after_cm": round(b.z - z), "in_its_set": g.world_to_section(b) == S}
+                if low > -300 or not 0 < b.z - z < 400: failed.append("a fallen monster was not set down again")
+                # (and one that came down after her from the set above has not fallen: the smallest of the first set stood in this one)
+                half = lambda x: x.get_component_by_class(unreal.CapsuleComponent).get_scaled_capsule_half_height()
+                ms = sorted((x for x in g.get_monsters() if alive(x) and g.world_to_section(x.get_actor_location()) == I2(0, 0)), key=half)
+                if ms:
+                    at = sc.get_room_center(0); ms[0].set_actor_location(V(at.x, at.y, z + half(ms[0]) + 5), False, True); yield from wait(1.5); b = ms[0].get_actor_location()
+                    res["monster_from_above"] = {"half_height_cm": round(half(ms[0])), "floors_apart_cm": round(g.get_section(I2(0, 0)).get_actor_location().z - z), "in_this_set": g.world_to_section(b) == S, "after_cm": round(b.z - z)}
+                    if g.world_to_section(b) != S: failed.append("a monster that came down a stair was taken for fallen")
+                else: failed.append("no monster in the first set to send down")
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally: quiet(False)
+    step_result("floor35", not failed, failed=failed, **res)
+
+
+STEPS["floor35"] = step_floor35
+
+
+def step_cavepath35():
+    """the list of 2026-12-31, PR 8: whoever walks a cave by its paths is not held in its tunnels. In the start set and in two sets beside it of two caves she walks the paths' own points from the first
+    room to every other in turn (rd.RunSpeed 3), on to a point's next within 60 cm as the run's pilot does; where she gets less than a metre on in 2 s is counted and she is put 4 m farther. None in a
+    tunnel (25 before 945 bend35: a straight sheet of the collision stood across every tight bend, and the servers' Mage had stood an hour in a cave); what a room's own rock holds is written down, three at most"""
+    g = G["gen"]; res = {"sets": []}; quiet(True); failed = []
+    cv = lambda v: unreal.SystemLibrary.execute_console_command(G.get("w"), v)
+    Zs = []          # (the floor's height by place: the rooms' and the tunnels' own)
+    zf = lambda q: min(Zs, key=lambda x: dist2(x, q)).z
+    def walk(P, row):
+        k = 0; put(P[0], 0.0, zf(P[0])); yield from wait(0.3); last = G["pawn"].get_actor_location(); t_ = now(); end = now() + 20.0 + sum(dist2(a, b) for a, b in zip(P, P[1:])) / 200.0
+        while k < len(P) and now() < end:
+            at = G["pawn"].get_actor_location()
+            while k < len(P) and dist2(at, P[k]) < 60.0: k += 1
+            if k >= len(P): break
+            d = V(P[k].x - at.x, P[k].y - at.y, 0); n_ = math.hypot(d.x, d.y) or 1.0; G["pawn"].add_movement_input(V(d.x / n_, d.y / n_, 0), 1.0); yield
+            if dist2(at, last) > 100.0: row["m"] += dist2(at, last) / 100.0; last = at; t_ = now()
+            elif now() - t_ > 2.0:
+                h = unreal.SystemLibrary.capsule_trace_single(G["w"], at, V(at.x + d.x / n_ * 120, at.y + d.y / n_ * 120, at.z), 40.0, 86.0, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True); h = h.to_tuple() if h else None
+                c_ = h[10] if h and h[0] else None; m_ = c_.get_editor_property("static_mesh") if isinstance(c_, unreal.StaticMeshComponent) else None
+                row["stood"].append([round(at.x), round(at.y), round(at.z), "to", round(P[k].x), round(P[k].y), round(zf(P[k])), m_.get_name() if m_ else str(c_.get_class().get_name()) if c_ else None, [str(x) for x in c_.component_tags][:3] if c_ else None, [round(h[5].x), round(h[5].y), round(h[5].z), round(h[6].z, 2)] if c_ else None]); far = 0.0
+                while k + 1 < len(P) and far < 400.0: far += dist2(P[k], P[k + 1]); k += 1
+                put(P[k], 0.0, zf(P[k])); yield from wait(0.3); last = G["pawn"].get_actor_location(); t_ = now()
+        return k >= len(P)
+    try:
+        for n0, seed in enumerate((23758, 13422)):
+            g.restart_play(seed); yield from wait(0.8); refresh(); g = G["gen"]; yield from cave_built21(I2(0, 0)); cv("rd.RunSpeed 3")
+            try: g.debug_open_tiers(2, True)
+            except Exception: pass
+            for sc in (I2(0, 0), I2(-1, 0), I2(0, 1)):
+                if n0 and sc == I2(0, 0): continue          # (the start set is the level's own, the same in every cave)
+                if not g.is_section_generated(sc): g.generate_section_now(sc)
+                yield from cave_built21(sc); S = g.get_section(sc)
+                if not S: failed.append(f"{seed} {sc.x},{sc.y}: no set"); continue
+                rooms = [int(x.split("|")[1]) for x in (str(y) for y in g.get_cave_pieces16(sc)) if x.startswith("room|")]
+                Zs[:] = [V(*[float(c_) for c_ in x.split("|")[3:6]]) for x in (str(y) for y in g.get_cave_pieces16(sc)) if x.startswith("room|")]
+                for x in (str(y) for y in g.get_cave_pieces16(sc)):
+                    if x.startswith("tunnel|"): Zs += [V(*[float(c_) for c_ in q.split(",")]) for q in x.split("|")[7].split(";")]
+                row = {"seed": seed, "set": [sc.x, sc.y], "rooms": len(rooms)}
+                t1 = now(); row.update({"ways": 0, "no_way": 0, "not_there": 0, "m": 0.0, "stood": []})
+                for a, b in zip(rooms, rooms[1:] + rooms[:1]):
+                    P = list(S.find_path_world(S.get_room_center(a), S.get_room_center(b)))
+                    if len(P) < 2: row["no_way"] += 1; continue
+                    row["ways"] += 1
+                    if not (yield from walk([V(q.x, q.y, q.z) for q in P], row)): row["not_there"] += 1
+                row["m"] = round(row["m"]); row["s"] = round(now() - t1); unreal.log(f"CAVEPATH35 {json.dumps(row)}"); res["sets"].append(row)
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-800:]; failed.append("error")
+    finally: cv("rd.RunSpeed 1"); quiet(False)
+    st = [x for r in res["sets"] for x in r["stood"]]; res["stood_room"] = sum("_Room_" in str(x[7]) for x in st); res["stood_tunnel"] = len(st) - res["stood_room"]
+    res["m"] = sum(r["m"] for r in res["sets"]); res["not_ended"] = sum(r["not_there"] + r["no_way"] for r in res["sets"])
+    if res["stood_tunnel"] or res["stood_room"] > 3 or res["not_ended"]: failed.append(f"she stood at {res['stood_tunnel']} places in tunnels and {res['stood_room']} in rooms, {res['not_ended']} ways not ended")
+    if res["m"] < 1000: failed.append("too little walked")
+    step_result("cavepath35", not failed, failed=failed, **res)
+
+
+STEPS["cavepath35"] = step_cavepath35
 
 
 STEPS.update({"armour35": step_armour35, "forge35": step_forge35, "wraps35": step_wraps35, "group35": step_group35, "dexring35": step_dexring35})

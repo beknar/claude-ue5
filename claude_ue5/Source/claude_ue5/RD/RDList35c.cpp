@@ -5,7 +5,7 @@
 //   - The wraps (rd.Wraps35): sets only the Martial Artist has a fit for (Make35 "Wraps"), and the five materials they are made of ("WrapMat"):
 //     in no draw of the dungeons, stores or armories; for her alone a container or a wild chest holds a material besides its own things now and
 //     then, and rarely a set (WrapsOf35, a stream of its own, so every other draw is what it was); her towns sell the materials.
-//   - Group strength (rd.Group35): a spell with Group35 deals that share more for every further foe it reaches, up to eight foes. All at once (a
+//   - Group strength (rd.Group35): a spell with Group35 deals that share more for every further foe it reaches, up to eight foes (a whip: three). All at once (a
 //     fireball, a nova): by how many; one after the other (a spear through a row, a chain): each by its place, twice the share a step, so the sum
 //     over the row is the same. Against one foe nothing changes.
 //   - The Dexterity Ring (rd.DexRings35): beside its damage with ranged weapons, by its rank (1 to 10; a quality's more, to 16): blows and shots
@@ -27,8 +27,9 @@ static TAutoConsoleVariable<int32> CVarRDGroup35(TEXT("rd.Group35"), 1,
 static TAutoConsoleVariable<int32> CVarRDDexRings35(TEXT("rd.DexRings35"), 1,
 	TEXT("The Dexterity Rings' other uses (the list of 2026-12-31): 1 (default) speed, evasion, energy, poisons and traps, daggers; 0 ranged damage alone."), ECVF_Default);
 
-/** foes a spell's group strength counts */
-static constexpr int32 RD35GroupMost = 8;
+/** foes a spell's group strength counts; a whip's: the three it reaches of a pack round her (its share is the greatest for that, and would be five times the blow with eight before it) */
+static constexpr int32 RD35GroupMost = 8, RD35GroupLash = 3;
+static int32 RD35Most(const FRDSpellDef& S) { return S.Kind == ERDSpellKind::Lash ? RD35GroupLash : RD35GroupMost; }
 /** what one rank of a Dexterity Ring gives: faster blows, blows missed, energy back sooner, stronger poisons and traps; the share of its damage
  *  her daggers take */
 static constexpr float RD35DexHaste = 0.015f, RD35DexEvade = 0.01f, RD35DexEnergy = 0.05f, RD35DexPoison = 0.03f, RD35DexDagger = 0.5f;
@@ -41,7 +42,7 @@ static constexpr float RD35MatShare = 0.16f, RD35WrapShare = 0.012f;
 float ARDDungeonGenerator::Group35(const FRDSpellDef& S, int32 Foes, bool bInTurn)
 {
 	if (S.Group35 <= 0.f || CVarRDGroup35.GetValueOnGameThread() == 0) return 1.f;
-	return 1.f + S.Group35 * (bInTurn ? 2.f : 1.f) * (float)FMath::Clamp(Foes - 1, 0, RD35GroupMost - 1);
+	return 1.f + S.Group35 * (bInTurn ? 2.f : 1.f) * (float)FMath::Clamp(Foes - 1, 0, RD35Most(S) - 1);
 }
 
 float ARDDungeonGenerator::Near35(const FRDSpellDef& S)
@@ -54,7 +55,7 @@ FString ARDDungeonGenerator::GroupWords35(const FRDSpellDef& S)
 	if (S.Group35 <= 0.f || CVarRDGroup35.GetValueOnGameThread() == 0) return FString();
 	if (S.Kind == ERDSpellKind::Drain) return FString::Printf(TEXT(", and %.0f%% of it from each other foe close to the one it drains"), S.Group35 * 100.f);
 	return (S.Near35 > 0.f ? FString::Printf(TEXT(", half of it to others within %.1f m of the first it strikes"), S.Near35 / 100.f) : FString())
-		+ FString::Printf(TEXT(", %.0f%% more for every further foe it reaches (up to %d)"), S.Group35 * 100.f, RD35GroupMost);
+		+ FString::Printf(TEXT(", %.0f%% more for every further foe it reaches (up to %d)"), S.Group35 * 100.f, RD35Most(S));
 }
 
 // ================================================================================================ the Dexterity Ring, the wraps' own gifts

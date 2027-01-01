@@ -102,3 +102,13 @@ The user's list of 2026-12-17 (`docs/improvements29.txt`, its plan `docs/improve
 - **Its porch**: a flight of five broad steps up to a terrace on each side, columns and a gable with a gold star over them, and a way 5 m wide through the middle at the street's height: the cathedral's floor and the catacombs' way stay where they were. Whoever is posted there stands on the steps (`PorchLift31`).
 - **The square and the processional way** are paved in pale marble (`CityGround31`), the clutter's mud drawn on it as on the old ground.
 - **Measured** (`884 holy31b -Light`): she climbs the flight on either side (75 cm up) and walks the middle way at the street's height; the sentries, the templars and the Archbishop posted on the porch stand on its steps, 2 cm over the stone; the square's paving reads 155 of 255. The catacombs' stairs and floors are as before (`884 descend`).
+
+## The list of 2026-12-31: the crypt's floor had holes (PR 8)
+
+Found by the servers: a hero who walks a whole dungeon by herself fell through the floor 1,941 times in one run of the catacombs, and not once in the castle. The crypt (tier 2, and every third set of tier 5) lays one of two floor slabs on each tile. The second slab's file says it is 6 x 6 m; its
+stone is 4 x 4. `891` had believed the file, and made it 2 x 2 m in a place of 3 x 3: one tile in eight was too small, with half a metre of nothing round it, and two such side by side were a hole she fell through. It had been so since the catacombs were made.
+
+- **`989 floors`** lays the slab at its real size on `vel_morrath`, gives both slabs one box of collision, and `891` has the right size now (and stops if the slab's file is wrong again).
+- **A monster that falls out of a dungeon is set down in its set again**, as the hero always was (`RDMonster.cpp`, `RDMonsterFell35`). Before, nothing brought it back.
+- **Measured** (`868 floor35 -lv vel_morrath`): a ball a little slimmer than she is, swept down every 50 cm over every tile that can be walked. Before: 338 holes in three crypt sets. After: none in 311,572 points over six sets of five tiers; a monster dropped through the floor stood in its set again.
+- The stated size of every other piece of the dungeons was compared with its stone (405 meshes): no other is wrong. Kethrys Spire's round mosaic tile is open at its corners to the eye; nobody falls through it (`floor35 -lv kethrys_spire`).

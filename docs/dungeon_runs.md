@@ -11,6 +11,9 @@ The castle played from its first room by each hero, on servers, with nothing dra
 | `runs34c` | and the ways round locked vaults, the pilot's own cures | round 5 (seeds 2 and 3) |
 | `runs34d` | and the crusher's block, a floor under the usurper | the places of the stopped runs again |
 | `runs34e` | the same and what those replays found | round 6, the trials again |
+| `l35f` | the list of 2026-12-31: poisons, traps, the forge to tier 5, the wraps, later spells, armour without a slower step, the long run | [after that list](#after-the-list-of-2026-12-31): crafts, kits, trials, castles |
+
+**Everything from here to [the last part but one](#changed-since-runs34a) is from before the list of 2026-12-31**, which changed what the Rogue, the Warrior, the Martial Artist and the three casters have because of it. What is so now is in [the last part](#after-the-list-of-2026-12-31).
 
 Unless said otherwise: `mistward_castle`, difficulty Fair, seed 1, things dropped on death, half of a tier's rooms, monsters and chests to open the next (the game's own rule, `TierOpenShare`), Aurorim's band 6 to 10 (the game's), steps of 1/30 s.
 
@@ -375,3 +378,78 @@ In `runs34b` and later:
 - `at=<x>,<y>` begins a run at a place of an earlier one (with `open_tiers`): a fault is tried again in minutes.
 - A foe her blows do not reach is given up after 150 seconds, being hurt by it or not (the Rogue of round 4 struck at one for over two hours, 6,686 blows, none landed); a set she has died in three times is left for half an hour (the Warrior of round 5 died 40 times to one band, going back for her things with a dagger).
 - A run ends itself after two hours of game without any gain ("not reached: two hours without any gain"); its other limits are set past what tier 5 needs.
+
+## After the list of 2026-12-31
+
+Build `l35f` (2027-01-01): the five crafts of [crafts35.md](crafts35.md), later spells stronger for every further foe they reach, no armour slows her, medium and heavy armour costs her 10 % and 20 % more fire, cold and lightning and is heard from farther.
+
+### What she can make now
+
+`mode=craft`, as [above](#crafts): each of now 405 recipes through its station's own panel, everything granted, the castle's five tiers open.
+
+| By the tier a recipe asks for | Mage | Warlock | Rogue | Martial Artist | Summoner | Warrior | Of |
+|---|---|---|---|---|---|---|---|
+| any | 54 | 64 | 60 | 59 | 54 | 61 | 64 |
+| 1 | 8 | 4 | 7 | 5 | 4 | **23** | 39 |
+| 2 | 15 | 10 | **16** | 10 | 10 | **15** | 40 |
+| 3 | 15 | 5 | **15** | 8 | 9 | **11** | 40 |
+| 4 | 10 | 6 | **17** | 3 | 8 | **11** | 39 |
+| 5 | 13 | 6 | **19** | 5 | 9 | **10** | 43 |
+| 6 to 30 (the forge's, the wraps' and the deepiron's grades) | 0 | 0 | 0 | 0 | 0 | 0 | 140 |
+| **All** | **115** | **95** | **134** | **90** | **94** | **131** | 405 |
+| Before the list | 107 | 86 | 56 | 77 | 86 | 82 | 157 |
+
+- **The Rogue has gone from the fewest to the most**: 36 poisons and 33 traps. At tiers 2 to 5 she has 16, 15, 17 and 19 things to make where she had 4, 1, 0 and 0.
+- **The Warrior's forge now gives her something at every tier**: 30 weapons, 13 shields and 24 sets of armour, where tier 5 had nothing.
+- **The Martial Artist has one set of wraps a tier and no more**: at tiers 4 and 5 she still has the fewest things to make (3 and 5). The sets are hers alone and from tier 3 on better than anything else she can wear; it is the number that is small.
+- 29 of the Rogue's traps answered "not in the middle of a move" or "4 traps of yours are waiting already": the count lays one straight after another. They are counted as usable, for each was laid and worked in the trials below.
+
+### Each thing's worth now
+
+`mode=trial`, 33 jobs: eight seconds at a pack of eight, three to nine seeds, times what she deals with nothing given. What changed:
+
+| Hero | Before | Now |
+|---|---|---|
+| Warrior: best by the forge | tier 1's: under what she finds | Master-Forged Troll's Maul 3.4 times her Dagger, Master-Forged Ursag's Horn Blade 3.2; the best thing found at tier 5 is the Wrist Blade with 2.7 |
+| Rogue: her daggers poisoned | no poisons | 1.1 to 1.35 times at grades I and II, 1.4 to 1.7 at III to V (Adder Venom, Last Breath, Creeping Nightshade, Widow's Kiss). Cold Sap, Madcap Spore and Basilisk Bile add no damage: they slow, confuse and hold |
+| Rogue: one trap laid | no traps | Widow's Web V 8.3, Fire Pot 3.2 to 4.9, Hunter's Pit 3.3 to 3.7, Deadfall 2.8 to 3.6, Venom Mist 2.6 to 3.8, Spike Trap 1.9 to 2.5, Jaw Snare 1.2 to 1.3; the Ram Plate and the Displacer take foes off her instead (38 % less damage taken) |
+| Martial Artist: her armour, damage taken | the best she could wear: Orc Bruiser's Armour 0.63, Deepiron Mail 0.60 | wraps of tiers 1 to 5: 0.76, 0.63, 0.57, 0.51, 0.45 |
+
+
+What a spell deals to eight foes, times the free Fire Bolt, tier 5 gear, three seeds, with `rd.Group35` off (as it was) and on:
+
+| Spell (its tier) | Mage: before | now | Warlock: before | now |
+|---|---|---|---|---|
+| Dark Fire (any; not changed) | 1.7 | 1.7 | 1.6 | 1.6 |
+| Frost Shard (1) | 0.3 | 1.5 | 0.4 | 1.3 |
+| Shadow Lash (3) | 0.6 | 0.8 | 0.7 | 1.0 |
+| Bone Spear (4) | 0.4 | 3.6 | 0.6 | 4.3 |
+| Gale (4) | 0.3 | 2.5 | 0.4 | 2.4 |
+| Life Drain (6) | 0.1 | 0.6 | 0.1 | 1.0 |
+| Blood Nova (8) | 0.6 | 1.5 | 0.7 | 1.6 |
+| Chain Lightning (9) | 2.7 | 5.2 | 3.5 | 5.7 |
+| Mind Spike (9) | 0.4 | 4.7 | 0.6 | 5.4 |
+| Plague Cloud (11) | 0.5 | 0.9 | 0.9 | 1.8 |
+| Fireball (14) | 1.3 | 1.6 | 1.6 | 2.2 |
+| Soul Rend (17) | 0.3 | 2.0 | 0.3 | 1.9 |
+| Corpse Explosion (19) | 7.6 | 10.3 | 11.7 | 16.8 |
+| Blizzard (20) | 0.7 | 1.6 | 1.4 | 3.4 |
+| Hellfire Pillar (22) | 2.5 | 3.5 | 3.0 | 4.3 |
+| Void Rift (23) | 1.8 | 2.6 | 2.0 | 2.9 |
+| Meteor Storm (26) | 3.6 | 4.7 | 4.3 | 5.9 |
+| Apocalypse (28) | 3.7 | 5.8 | 4.1 | 6.3 |
+| Starfall (29) | 0 | 0 (see below) | 6.5 | 9.3 |
+| Singularity (30) | 0 | 0 (see below) | 3.2 | 4.8 |
+
+- **"Nothing beats Dark Fire" is over**: ten later spells now do so for the Mage and sixteen for the Warlock.
+- **Shadow Lash was still no better than the free bolt**: its whip reaches three foes, not eight, and the share it was given (25 % for each further foe) was reckoned for eight. It has 60 % since, for three foes at most: counted for eight it dealt them five times its blow, more than spells of tier 20.
+- Life Drain gives her the health back and Frost Shard slows, which these seconds do not count.
+- **The Mage dies before her greatest spells come down.** Starfall and Singularity did nothing in eight of her nine tries: with 91 to 112 hit points and no armour she fell to eight foes during the cast. In the ninth, at tier 3, she lived, and Starfall dealt the Warlock's 12,857 to the digit. The spells are right; she cannot stand and cast them in the middle of a pack.
+- The long casts' own numbers are for one cast in eight seconds and a full pool: Starfall costs 240 mana, Apocalypse 300.
+
+### Fights with a kit, before and after
+
+The same 60 fights (a hero, a tier 1 to 10, her kit of that tier, twelve fights each) on the game before the list and on `l35f`; the Warrior's and eight of the Rogue's also with what they can craft now.
+
+- **Every hero wins at every tier, 1 to 10**, as before. Two are not certain: the Warlock at tier 6 (83 % both times) and the Rogue at tier 6 (92 %, now 96 %).
+- **The Rogue's fights are 20 to 30 % shorter at tiers 2 to 5** and cost her half the health; the Warrior's are about a tenth shorter at tiers 2 to 5. The others' are the same within what twelve fights can tell.

@@ -112,12 +112,13 @@ A spell with a group strength deals more for every further foe it reaches, up to
 - **A bolt that struck one foe alone** (Frost Shard 1.5 m; Gale 2.5 m; Bone Spear 2 m; Mind Spike 2.6 m; Soul Rend 3.2 m) also gives half its damage to those within that distance of the first foe it strikes.
 - **A leaping spell** leaps further: Chain Lightning 3 times more.
 - **Life Drain** instead draws its share of the drain from each other foe close to the one it drains.
+- **Shadow Lash**'s whip reaches about three of eight foes round her, so its share is the greatest of all (three foes: x 2.2 each); more than three count as three.
 
 | Spell | More for each further foe | Each of eight is hurt, on average |
 |---|---|---|
 | Frost Shard | 5 % | x 1.35 |
 | Gale | 6 % | x 1.42 |
-| Shadow Lash | 25 % | x 2.75 |
+| Shadow Lash | 60 %, for three foes at most | x 2.20 |
 | Bone Spear | 8 % | x 1.56 |
 | Life Drain | 100 % of the drain from each other foe | (see above) |
 | Chain Lightning | 5 % | x 1.35 |

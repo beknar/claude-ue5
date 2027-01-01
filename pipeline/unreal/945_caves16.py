@@ -719,7 +719,43 @@ def collide():
         eal.save_loaded_asset(m, only_if_is_dirty=False)
         e["collide"] = m.get_path_name()
         print("CAVE16 tunnel", k, "collision copy", dst, "| lods", n, "| triangles", sms.get_number_verts(m, 0), "->", sms.get_number_verts(m, 1), "vertices")
-    if not CHECK: open(OUT, "w", encoding="utf-8").write(json.dumps(kit, indent=1) + "\n")
+    if not CHECK:
+        open(OUT, "w", encoding="utf-8").write(json.dumps(kit, indent=1) + "\n")
+        bend35()
+
+
+def bend35():
+    """the list of 2026-12-31: collide's tenth of the triangles merged the plain black box round a tunnel piece's rock (the kit's seal against
+    the light, finely divided in the kit) into walls of single triangles 15 m long. Bent, the rock follows the curve and those stay straight:
+    an unseen sheet across the passage of every tight bend, which she and the monsters stopped at (868 cavepath35). Each triangle of the
+    collision's level of detail longer than LONG35 is split so that it bends with the rest; a mesh already split is left alone. collide makes
+    the copies anew and calls this"""
+    LONG35, LEVEL35 = 400.0, 5
+    eal = unreal.EditorAssetLibrary; AU = unreal.GeometryScript_AssetUtils; MQ = unreal.GeometryScript_MeshQueries
+    MS = unreal.GeometryScript_MeshSelection; SD = unreal.GeometryScript_MeshSubdivide
+    for k, e in json.load(open(OUT, encoding="utf-8"))["tunnels"].items():
+        m = unreal.load_asset(e["collide"].split(".")[0])
+        for lod in (1,):                  # (the drawn level's triangles are the kit's own, none longer than 2 m)
+            dm = unreal.DynamicMesh(); kind = unreal.GeometryScriptLODType.RENDER_DATA
+            r = AU.copy_mesh_from_static_mesh_v2(m, dm, unreal.GeometryScriptCopyMeshFromAssetOptions(), unreal.GeometryScriptMeshReadLOD(lod_type=kind, lod_index=lod), True)
+            assert r[-1] == unreal.GeometryScriptOutcomePins.SUCCESS, (k, lod, r)
+            ids, before = [], dm.get_triangle_count()
+            for i in range(MQ.get_num_triangle_i_ds(dm)):
+                q = MQ.get_triangle_positions(dm, i)
+                if not q or (isinstance(q[0], bool) and not q[0]): continue
+                v = [x for x in q if isinstance(x, unreal.Vector)]; x = [p.x for p in v[:3]]
+                if len(x) == 3 and max(x) - min(x) > LONG35: ids.append(i)
+            if not ids: print("CAVE16 bend35", k, "level", lod, ": none longer than", LONG35); continue
+            arr = unreal.GeometryScript_List.convert_array_to_index_list(ids, unreal.GeometryScriptIndexType.TRIANGLE)
+            sel = MS.convert_index_list_to_mesh_selection(dm, arr, unreal.GeometryScriptMeshSelectionType.TRIANGLES)
+            sel = next(x for x in (sel if isinstance(sel, tuple) else (sel,)) if isinstance(x, unreal.GeometryScriptMeshSelection))
+            SD.apply_selective_tessellation(dm, sel, unreal.GeometryScriptSelectiveTessellateOptions(), LEVEL35)
+            if CHECK: print("CAVE16 bend35 would split", k, lod, len(ids), before, "->", dm.get_triangle_count()); continue
+            o = unreal.GeometryScriptCopyMeshToAssetOptions(); o.set_editor_property("enable_recompute_normals", False); o.set_editor_property("enable_recompute_tangents", True)
+            r = AU.copy_mesh_to_static_mesh(dm, m, o, unreal.GeometryScriptMeshWriteLOD(lod_index=lod), True)
+            assert r[-1] == unreal.GeometryScriptOutcomePins.SUCCESS, (k, lod, r)
+            print("CAVE16 bend35", k, "level", lod, ":", len(ids), "long triangles split,", before, "->", dm.get_triangle_count(), "triangles")
+        if not CHECK: eal.save_loaded_asset(m, only_if_is_dirty=False)
 
 
 CAVES = "/Game/RandomDungeon/Maps/caves"
@@ -862,7 +898,7 @@ def exit21():
     del gen
 
 
-PARTS = {"study": study, "measure": measure, "dressing": dressing, "collide": collide, "level": level, "items": items, "icons": icons, "exit21": exit21, "cpu21": cpu21}
+PARTS = {"study": study, "measure": measure, "dressing": dressing, "collide": collide, "bend35": bend35, "level": level, "items": items, "icons": icons, "exit21": exit21, "cpu21": cpu21}
 for p in [a for a in ARGS if a in PARTS] or ["study"]:
     PARTS[p]()
 gc.collect()

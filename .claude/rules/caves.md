@@ -53,3 +53,8 @@ The cave level (`caves`) with the generator's `bCave16`: `Plan` hands the set to
   - **A game without a renderer has no drawing data**: a bent mesh's collision is made from it, so with `-nullrhi` every tunnel and floor strip was without one (and the editor and the played package showed nothing wrong). `RD35BentBody` bends the mesh's own cooked collision instead, only when nothing can be drawn.
   - **Tiles that touch at a corner are not joined**: paths go from side to side. A tunnel laid by its width alone broke up where it ran slantwise. Count the rooms its tiles lead to from the first, not the rooms.
   - **The editor lays another cave than the cooked game for the same seed** (its first set is the saved one): what a server's cave has wrong is looked at on the server, by a line the game writes.
+- **The list of 2026-12-31 (PR 8, `945 bend35`, `868 cavepath35`)**:
+  - **A mesh reduced for its collision loses the edges it needs to bend**: the kit's black box round each tunnel's rock is finely divided; `945 collide`'s tenth of the triangles left its flat walls as single triangles 15 m long. Bent, the
+    rock followed the curve and they stayed straight: an unseen sheet across every tight bend, in the editor and the played game alike. After any reduction of a mesh that is bent in play, ask for its longest triangle along the bend.
+  - **Walk the way; do not measure the line**: hours of points beside the line, and a path of its own (written, and taken out again), each made it better or worse by chance. What named the cause was the face she stood against: nearly
+    upright, with the slope of no rock but of that box. With the triangles split the old paths walk clean: 25 stops before, none in a tunnel after.

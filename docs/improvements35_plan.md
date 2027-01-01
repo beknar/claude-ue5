@@ -121,6 +121,10 @@ On the five servers, all shown on the status page:
 3. Long runs, six heroes, at least one whole one each from the castle's first room; more of the later legs from the files.
 4. The numbers that come out wrong are changed, one at a time, and measured again on the same seeds.
 
+**The first thing the runs found** was the game's fault: Vel Morrath's crypts had holes in their floor, 1,941 falls in one run ([vel_morrath.md](levels/vel_morrath.md)). Mended first, in a PR of its own (`989 floors`, `868 floor35`), for a run through a floor with holes says nothing about the hero.
+
+**The second** was in the caves: the Mage spent an hour of play in one and was set free eleven times. An unseen wall stood across every tight bend of the tunnels: the collision's own simplified mesh, whose 15 m long triangles did not bend with the rock. The player met it too. Split, they bend (`945 bend35`, `868 cavepath35`: 25 places where she was held, now none in a tunnel).
+
 Written to `dungeon_runs.md`, `combat_simulation_lessons.md`, `recipe_sources.md`. The question to answer for every hero: does she beat Vel Morrath, and if not, what does she lack?
 
 ## PR 9: the Shipping build
