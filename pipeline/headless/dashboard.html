@@ -57,6 +57,16 @@ button{font:inherit;font-size:13px;color:var(--ink);background:none;border:1px s
 button:hover{border-color:var(--ink2)}
 button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+tr.more>td{border-bottom:0;padding-bottom:6px}
+tr.legs>td{padding-top:0}
+.legs ol{display:flex;gap:3px;list-style:none;margin:0;padding:0}
+.legs li{flex:1;min-width:128px;font-size:13px}
+#over .legs li{min-width:98px}
+.legs li::before{content:"";display:block;height:8px;border-radius:2px;background:var(--track);margin-bottom:5px}
+.legs li.over::before{background:var(--accent)}
+.legs li.now::before{background:repeating-linear-gradient(115deg,var(--accent) 0 6px,var(--track) 6px 12px)}
+.legs li b{font-weight:600}
+.legs li.next b{font-weight:400;color:var(--ink2)}
 h2 .pick{display:inline-flex;gap:4px;margin-left:14px;vertical-align:2px}
 @media (max-width:640px){main{padding:16px 12px 32px}.maps{grid-template-columns:1fr}#fresh{margin-left:0}}
 </style>
@@ -95,24 +105,38 @@ const TASKS = {room: 'exploring a new room', chest: 'going to a chest', kill: 'h
 // (what she is walking to; what autoplay said last may be an hour old, a fight is not)
 function task(j){ const g = (j.goal || '').split(' ')[0]; return /^fight/.test(j.doing || '') && (!TASKS[g] || g === 'kill' || g === 'boss') ? j.doing : TASKS[g] || j.doing || ''; }
 const stampOf = id => (id.match(/\.(\d{10})\.\d+$/) || [])[1] || '', roundName = r => /^round\d+$/i.test(r.name) ? 'Round ' + r.name.slice(5) : r.name;
+const outside = j => j.mode === 'wild' || j.kind === 'land', tries = j => ['trial', 'craft', 'fight'].includes(j.mode), cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+const LEGS = {castle: "Brokenspire's dungeon", wild: 'Gathering', cave: 'A cave', bunker: 'A bunker', walk: 'To Vel Morrath', morrath: "Vel Morrath's dungeon"};
+// (a long run's legs: done, the one she is in, to come)
+function legs(list){
+  const o = el('ol'); for(const g of list){ const over = g.what === 'end', now = g.what === 'start', s = g.outcome === 'won' && g.name !== 'castle' ? 'beat its last boss' : g.outcome === 'time' ? 'its time was up' : ENDS[g.outcome] || cap(g.outcome);
+    const e = el('li', over ? 'over' : now ? 'now' : 'next', el('b', '', LEGS[g.name] || g.name), el('div', 'sub', over ? s : now ? 'she is in it' : 'to come'), over ? el('div', 'sub', `tier ${g.gtier}, ${span((g.minutes || 0) * 60)}, ${g.deaths || 0} ${g.deaths === 1 ? 'death' : 'deaths'}`) : null);
+    if(g.how || g.given) e.title = [g.how && `Way in: ${g.how}`, g.given && 'the key was given to her'].filter(Boolean).join('; '); o.append(e); }
+  return o;
+}
 const ENDS = {'won': 'beat the final boss', 'not reached: tier time': 'time limit for one tier (game clock)', 'not reached: wall time': 'time limit for the round', 'not reached: deaths': 'too many deaths'};
 function place(j){
+  if(tries(j)){ const n = j.tried || 0, of = j.of, what = {trial: 'things tried', craft: 'recipes tried', fight: 'fights fought'}[j.mode], bar = el('div', 'tiers', el('i', '', fill(of ? 100 * n / of : 0)));
+    return el('td', 'nw', el('div', 'val', of ? `${n} of ${of}` : n), of ? bar : null, el('div', 'sub', `${what}${j.mode !== 'craft' && j.tier ? `, tier ${j.tier}` : ''}`), j.mode === 'fight' ? el('div', 'sub', `${j.won || 0} won${j.failed ? `, ${j.failed} could not be fought` : ''}`) : null); }
+  if(j.kind === 'land') return el('td', 'nw', el('div', 'val', `Tier ${j.gtier ?? '?'} land`), el('div', 'sub', `${cap(j.biome)}, ${((j.walked_m || 0) / 1000).toFixed(1)} km walked`), el('div', 'sub', `${j.finds || 0} finds, ${j.materials || 0} kinds of thing`));
   if(j.mode === 'wild') return el('td', 'nw', el('div', 'val', `Wilds, tier ${j.tier ?? '?'} land`), el('div', 'sub', `${j.biome || ''}, ${((j.walked_m || 0) / 1000).toFixed(1)} km walked`), el('div', 'sub', `${j.finds || 0} finds, ${j.materials || 0} kinds of thing`));
   const n = needs(j), last = j.tiers || 5, part = n.length ? Math.min(...n.map(x => Math.min(1, x.have / x.need))) : 0, bar = el('div', 'tiers');
   for(let i = 1; i <= last; ++i) bar.append(el('i', '', fill(i < j.tier ? 100 : i === j.tier ? part * 100 : 0)));
-  return el('td', 'nw', el('div', 'val', `Tier ${j.tier ?? '?'} of ${last}`), bar, el('div', 'sub', (j.bosses || []).length ? `${j.bosses.length} ${j.bosses.length === 1 ? 'boss' : 'bosses'} beaten` : 'no boss beaten yet'));
+  return el('td', 'nw', el('div', 'val', j.legs && j.legs.length ? `Tier ${j.gtier ?? '?'}` + (j.gtop && j.gtop !== j.gfirst ? ` of ${j.gtop}` : last > 1 ? `, part ${j.tier ?? '?'} of ${last}` : '') : `Tier ${j.tier ?? '?'} of ${last}`), bar, j.title ? el('div', 'sub', j.title) : null, el('div', 'sub', (j.bosses || []).length ? `${j.bosses.length} ${j.bosses.length === 1 ? 'boss' : 'bosses'} beaten` : 'no boss beaten yet'));
 }
 function runRow(j, h){
   const n = el('div', 'need');
   for(const x of needs(j)) n.append(el('span', 'dim', x.name), el('div', 'bar', fill(100 * x.have / x.need)), el('span', '', `${x.have} of ${x.need}`));
-  const still = (j.still_s || 0) > 600, left = j.wall_minutes ? j.wall_minutes * 60 - (j.wall_s || 0) - (j.quiet_s || 0) : null, took = (j.wall_s || 0) + (j.quiet_s || 0), speed = j.wall_s > 5 ? j.t / j.wall_s : null;
-  return el('tr', '',
-    el('td', 'nw', el('div', 'name', hero(j.hero) || j.id), el('div', 'sub', `${h.host}${j.mode && j.mode !== 'run' ? ', ' + j.mode : ''}${j.seed ? ', seed ' + j.seed : ''}`)),
+  const still = (j.still_s || 0) > 600, left = j.wall_minutes ? j.wall_minutes * 60 - (j.wall_s || 0) - (j.quiet_s || 0) : null, took = (j.wall_s || 0) + (j.quiet_s || 0), speed = j.wall_s > 5 && j.t ? j.t / j.wall_s : null, strip = j.legs && j.legs.length > 1;
+  const row = el('tr', strip ? 'more' : '',
+    el('td', 'nw', el('div', 'name', hero(j.hero) || j.id), el('div', 'sub', `${h.host}${j.mode && j.mode !== 'run' ? ', ' + ({campaign: 'long run', trial: 'trials', craft: 'recipes', fight: 'single fights'}[j.mode] || j.mode) : ''}${j.seed ? ', seed ' + j.seed : ''}`)),
     j.hero ? place(j) : el('td', 'dim', 'no word from it yet'),
     el('td', '', n),
-    el('td', '', el('div', '', j.room || ''), el('div', 'sub', task(j)), still ? flag('var(--warn)', `Stuck? No progress for ${span(j.still_s)}`) : null),
+    el('td', '', el('div', '', tries(j) ? (j.trying ? `${j.mode === 'fight' ? 'Last fought' : 'Trying'} ${j.mode === 'fight' ? j.trying.replace(/_/g, ' ') : j.trying}` : 'getting ready') : j.room || ''), el('div', 'sub', tries(j) ? (j.foe ? `against ${j.foe.replace(/_/g, ' ')}` : '') : task(j)), still ? flag('var(--warn)', `Stuck? No progress for ${span(j.still_s)}`) : null),
     el('td', 'nw', el('div', '', j.hp === undefined ? '' : 'Health ' + pct(j.hp * 100)), el('div', 'sub', `${j.deaths || 0} deaths, ${j.rescues || 0} rescues`), el('div', 'sub', `${j.kills || 0} kills, ${j.crafts || 0} items made`)),
-    el('td', 'nw', el('div', 'val', span(took)), el('div', 'sub', left === null ? '' : left > 0 ? `stops after ${span(left)} more` : 'finishing'), el('div', 'sub', speed ? `game clock ${span(j.t || 0)}, ${speed.toFixed(1)} × speed` : '')));
+    el('td', 'nw', el('div', 'val', tries(j) && !took ? '' : span(took)), el('div', 'sub', left === null || tries(j) ? '' : left > 0 ? `stops after ${span(left)} more` : 'finishing'), el('div', 'sub', speed ? `game clock ${span(j.t || 0)}, ${speed.toFixed(1)} × speed` : '')));
+  if(!strip) return [row];
+  const c = el('td', '', legs(j.legs)); c.colSpan = 6; return [row, el('tr', 'legs', c)];
 }
 function spark(hist, get, top, words){
   const W = 170, H = 34, ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'); s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'last 10 minutes');
@@ -152,7 +176,7 @@ class HeroMap {
   under(x, y){ for(const r of (LAY[this.key] || {}).rooms || []) if(!r.hall && x >= r.x0 && x < r.x1 && y >= r.y0 && y < r.y1 && (!r.mask || r.mask[Math.floor(y - r.y0) * (r.x1 - r.x0) + Math.floor(x - r.x0)] === '1')) return r; }
   tile(x, y){ const L = LAY[this.key]; return [(x - L.ox) / L.size + .5, (y - L.oy) / L.size + .5]; }
   async look(j){
-    this.key = j.layout; const L = LAY[this.key] ||= {n: 0, rooms: [], by: {}}; this.name.textContent = hero(j.hero) || j.id; this.sub.textContent = `tier ${j.tier ?? '?'}${j.seed ? ', seed ' + j.seed : ''}`; this.to = j.to; this.goal = j.goal || ''; this.says.textContent = task(j) + (j.room ? `; last new room: ${j.room}` : '');
+    this.key = j.layout; const L = LAY[this.key] ||= {n: 0, rooms: [], by: {}}; this.name.textContent = hero(j.hero) || j.id; this.sub.textContent = `${j.title ? j.title + ', ' : ''}tier ${(j.legs || []).length ? j.gtier ?? '?' : j.tier ?? '?'}${j.seed ? ', seed ' + j.seed : ''}`; this.to = j.to; this.goal = j.goal || ''; this.says.textContent = task(j) + (j.room ? `; last new room: ${j.room}` : '');
     this.c.setAttribute('aria-label', `Map of ${hero(j.hero)}: ${this.says.textContent}`);
     if(!L.busy){ L.busy = true; try{ const d = await get(`/layout?key=${encodeURIComponent(this.key)}&n=${L.n}`); if(d.sets) lay(L, d); }finally{ L.busy = false; } }
     const d = await get(`/track?id=${encodeURIComponent(this.id)}&born=${this.born || ''}&p=${this.path.length}&r=${this.rooms.length}`); if(!d.born || !L.n){ this.stale = true; return; }
@@ -305,8 +329,9 @@ function lay(L, d){
   R.forEach((r, n) => { for(const [a, b, y] of r.runs || Array.from({length: r.y1 - r.y0}, (_, k) => [r.x0, r.x1, r.y0 + k])) L.grid.fill(n + 1, (y - L.gy) * L.gw + a - L.gx, (y - L.gy) * L.gw + b - L.gx); });
 }
 function maps(runs){
-  const live = runs.map(r => r[0]).filter(j => j.hero && ['run', 'wild'].includes(j.mode || 'run')), out = live.some(j => j.mode === 'wild'); $('#where').hidden = !live.length; for(const k of document.querySelectorAll('.out')) k.hidden = !out; for(const k of document.querySelectorAll('.in')) k.hidden = live.every(j => j.mode === 'wild'); for(const id in MAPS) if(!live.some(j => j.id === id)){ MAPS[id].e.remove(); delete MAPS[id]; }
-  for(const j of live){ if(!MAPS[j.id]){ MAPS[j.id] = new (j.mode === 'wild' ? WildMap : HeroMap)(j.id); $('#maps').append(MAPS[j.id].e); } MAPS[j.id].look(j).catch(() => {}); }
+  const live = runs.map(r => r[0]).filter(j => j.hero && ['run', 'wild', 'campaign'].includes(j.mode || 'run')), out = live.some(outside), at = j => `${outside(j)} ${j.places || 0}`; $('#where').hidden = !live.length; for(const k of document.querySelectorAll('.out')) k.hidden = !out; for(const k of document.querySelectorAll('.in')) k.hidden = live.every(outside); for(const id in MAPS) if(!live.some(j => j.id === id && MAPS[id].place === at(j)))          // (a long run on another level: another map)
+  { MAPS[id].e.remove(); delete MAPS[id]; }
+  for(const j of live){ if(!MAPS[j.id]){ MAPS[j.id] = new (outside(j) ? WildMap : HeroMap)(j.id); MAPS[j.id].place = at(j); $('#maps').append(MAPS[j.id].e); } MAPS[j.id].look(j).catch(() => {}); }
 }
 for(const [id, near] of [['near', true], ['all', false]]) $('#' + id).onclick = () => { view.near = near; $('#near').setAttribute('aria-pressed', near); $('#all').setAttribute('aria-pressed', !near); for(const k in MAPS){ MAPS[k].own = null; MAPS[k].stale = true; } };
 let before = 0; requestAnimationFrame(function step(now){ const dt = Math.min(.05, (now - before) / 1000); before = now; for(const k in MAPS) MAPS[k].draw(dt); requestAnimationFrame(step); });
@@ -333,11 +358,11 @@ function draw(d){
   $('#runs').replaceChildren(...(live.length ? live.flatMap(k => {
     const r = known[k], n = byStamp[k], done = r ? r.done.length : 0, wait = r ? r.jobs.length - done - n.length : 0;
     const about = r ? `started ${clock(r.began)}, ${span(d.now - r.began)} ago. ${done} of ${r.jobs.length} runs finished, ${n.length} playing${wait > 0 ? `, ${wait} waiting for a slot` : ''}` : `${n.length} playing`;
-    return [el('h2', '', r ? roundName(r) : 'Runs outside a named round', el('span', 'about', about)), el('div', 'panel', table(['Hero', 'Reached', 'Toward the next tier', 'Now', 'Condition', 'Time in this round'], n.map(x => runRow(...x))))];
+    return [el('h2', '', r ? roundName(r) : 'Runs outside a named round', el('span', 'about', about)), el('div', 'panel', table(['Hero', 'Reached', 'Toward the next tier', 'Now', 'Condition', 'Time in this round'], n.flatMap(([j, h]) => { const of = ((r || {}).counts || {})[j.id.split('.').slice(0, -2).join('.')]; return runRow(of ? {of, ...j, ...(j.mode ? {} : {mode: 'fight', hero: j.id.split('_')[0]})} : j, h); })))];
   }) : [el('h2', '', 'Heroes in the dungeon'), el('div', 'panel', el('div', 'empty', 'No dungeon runs are playing.'))]));
   if(!hold) $('#hosts').replaceChildren(table(['Server', 'Runs in slots', 'Processor', 'Memory', 'Disk', 'Network'], d.hosts.map(hostRow)));
   $('#over').replaceChildren(...d.rounds.filter(r => r.done.some(j => j.hero || j.reason)).flatMap(r => [el('h2', '', `${roundName(r)} results`, el('span', 'about', `${r.done.length} of ${r.jobs.length} runs${(n => n ? ` (${n} of them single fights, not listed)` : '')(r.done.filter(j => !j.hero && !j.reason).length)}, started ${new Date(r.began * 1000).toLocaleDateString([], {month: 'short', day: 'numeric'})} ${clock(r.began)}`)),
-    el('div', 'panel', table(['Hero', 'Reached', 'Rooms, monsters, chests in that tier, or finds', 'Time in this round', 'Game clock', 'Deaths and rescues', 'Ended by'], r.done.filter(j => j.hero || j.reason).map(j => el('tr', '', el('td', 'name nw', hero(j.hero) || j.id), el('td', 'nw', j.finds !== undefined ? `Wilds, ${(m => m ? m[1].replace(/-/g, ' ') + ', ' : '')(j.id.match(/_t0_(.+)_s\d+$/))}land of tier ${j.tier}` : j.tier ? `Tier ${j.tier}, ${j.bosses} ${j.bosses === 1 ? 'boss' : 'bosses'} beaten` : ''), el('td', 'nw', j.finds !== undefined ? `${j.finds} finds, ${j.materials} kinds of thing, ${((j.walked_m || 0) / 1000).toFixed(1)} km walked` : (j.done || '').split(' ').map(x => x.replace('/', ' of ')).join(', ')), el('td', 'nw', j.wall_s ? span(j.wall_s) : ''), el('td', 'nw', j.t ? span(j.t) : ''), el('td', 'nw', j.hero ? `${j.deaths} ${j.deaths === 1 ? 'death' : 'deaths'}, ${j.rescues} ${j.rescues === 1 ? 'rescue' : 'rescues'}` : ''), el('td', '', ENDS[j.reason] || j.reason || j.why || 'left no last line')))))]));
+    el('div', 'panel', table(['Hero', 'Reached', 'Rooms, monsters, chests in that tier, or finds', 'Time in this round', 'Game clock', 'Deaths and rescues', 'Ended by'], r.done.filter(j => j.hero || j.reason).map(j => el('tr', '', el('td', 'name nw', hero(j.hero) || j.id), el('td', 'nw', j.legs ? `Tier ${j.gtier ?? '?'} in ${(g => g ? LEGS[g.name] || g.name : '?')([...j.legs].reverse().find(g => g.what))}, ${j.legs.filter(g => g.what === 'end').length} of ${j.legs.length} legs over` : j.finds !== undefined ? `Wilds, ${(m => m ? m[1].replace(/-/g, ' ') + ', ' : '')(j.id.match(/_t0_(.+)_s\d+$/))}land of tier ${j.tier}` : j.tier ? `Tier ${j.tier}, ${j.bosses} ${j.bosses === 1 ? 'boss' : 'bosses'} beaten` : ''), j.legs ? el('td', 'legs', legs(j.legs)) : el('td', 'nw', j.finds !== undefined ? `${j.finds} finds, ${j.materials} kinds of thing, ${((j.walked_m || 0) / 1000).toFixed(1)} km walked` : (j.done || '').split(' ').map(x => x.replace('/', ' of ')).join(', ')), el('td', 'nw', j.wall_s ? span(j.wall_s) : ''), el('td', 'nw', j.t ? span(j.t) : ''), el('td', 'nw', j.hero ? `${j.deaths} ${j.deaths === 1 ? 'death' : 'deaths'}, ${j.rescues} ${j.rescues === 1 ? 'rescue' : 'rescues'}` : ''), el('td', '', ENDS[j.reason] || j.reason || j.why || 'left no last line')))))]));
   maps(runs);
   $('#fresh').textContent = 'Updated ' + new Date(d.now * 1000).toLocaleTimeString();
 }

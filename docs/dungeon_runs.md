@@ -322,7 +322,7 @@ Round 2 has met a usurper. The full lists: `collect`. After the whole dungeons, 
 
 ## Gathering in the wilds
 
-Three rounds (2026-12-30 and 31, build `wild34b`, `mode=wild`): the six heroes, half an hour of game each, in the land of tiers 1 to 5 and in eight regions of any tier (arctic, canyons, jungles, marshes, volcanoes, mountains, dinosaur steppes, wasteland), three continents. 234 runs, 39 a hero, all ended by their time. How it is played: [headless.md](headless.md#gathering-in-the-wilds).
+Three rounds (2026-12-30 and 31, build `wild34b`, `mode=wild`): the six heroes, half an hour of game each, in the land of tiers 1 to 5 and in eight regions of any tier (arctic, canyons, jungles, marshes, volcanoes, mountains, dinosaur steppes, wasteland), by three seeds on the game's one continent. 234 runs, 39 a hero, all ended by their time. How it is played: [headless.md](headless.md#gathering-in-the-wilds).
 
 | Hero, on average of 39 runs | Finds | Deaths | Damage taken | Places given up |
 |---|---|---|---|---|

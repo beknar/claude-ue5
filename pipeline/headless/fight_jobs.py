@@ -10,6 +10,8 @@ options: heroes=Warrior+Mage tiers=1+3+5 reps=10 seed=1000 pack=3 seconds=75 dt=
 (kinds=A+B: a fight against each of these alone, `pack` of them; map=bunkers: a game a tier, started at that depth, so `list` takes one tier.
  (a tier's kit is balance6.json's; past tier 5 the kit of 5, the hero and her armour raised to the tier, as 868's balance29, her weapon not:
   that is less than a player wears there. gear=quality, always so for `bunkers`: the gear in its tier's quality (Masterwork at 11 to 15...).
+ gear=crafts: the same with what list 35 lets her make: the Warrior's forged blade, armour and shield, the Martial Artist's wraps, two each of six
+ of the Rogue's vials and traps.
  map=bunkers without kinds= lays the castle's first tier at every depth: use `bunkers`.
  results: a .jsonl file or a folder, searched whole)"""
 import base64, json, math, os, random, re, sys
@@ -38,6 +40,24 @@ def quality_kit(h, t):
     return {f: v for f, v in a.items() if v and (f != "slash" or h == "Warrior")}
 
 
+
+def crafts_kit(h, t):
+    """quality_kit's with what list 35's crafts give her at the game's tier t, and what she carries besides its potions"""
+    k, L = quality_kit(h, t), os.path.join(ART, "list35"); J = lambda n: json.load(open(os.path.join(L, n), encoding="utf-8")); g = min(t, 5); base = (t - 1) % 5 + 1
+    Q = [""] + [q + " " for q in json.load(open(os.path.join(ART, "balance", "tier25.json"), encoding="utf-8"))["qualities"]]; q = Q[(t - 1) // 5]
+    if h == "Warrior":
+        W = [w for w in J("forge35_works.json")["works"] if w["tier"] == base]
+        for f in ("weapon", "armour", "shield"):
+            X = [w for w in W if w["kind"] == f and (f != "weapon" or any(s in w["name"] for s in ("Sword", "Blade", "Wakizashi")))]          # (a blade: as quick as her kit's)
+            if X and (f != "shield" or k.get("shield")): k[f] = q + max(X, key=lambda w: w["damage_or_armour"])["name"]
+    if h == "MartialArtist": k["armour"] = q + J("wraps35.json")["sets"][base - 1]["name"]
+    more = []
+    if h == "Rogue":
+        for n, names in (("poisons35.json", ("Adder Venom", "Creeping Nightshade", "Drowsing Poppy")), ("traps35.json", ("Spike Trap", "Fire Pot", "Deadfall"))):
+            D = J(n); more += [f"{f['name']} {D['roman'][g - 1]}" for f in D["families"] if f["name"] in names and f["grades"][0] <= g <= f["grades"][1]]
+    return k, more
+
+
 def bunkers(o):
     F = json.load(open(os.path.join(ART, "list34", "bunker_foes34.json"), encoding="utf-8")); own = [k["name"] for k in F["kinds"]]
     raiders = sorted(set(re.findall(r'"(Raider_\w+32_\d)"', open(os.path.join(ART, "list32", "raiders_measured.json"), encoding="utf-8").read()))); out = []
@@ -60,7 +80,7 @@ def fights(o):
         for t in map(int, o["tiers"].split("+")):
             k = str(min(t, 5)); kit = {a: b for a, b in BAL["kits"].get(h, {}).get(k, {}).items() if a != "slash" or h == "Warrior"}   # (only she takes slashes: 870)
             for n in (o["kinds"].split("+") if o["kinds"] else [""]): out.append({"id": f"{h}_t{t}{'_' + n if n else ''}{'_boss' if boss else ''}", **({"kinds": [n]} if n else {}), "hero": h, "tier": t, "pack": int(o["pack"]), "boss": boss, "seconds": secs, "spawn_m": BAL["trial"]["spawn_m"],
-                        "seed": int(o["seed"]), "reps": int(o["reps"]), "kit": quality_kit(h, t) if o["gear"] == "quality" else kit, "potions": BAL["potions"][k]})
+                        "seed": int(o["seed"]), "reps": int(o["reps"]), "kit": crafts_kit(h, t)[0] if o["gear"] == "crafts" else quality_kit(h, t) if o["gear"] == "quality" else kit, "potions": BAL["potions"][k] + (crafts_kit(h, t)[1] if o["gear"] == "crafts" else [])})
     return out
 
 
@@ -134,7 +154,7 @@ def main():
     for n, lot in enumerate(lots):
         f = lot[0]
         b = base64.b64encode(json.dumps({"dt": float(o["dt"]), "fights": lot}, ensure_ascii=False, separators=(",", ":")).encode()).decode()
-        jobs.append({"id": f["id"] if len(lot) == 1 else f"{f['hero']}_t{f['tier']}_{n}", "build": a[2], "exe": EXE, "timeout": int(o["timeout"]), "mem_gb": int(o["mem"]),
+        jobs.append({"id": f["id"] if len(lot) == 1 else f"{f['hero']}_t{f['tier']}_{n}", "build": a[2], "exe": EXE, "timeout": int(o["timeout"]), "mem_gb": int(o["mem"]), "count": sum(x["reps"] for x in lot),
                      "args": ["claude_ue5", f"/Game/RandomDungeon/Maps/{o['map']}?Hero={f['hero']}", "-nullrhi", "-nosound", "-unattended", "-RDNoCover", "-SaveToUserDir",
                               "-abslog=@JOB@/game.log", *([f"-RDBunkerTier34={f['tier']}"] if o["map"] == "bunkers" else []), f"-RDSimB64={b}", "-RDSimOut=@JOB@/fights.jsonl"]})
     json.dump(jobs, open(a[1], "w", encoding="utf-8"), indent=1); print(f"{len(jobs)} jobs, {sum(f['reps'] for f in fs)} fights"); return 0

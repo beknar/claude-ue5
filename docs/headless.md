@@ -11,9 +11,10 @@ The dungeon's fights played by the game itself with nothing drawn, on this machi
 | `pipeline/headless/package_fights.ps1` | the Linux game: Development, the castle alone, no shaders (it can never show a picture) |
 | `pipeline/headless/ue_headless.py`, `uejob.sh` | the servers: set up, copy a build, share the jobs out, bring the results back. The servers are named in the ignored `claude_ue5/Saved/headless/hosts.json` |
 | `claude_ue5/Source/claude_ue5/RD/RDRunSim.cpp` | the dungeon mode: a game started with `-RDRun=<json>` (or `-RDRunB64=`) plays the whole dungeon, or tries every recipe, and writes a line of json an event to `-RDRunOut=<file>` |
+| `claude_ue5/Source/claude_ue5/RD/RDRunCampaign35.cpp` | the long run: the same mode through several levels of one game ([below](#the-long-run)) |
 | `pipeline/headless/run_jobs.py` | the dungeon mode's jobs (a hero and a seed each) and its results: `one`, `make`, `collect`, `tail` |
 | `pipeline/headless/recipes_doc.py` | writes [recipe_sources.md](recipe_sources.md) from a folder of `mode=craft` results: every recipe, its parts, where each is found, who can use what it makes |
-| `pipeline/headless/dashboard.py`, `dashboard.html` | a live page, `python pipeline\headless\dashboard.py` then http://127.0.0.1:8923/: the runs on each server against its slots, load, memory, disk and network, and each hero's tier, her way to the next and what she does. Answered to this machine only, or with `lan=<network>` (as `lan=10.0.0.0/24`) to that network's machines too, at this machine's address: no password, and it can only be read. Nothing is left on a server. A results folder named `round<N>` gives the round its name there. Under the runs a map a hero: the dungeon's rooms and hallways, those she has been in, the way she went, where she is and where she is going. The dot glides along her way; of a run that writes no way (a build before 2026-12-28 22:00) it takes the shortest walk to each new room, through hallways and rooms she had been in, and the hallways of that walk are the ones shaded. The rooms are the same for every hero of one seed; `run_jobs.py make maps.json <build> heroes=Warrior seeds=<n> mode=map` writes a seed's whole dungeon in one short job (nobody plays), and without it the map grows as she comes to each set. A gathering run (`mode=wild`) has a map too, north up: the land within 25 m of her way, each thing found (point at it: what, from where, when), where she died, the names of the lands she came into. The lie of the land, its water and roads are not on it: no run writes them |
+| `pipeline/headless/dashboard.py`, `dashboard.html` | a live page, `python pipeline\headless\dashboard.py` then http://127.0.0.1:8923/: the runs on each server against its slots, load, memory, disk and network, and each hero's tier, her way to the next and what she does. Answered to this machine only, or with `lan=<network>` (as `lan=10.0.0.0/24`) to that network's machines too, at this machine's address: no password, and it can only be read. Nothing is left on a server. A results folder named `round<N>` gives the round its name there. Under the runs a map a hero: the dungeon's rooms and hallways, those she has been in, the way she went, where she is and where she is going. The dot glides along her way; of a run that writes no way (a build before 2026-12-28 22:00) it takes the shortest walk to each new room, through hallways and rooms she had been in, and the hallways of that walk are the ones shaded. The rooms are the same for every hero of one seed; `run_jobs.py make maps.json <build> heroes=Warrior seeds=<n> mode=map` writes a seed's whole dungeon in one short job (nobody plays), and without it the map grows as she comes to each set. A gathering run (`mode=wild`) has a map too, north up: the land within 25 m of her way, each thing found (point at it: what, from where, when), where she died, the names of the lands she came into. The lie of the land, its water and roads are not on it: no run writes them. A long run (`mode=campaign`) has a strip under its row, a piece a leg: over (how it ended, the game's tier, minutes, deaths), the one she is in, to come; its map begins anew at each leg, rooms or land. Of trials, recipes and single fights the page shows what is being tried and how many are done, of how many where that is known |
 
 A fight is `868 balance`'s trial: the hero with the kit she typically carries at a tier, a pack of three of the tier's kinds (or its strongest kind as a boss) 9 m off in the great hall, under autoplay.
 
@@ -99,7 +100,7 @@ On this machine: `run_jobs.py one run.json heroes=Warrior`, then the game as abo
     python pipeline\headless\run_jobs.py make <jobs.json> <build> mode=wild heroes=Warrior+Mage seeds=1+2+3 land=1+2+3+4+5 minutes=60 wall_minutes=240
     python pipeline\headless\run_jobs.py make <jobs.json> <build> mode=wild land=0 biomes=marshes+arctic_regions+volcanoes
 
-A job is a hero, a seed, a tier's land and, if asked, a biome. The seed is the world's too: another seed is another continent. The game's package must hold `brokenspire`.
+A job is a hero, a seed, a tier's land and, if asked, a biome. The continent is the game's own, one for every game (`WildSeedFixed`, `887`); the seed draws what is laid and met there. The game's package must hold `brokenspire`.
 
 **What the pilot does.** She is put down in the land asked for (the `start` line says where), then walks, by a way found over the world's own ground: no deep water, no lava, no steep slope, no town. She goes to what the world's lists hold near her (herbs, veins, wood, caches, scenery with something to gather, structures, farmsteads, ruins, camps, houses, villages) and takes what the game laid there with F, when F names it. She hunts animals, fights by autoplay, opens containers, picks or breaks locks as her class may (not where someone would notice, unless `steal=1`), and makes recipes at the tables and ovens she passes. Half way and at the end, if a town's station would make something, she goes there by the map (`towns=0`: never).
 
@@ -121,6 +122,50 @@ A job is a hero, a seed, a tier's land and, if asked, a biome. The seed is the w
 `run_jobs.py collect` writes the wild runs as markdown tables: the runs, the materials by hero and land, the recipes that could be made and when, and the parts of [recipe_sources.md](recipe_sources.md) no run found.
 
 The land is made on other threads by the real clock, so two runs of one seed walk the same world but need not walk it alike.
+
+## The long run
+
+`mode=campaign` (C++ `RD/RDRunCampaign35.cpp`) takes one hero through several levels of one game, with what she wins on the way: can she do Vel Morrath's tiers 6 to 10 with what Brokenspire's dungeon, the wilds, a cave and a bunker gave her? Every leg has been played on the servers (2027-01-01); what the heroes did there is in [dungeon_runs.md](dungeon_runs.md).
+
+    python pipeline\headless\run_jobs.py make <jobs.json> <build> mode=campaign heroes=Warrior+Mage seeds=1+2
+    python pipeline\headless\run_jobs.py make <jobs.json> <build> mode=campaign heroes=Warrior seeds=1 from=castle@<results folder>        # on from where her castle leg ended
+    python pipeline\headless\run_jobs.py make <jobs.json> <build> mode=campaign legs=wild+cave+walk+morrath kit=<kit.json> open_tiers=5    # without the castle, with a kit
+
+The package must hold `mistward_castle`, `brokenspire`, `caves`, `bunkers` and `vel_morrath`. Every run begins on the castle's map.
+
+| Leg | What she does | It ends |
+|---|---|---|
+| `castle` | the dungeon's pilot, as `mode=run` | the final boss slain (and 90 s), `castle_hours` (30), 40 deaths in a tier, or `tier_minutes` in one |
+| `wild` | the gathering pilot in the land asked for (`land=5`, `biomes=`), a town's stations half way and at the end | `wild_minutes` (90), 40 deaths, or nothing more found |
+| `cave` | put down by the map 70 m from a Broken Tower in the land of the tier nearest `cave_tier`, walks to its mouth, goes in | its last boss slain and that tier's share done, `cave_minutes` (60) inside, deaths |
+| `bunker` | put down 90 m before a bunker's door, fights its guards, goes in | the same, `bunker_minutes` (60) |
+| `walk` | from outside Brokenspire's gate along the road toward Vel Morrath, what lies within 200 m taken on the way | `walk_minutes` (45) or the city reached; the map takes her the rest |
+| `morrath` | the city's stations, then down with her key | as the cave, without a limit in minutes but `tier_minutes` |
+
+`legs=` picks some of them, in any order, the castle only first. Each dungeon is left by the game's own way back, which is shut until its leg is over.
+
+**What is not walked or won is written.** The `way` line says `walked` or `not walked` and why (the mouth not reached in seven minutes, guards still standing after a quarter of an hour, or five deaths at its guards' hands: she is let in all the same); from Vel Morrath's square to its stair she never walks. A `travel` line gives the kilometres by the map, the walk's end line those on foot. A key she did not win is given, and `given` says so.
+
+**Its lines** are the other modes', each with `leg` and `gtier`, the game's tier (Vel Morrath's first is 6; `tier` stays the level's own). Its own:
+
+| Line | What it says |
+|---|---|
+| `world` | another map, or another leg on the same: `map`, `kind` (`rooms`, `land`), `seed`, `title`, `gfirst` and `gtop` (the game's tiers of it) |
+| `leg` | `what` (`start`, `end`), `name`, `n`; at the end `outcome`, `minutes`, `deaths`, `rescues`, `crafts`, `km_walked`, `km_map`, `file`; at both what she has: health, mana, armour, shield, rings, every weapon and spell and the best of each by its damage, materials, recipes known, gold |
+| `way` | how she went down: `to`, `place`, `level`, `how`, `why`, `guards_left`, `km_walked`, `km_map` |
+| `end` | `legs`: a line a leg |
+
+**A leg's file.** At the end of each leg her game is written beside the output as `leg_<name>.sav` and comes back with the job: everything a save of the game holds, and the place where she comes out. `from=` begins a run with the leg after it (`ue_headless.py` lays the file on the server with the job, under `inputs/`). It must be the same hero's. With another seed she wakes in Brokenspire with her things, what the wilds knew of her gone. It is no save for the Load page.
+
+`run_jobs.py collect` writes the long runs as markdown tables: a line a run with each leg's end, what she had after each, Vel Morrath's tiers, crafts by leg, how she got to each place.
+
+**What the first tries of it found** (2027-01-01), in the game and in the servers' way of playing it:
+
+- **The caves had no floor on the servers.** Their tunnels are bent in play, and a game started with `-nullrhi` never loads the meshes' drawing data the bent collision is made from: she walked on nothing and was put back 78 times. Without a renderer the collision is bent from the mesh's own cooked one (`RD35BentBody`): 9202 points of a cave's ground asked, none without a floor. A played package bends its own: its run through the caves now says how many points have a floor.
+- **Rooms of a cave that no path led to.** Where a tunnel ran slantwise its tiles met only at their corners, and a path goes from side to side: for monsters, allies and the autoplay one cave was nine pieces. The game's own fault, on every machine; the tunnel's line is laid as tiles side by side now.
+- **A search for a place that never ended**: with fewer places in the world than were asked for, its rings went on for ever. It stops at the world's far side.
+- Put down 30 m before a bunker's guards, a Mage was shot dead before her second spell; it is 90 m now. She still loses to them (five gunmen, 112 hit points, no armour).
+- Every game has one continent, so a seed's cave, bunker and road are the same places: what differs by the seed is what lies inside, past a cave's first rooms. List 34's "three continents" were one.
 
 ## What made the same seed another fight
 
