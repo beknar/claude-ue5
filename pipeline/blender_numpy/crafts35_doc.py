@@ -175,12 +175,14 @@ A spell with a group strength deals more for every further foe it reaches, up to
 - **A bolt that struck one foe alone** ({'; '.join(f'{n} {num(r / 100)} m' for n, r in S['near'].items())}) also gives half its damage to those within that distance of the first foe it strikes.
 - **A leaping spell** leaps further: {'; '.join(f'{n} {k} times more' for n, k in S['leaps'].items())}.
 - **Life Drain** instead draws its share of the drain from each other foe close to the one it drains.
+- **Shadow Lash**'s whip reaches about three of eight foes round her, so its share is the greatest of all (three foes: x 2.2 each); more than three count as three.
 
 | Spell | More for each further foe | Each of eight is hurt, on average |
 |---|---|---|""")
 for n, g in S["group"].items():
     if "drain" in n.lower(): add(f"| {n} | {pct(g)} of the drain from each other foe | (see above) |"); continue
     c = 1 + S["set"][n]["count"] + S["leaps"].get(n, 0) if "count" in S["set"].get(n, {}) else GROUP_MOST
+    if n == "Shadow Lash": add(f"| {n} | {pct(g)}, for three foes at most | x {1 + g * 2:.2f} |"); continue
     add(f"| {n} | {pct(g)} | x {1 + g * (min(c, GROUP_MOST) - 1):.2f}" + (f" (it reaches {c})" if c < GROUP_MOST else "") + " |")
 add(f"""
 ## The Dexterity Rings

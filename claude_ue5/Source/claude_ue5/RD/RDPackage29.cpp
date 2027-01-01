@@ -5,6 +5,7 @@
 // package lays and draws the biome and runs on; the frame rate at 4K is perf_mistward.ps1's.
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDWild.h"
+#include "RD/RDCombat.h"
 #include "RD/RDGameInstance.h"
 #include "Engine/World.h"
 #include "HAL/PlatformTime.h"
@@ -36,6 +37,9 @@ bool ARDDungeonGenerator::TickGoBiome29(APawn* P, float Now, FString& Why)
 			if (++GI->Go15Try < RDPk29Tries) { GI->Go15At = Now + 5.f; return true; }
 			Why = R; return false;
 		}
+		// (the list of 2026-12-31, PR 9: nobody notices her while she stands there with her first dagger: the trial package's steppes were measured in the farms, 44 frames in place of 98. Slain by a dinosaur she
+		//  would have woken there; the mark says since whether she died)
+		AggroDistance = 0.f;
 		GI->Go15Stage = 1; GI->Go15At = Now + RDPk29SettleS;
 		return true;
 	}
@@ -66,8 +70,9 @@ bool ARDDungeonGenerator::TickGoBiome29(APawn* P, float Now, FString& Why)
 				Best = D; Where = FString::Printf(TEXT("place %s %d"), *WildSceneryKinds[F.Kind].Name.ToString(), N);
 			}
 		}
+		const URDCombatComponent* Cb29 = GetPlayerCombat();
 		const double Fps = GI->Go15Frames29 / FMath::Max(Dt, 0.001);
-		WriteTestMark(TEXT("biome"), FString::Printf(TEXT("%s|%.1f|%.0f"), *Where, Fps, Dt));
+		WriteTestMark(TEXT("biome"), FString::Printf(TEXT("%s|%.1f|%.0f%s"), *Where, Fps, Dt, Cb29 && Cb29->Deaths > 0 ? *FString::Printf(TEXT("|died %d"), Cb29->Deaths) : TEXT("")));
 		UE_LOG(LogRDPackage29, Log, TEXT("RDGO29 biome %s: at %s, %.1f frames a second over %.0f s"), *GI->Go15Name, *Here, Fps, Dt);
 		GI->Go15.Reset();
 		return true;

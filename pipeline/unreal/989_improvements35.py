@@ -6,6 +6,8 @@
     wraps     the Martial Artist's five sets, their materials and recipes, in each quality (SourceArt/list35/wraps35.json)
     spells    the later spells' strength against groups (SourceArt/list35/spells35.json)
     icons     the pictures of them all (icons=<dir>: rdm4_ui_cut.py --export's folder; SourceArt/list35/art35.json)
+    floors    Hallowed Depths' two crypt slabs (Vel Morrath's floors): one box of collision each, and the second laid at the first's scale: its saved bounds said 6 x 6 m where it is 4 x 4, so 891 had laid it
+              2 x 2 m in its 3 x 3 m place, a hole she fell through (868 floor35)
 Each part writes its own things on every map of its json, taking an earlier run's out first. Run them last: after 910, 905, 918, 979, 935, 945, 988.
 """
 import gc
@@ -350,7 +352,27 @@ def icons_fn():
     return fn
 
 
+# ---------------------------------------------------------------- the crypt's floors
+def floors():
+    sme = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    for n in ("SM_Floor_Crypt_Var_01", "SM_Floor_Crypt_Var_02"):
+        m = unreal.load_asset("/Game/HallowedDepths/Meshes/Modules/" + n); assert m, n
+        a = sme.get_convex_collision_count(m), sme.get_simple_collision_count(m); sme.remove_collisions(m); sme.add_simple_collisions(m, unreal.ScriptCollisionShapeType.BOX)
+        b = m.get_bounding_box(); e = list(m.get_editor_property("body_setup").get_editor_property("agg_geom").get_editor_property("box_elems")); assert len(e) == 1, (n, len(e))
+        size = [e[0].get_editor_property(k) for k in "xyz"]; drawn = [b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z]; assert all(abs(x - y) < 1.0 for x, y in zip(size, drawn)), (n, size, drawn)
+        vs = unreal.ProceduralMeshLibrary.get_section_from_static_mesh(m, 0, 0)[0]; assert abs(max(v.x for v in vs) - b.max.x) < 2 and abs(min(v.y for v in vs) - b.min.y) < 2, (n, "its bounds are not its vertices'")
+        assert eal.save_loaded_asset(m, False); REPORT.append(f"floors: {n}: convex, simple {a} -> one box of {[round(x) for x in size]}")
+
+
+def crypt(g):
+    ps = g.get_editor_property("pieces"); one = ps[unreal.Name("Crypt.Floor_Stone")]; two = unreal.load_asset("/Game/HallowedDepths/Meshes/Modules/SM_Floor_Crypt_Var_02"); n = 0
+    for k in [str(k) for k in ps.keys()]:
+        if k.startswith("Crypt.Floor_") and k.endswith("_Alt"): p = unreal.RDPiece(); assert p.import_text(one.export_text()); p.set_editor_property("mesh", two); ps[unreal.Name(k)] = p; n += 1
+    g.set_editor_property("pieces", ps); return f"{n} pieces at the first slab's scale"
+
+
+if "floors" in PARTS: floors(); PARTS.remove("floors"); each([("floors", crypt)], ["vel_morrath"])
 WORK = {"poisons": lambda: poisons, "traps": lambda: traps, "forge": lambda: forge, "wraps": wraps_fn, "spells": lambda: spells, "icons": icons_fn}
-assert PARTS and all(p in WORK for p in PARTS), ("989: parts", sorted(WORK), "asked", PARTS)
-each([(p, WORK[p]()) for p in PARTS], read("poisons35.json")["maps"])
+assert all(p in WORK for p in PARTS), ("989: parts", sorted(WORK), "asked", PARTS)
+if PARTS: each([(p, WORK[p]()) for p in PARTS], read("poisons35.json")["maps"])
 for r in REPORT: print("989", r)

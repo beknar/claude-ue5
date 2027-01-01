@@ -1228,11 +1228,33 @@ void ARDMonster::KeepFeetOnFloor()
 		SetActorLocation(FVector(L.X, L.Y, H.ImpactPoint.Z + HH + 2.f), false, nullptr, ETeleportType::TeleportPhysics);
 }
 
+/** the list of 2026-12-31, PR 8: a monster that fell out of a dungeon's floor (the hero's own safety net, for them): set down on the nearest free tile of its set. Nothing
+ *  brought it back before; a tier opens at a share of its monsters slain, and one out of the world is never slain (no run was seen stopped by it) */
+static bool RDMonsterFell35(ARDMonster* M, const ARDSection* S, const ARDDungeonGenerator* G)
+{
+	const FVector L = M->GetActorLocation();
+	if (!G || G->FallResetDepth <= 0.f || L.Z > S->GetActorLocation().Z - G->FallResetDepth) return false;
+	// (the floor of the set it stands in, as for her: after her down a stair it is 4.5 m under its own set's floor and has not fallen)
+	const ARDSection* At = G->GetSection(G->WorldToSection(L));
+	if (L.Z > (At ? FMath::Min(At->FloorZAt(L), (float)At->GetActorLocation().Z) : (float)S->GetActorLocation().Z) - G->FallResetDepth) return false;
+	FVector Best = FVector::ZeroVector; double Bd = 1e18;
+	// (never behind a locked door, unless it is that room's own: nobody could reach it there)
+	for (int32 I = 0; I < S->GetNumRooms(); ++I)
+		if (I == M->HomeRoom || !G->IsRoomLocked(S->Coord, I))
+			for (const FVector& X : S->GetRoomFreeTiles(I)) if (const double D = FVector::DistSquared2D(X, L); D < Bd) { Bd = D; Best = X; }
+	if (Bd > 1e17) return false;
+	M->SetActorLocation(FVector(Best.X, Best.Y, S->FloorZAt(Best) + M->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 5.f), false, nullptr, ETeleportType::TeleportPhysics);
+	M->GetCharacterMovement()->StopMovementImmediately();
+	UE_LOG(LogTemp, Warning, TEXT("RDGEN a monster fell out at (%.0f, %.0f, %.0f): set down at (%.0f, %.0f)"), L.X, L.Y, L.Z, Best.X, Best.Y);
+	return true;
+}
+
 void ARDMonster::Tick(float Dt)
 {
 	Super::Tick(Dt);
 	++SigTicks25;          // (the list of 2026-12-07, PR 3: counted for the significance manager's probe)
 	if (!Section) return;
+	if (!bOpenGround && !IsDead() && Section->Generator && !Section->Generator->bTown && !Section->Generator->bWild && RDMonsterFell35(this, Section, Section->Generator)) Path.Reset();
 	if (FeetCheckLeft > 0.f) { FeetCheckLeft -= Dt; KeepFeetOnFloor(); }
 	if (bAlly)
 	{

@@ -1,0 +1,570 @@
+{
+ "tag": "m35",
+ "plan": [
+  "floor35",
+  "catacombs"
+ ],
+ "level": "vel_morrath",
+ "steps": [
+  {
+   "step": "floor35",
+   "ok": true,
+   "failed": [],
+   "level": "UEDPIE_0_vel_morrath",
+   "sets": {
+    "0,0": {
+     "tier": 1,
+     "theme": "None",
+     "points": 56156,
+     "holes": 0,
+     "hole_tiles": 0,
+     "first": [],
+     "s": 5.5
+    },
+    "1,0": {
+     "tier": 2,
+     "theme": "Crypt",
+     "points": 52507,
+     "holes": 0,
+     "hole_tiles": 0,
+     "first": [],
+     "s": 5.0
+    },
+    "0,1": {
+     "tier": 2,
+     "theme": "Crypt",
+     "points": 50866,
+     "holes": 0,
+     "hole_tiles": 0,
+     "first": [],
+     "s": 4.9
+    },
+    "2,0": {
+     "tier": 3,
+     "theme": "Castle",
+     "points": 48547,
+     "holes": 0,
+     "hole_tiles": 0,
+     "first": [],
+     "s": 4.6
+    },
+    "3,0": {
+     "tier": 4,
+     "theme": "Dwarf",
+     "points": 50833,
+     "holes": 0,
+     "hole_tiles": 0,
+     "first": [],
+     "s": 5.2
+    },
+    "4,0": {
+     "tier": 5,
+     "theme": "Crypt",
+     "points": 52663,
+     "holes": 0,
+     "hole_tiles": 0,
+     "first": [],
+     "s": 5.1
+    }
+   },
+   "monster_put_back": {
+    "lowest_cm": -399,
+    "after_cm": 92,
+    "in_its_set": true
+   },
+   "monster_from_above": {
+    "half_height_cm": 90,
+    "floors_apart_cm": 450,
+    "in_this_set": true,
+    "after_cm": 92
+   }
+  },
+  {
+   "step": "catacombs",
+   "ok": true,
+   "floors_ok": true,
+   "stairs_ok": true,
+   "walks_ok": true,
+   "placed_ok": true,
+   "tier_floors": true,
+   "depth": 450.0,
+   "stair_tiles": 4,
+   "key": "vel_morrath",
+   "title": "The Catacombs of Vel Morrath",
+   "final_boss_on": false,
+   "open2": true,
+   "open3": true,
+   "floors": {
+    "0,0": {
+     "tier": 1,
+     "actor_z": 0.0,
+     "want": -0.0,
+     "room_floor": [
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.6,
+      0.2
+     ]
+    },
+    "1,0": {
+     "tier": 2,
+     "actor_z": -450.0,
+     "want": -450.0,
+     "room_floor": [
+      -450.0,
+      -450.0,
+      -450.0,
+      -450.0,
+      -450.0,
+      -450.0
+     ]
+    },
+    "1,1": {
+     "tier": 2,
+     "actor_z": -450.0,
+     "want": -450.0,
+     "room_floor": [
+      -450.0,
+      -450.0,
+      -450.0,
+      -450.0,
+      -450.0,
+      -450.0
+     ]
+    },
+    "-1,0": {
+     "tier": 2,
+     "actor_z": -450.0,
+     "want": -450.0,
+     "room_floor": [
+      -450.0,
+      -450.0,
+      -450.0,
+      -450.0,
+      -450.0,
+      -450.0
+     ]
+    },
+    "2,0": {
+     "tier": 3,
+     "actor_z": -900.0,
+     "want": -900.0,
+     "room_floor": [
+      -905.3,
+      -905.3,
+      -905.3,
+      -905.3,
+      -905.3,
+      -905.3
+     ]
+    }
+   },
+   "placed": {
+    "1,0": {
+     "containers": 276,
+     "lights": 458,
+     "monsters": 4,
+     "containers_off": [],
+     "lights_off": [],
+     "monsters_off": [],
+     "container_z": [
+      21,
+      119
+     ],
+     "light_z": [
+      45,
+      577
+     ]
+    },
+    "2,0": {
+     "containers": 272,
+     "lights": 438,
+     "monsters": 18,
+     "containers_off": [],
+     "lights_off": [],
+     "monsters_off": [],
+     "container_z": [
+      21,
+      119
+     ],
+     "light_z": [
+      45,
+      480
+     ]
+    }
+   },
+   "stairs": [
+    {
+     "section": [
+      1,
+      0
+     ],
+     "at": [
+      12750,
+      -7050
+     ],
+     "tiles": [
+      {
+       "i": 0,
+       "floor": -56.2,
+       "want": -56.2,
+       "headroom": 399.9
+      },
+      {
+       "i": 1,
+       "floor": -168.7,
+       "want": -168.8,
+       "headroom": 399.9
+      },
+      {
+       "i": 2,
+       "floor": -281.3,
+       "want": -281.2,
+       "headroom": 400.0
+      },
+      {
+       "i": 3,
+       "floor": -393.7,
+       "want": -393.8,
+       "headroom": 399.9
+      },
+      {
+       "i": 4,
+       "floor": -450.0,
+       "want": -450.0,
+       "headroom": 1182.3
+      },
+      {
+       "i": 5,
+       "floor": -450.0,
+       "want": -450.0,
+       "headroom": 1231.9
+      }
+     ],
+     "beyond": 1.7,
+     "beyond_want": 0.0
+    },
+    {
+     "section": [
+      1,
+      0
+     ],
+     "at": [
+      12750,
+      150
+     ],
+     "tiles": [
+      {
+       "i": 0,
+       "floor": -56.2,
+       "want": -56.2,
+       "headroom": 399.9
+      },
+      {
+       "i": 1,
+       "floor": -168.7,
+       "want": -168.8,
+       "headroom": 399.9
+      },
+      {
+       "i": 2,
+       "floor": -281.3,
+       "want": -281.2,
+       "headroom": 400.0
+      },
+      {
+       "i": 3,
+       "floor": -393.7,
+       "want": -393.8,
+       "headroom": 399.9
+      },
+      {
+       "i": 4,
+       "floor": -450.0,
+       "want": -450.0,
+       "headroom": 400.0
+      },
+      {
+       "i": 5,
+       "floor": -450.0,
+       "want": -450.0,
+       "headroom": 400.0
+      }
+     ],
+     "beyond": 1.7,
+     "beyond_want": 0.0
+    },
+    {
+     "section": [
+      1,
+      0
+     ],
+     "at": [
+      12750,
+      7350
+     ],
+     "tiles": [
+      {
+       "i": 0,
+       "floor": -56.2,
+       "want": -56.2,
+       "headroom": 399.9
+      },
+      {
+       "i": 1,
+       "floor": -168.7,
+       "want": -168.8,
+       "headroom": 399.9
+      },
+      {
+       "i": 2,
+       "floor": -281.3,
+       "want": -281.2,
+       "headroom": 400.0
+      },
+      {
+       "i": 3,
+       "floor": -393.7,
+       "want": -393.8,
+       "headroom": 399.9
+      },
+      {
+       "i": 4,
+       "floor": -450.0,
+       "want": -450.0,
+       "headroom": 400.0
+      },
+      {
+       "i": 5,
+       "floor": -450.0,
+       "want": -450.0,
+       "headroom": 400.0
+      }
+     ],
+     "beyond": 1.7,
+     "beyond_want": 0.0
+    },
+    {
+     "section": [
+      2,
+      0
+     ],
+     "at": [
+      37950,
+      -7050
+     ],
+     "tiles": [
+      {
+       "i": 0,
+       "floor": -512.1,
+       "want": -506.2,
+       "headroom": 407.7
+      },
+      {
+       "i": 1,
+       "floor": -620.6,
+       "want": -618.8,
+       "headroom": 403.7
+      },
+      {
+       "i": 2,
+       "floor": -733.1,
+       "want": -731.2,
+       "headroom": 403.7
+      },
+      {
+       "i": 3,
+       "floor": -845.6,
+       "want": -843.8,
+       "headroom": 403.7
+      },
+      {
+       "i": 4,
+       "floor": -905.7,
+       "want": -900.0,
+       "headroom": 605.7
+      },
+      {
+       "i": 5,
+       "floor": -905.7,
+       "want": -900.0,
+       "headroom": 605.7
+      }
+     ],
+     "beyond": -450.0,
+     "beyond_want": -450.0
+    },
+    {
+     "section": [
+      2,
+      0
+     ],
+     "at": [
+      37950,
+      150
+     ],
+     "tiles": [
+      {
+       "i": 0,
+       "floor": -508.1,
+       "want": -506.2,
+       "headroom": 403.7
+      },
+      {
+       "i": 1,
+       "floor": -620.6,
+       "want": -618.8,
+       "headroom": 403.7
+      },
+      {
+       "i": 2,
+       "floor": -733.1,
+       "want": -731.2,
+       "headroom": 403.7
+      },
+      {
+       "i": 3,
+       "floor": -845.6,
+       "want": -843.8,
+       "headroom": 403.7
+      },
+      {
+       "i": 4,
+       "floor": -905.3,
+       "want": -900.0,
+       "headroom": 805.3
+      },
+      {
+       "i": 5,
+       "floor": -905.3,
+       "want": -900.0,
+       "headroom": 805.3
+      }
+     ],
+     "beyond": -450.0,
+     "beyond_want": -450.0
+    },
+    {
+     "section": [
+      2,
+      0
+     ],
+     "at": [
+      37950,
+      7350
+     ],
+     "tiles": [
+      {
+       "i": 0,
+       "floor": -508.1,
+       "want": -506.2,
+       "headroom": 403.7
+      },
+      {
+       "i": 1,
+       "floor": -624.6,
+       "want": -618.8,
+       "headroom": 407.7
+      },
+      {
+       "i": 2,
+       "floor": -733.1,
+       "want": -731.2,
+       "headroom": 403.7
+      },
+      {
+       "i": 3,
+       "floor": -845.6,
+       "want": -843.8,
+       "headroom": 403.7
+      },
+      {
+       "i": 4,
+       "floor": -901.8,
+       "want": -900.0,
+       "headroom": 403.6
+      },
+      {
+       "i": 5,
+       "floor": -901.8,
+       "want": -900.0,
+       "headroom": 403.6
+      }
+     ],
+     "beyond": -450.0,
+     "beyond_want": -450.0
+    }
+   ],
+   "stair_doors": [
+    {
+     "at": [
+      12750,
+      -7050
+     ],
+     "doors": 4,
+     "open": false,
+     "room": "Vault"
+    },
+    {
+     "at": [
+      12750,
+      150
+     ],
+     "doors": 4,
+     "open": true,
+     "room": null
+    }
+   ],
+   "walks": [
+    {
+     "leg": "up",
+     "seconds": 5.3,
+     "reached": true,
+     "from_x": 14100,
+     "to_x": 12300,
+     "end_x": 12286,
+     "end_y": 150,
+     "end_section": [
+      0,
+      0
+     ],
+     "end_z": 86.6,
+     "floor_there": 416.8,
+     "air_s": 0.0,
+     "z_min": -365.3,
+     "z_max": 86.6
+    },
+    {
+     "leg": "down",
+     "seconds": 5.2,
+     "reached": true,
+     "from_x": 12300,
+     "to_x": 14100,
+     "end_x": 14105,
+     "end_y": 150,
+     "end_section": [
+      1,
+      0
+     ],
+     "end_z": -365.3,
+     "floor_there": 50.0,
+     "air_s": 0.0,
+     "z_min": -365.3,
+     "z_max": 86.2
+    }
+   ],
+   "fall_resets": 0
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "shots": [
+  "mw_m35_catacombs_tier3_room.png",
+  "mw_m35_catacombs_stair_top.png",
+  "mw_m35_catacombs_stair.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

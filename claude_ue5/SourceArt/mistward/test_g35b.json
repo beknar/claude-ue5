@@ -1,0 +1,283 @@
+{
+ "tag": "g35b",
+ "plan": [
+  "group35"
+ ],
+ "level": "mistward_castle",
+ "steps": [
+  {
+   "step": "group35",
+   "ok": true,
+   "spells": {
+    "Fire Bolt": {
+     "slot": 0,
+     "mana": 7.0,
+     "cooldown": 0.0,
+     "ticks": false,
+     "eight": 56.0,
+     "eight_before": 56.0,
+     "one": 28.0,
+     "one_before": 28.0
+    },
+    "Dark Fire": {
+     "slot": 0,
+     "mana": 12.0,
+     "cooldown": 0.0,
+     "ticks": true,
+     "eight": 110.7,
+     "eight_before": 110.7,
+     "one": 68.1,
+     "one_before": 68.1
+    },
+    "Frost Shard": {
+     "slot": 1,
+     "mana": 14.0,
+     "cooldown": 0.0,
+     "ticks": true,
+     "eight": 114.6,
+     "eight_before": 69.4,
+     "one": 34.7,
+     "one_before": 34.7
+    },
+    "Gale": {
+     "slot": 4,
+     "mana": 14.0,
+     "cooldown": 0.0,
+     "ticks": true,
+     "eight": 227.8,
+     "eight_before": 69.4,
+     "one": 34.7,
+     "one_before": 34.7
+    },
+    "Shadow Lash": {
+     "slot": 3,
+     "mana": 18.0,
+     "cooldown": 2.0,
+     "ticks": false,
+     "eight": 906.8,
+     "eight_before": 412.1,
+     "one": 51.5,
+     "one_before": 51.5
+    },
+    "Bone Spear": {
+     "slot": 4,
+     "mana": 20.0,
+     "cooldown": 0.0,
+     "ticks": false,
+     "eight": 286.7,
+     "eight_before": 112.0,
+     "one": 56.0,
+     "one_before": 56.0
+    },
+    "Life Drain": {
+     "slot": 6,
+     "mana": 24.0,
+     "cooldown": 3.0,
+     "ticks": true,
+     "eight": 510.0,
+     "eight_before": 63.8,
+     "one": 63.8,
+     "one_before": 58.4
+    },
+    "Chain Lightning": {
+     "slot": 9,
+     "mana": 30.0,
+     "cooldown": 0.0,
+     "ticks": false,
+     "eight": 468.0,
+     "eight_before": 282.4,
+     "one": 76.2,
+     "one_before": 76.2
+    },
+    "Mind Spike": {
+     "slot": 9,
+     "mana": 20.0,
+     "cooldown": 0.0,
+     "ticks": false,
+     "eight": 425.6,
+     "eight_before": 112.0,
+     "one": 56.0,
+     "one_before": 56.0
+    },
+    "Plague Cloud": {
+     "slot": 11,
+     "mana": 38.0,
+     "cooldown": 6.0,
+     "ticks": true,
+     "eight": 1488.0,
+     "eight_before": 726.0,
+     "one": 90.8,
+     "one_before": 90.8
+    },
+    "Fireball": {
+     "slot": 14,
+     "mana": 45.0,
+     "cooldown": 4.0,
+     "ticks": false,
+     "eight": 1157.8,
+     "eight_before": 815.4,
+     "one": 101.9,
+     "one_before": 101.9
+    },
+    "Blood Nova": {
+     "slot": 8,
+     "mana": 28.0,
+     "cooldown": 8.0,
+     "ticks": false,
+     "eight": 1376.2,
+     "eight_before": 573.5,
+     "one": 71.7,
+     "one_before": 71.7
+    },
+    "Soul Rend": {
+     "slot": 17,
+     "mana": 65.0,
+     "cooldown": 6.0,
+     "ticks": false,
+     "eight": 932.4,
+     "eight_before": 135.5,
+     "one": 135.5,
+     "one_before": 135.5
+    },
+    "Blizzard": {
+     "slot": 20,
+     "mana": 80.0,
+     "cooldown": 12.0,
+     "ticks": true,
+     "eight": 3028.0,
+     "eight_before": 1262.0,
+     "one": 157.8,
+     "one_before": 157.8
+    },
+    "Corpse Explosion": {
+     "slot": 19,
+     "mana": 75.0,
+     "cooldown": 3.0,
+     "ticks": false,
+     "eight": 3578.0,
+     "eight_before": 2401.2,
+     "one": 300.2,
+     "one_before": 300.2
+    },
+    "Hellfire Pillar": {
+     "slot": 22,
+     "mana": 110.0,
+     "cooldown": 15.0,
+     "ticks": true,
+     "eight": 3434.0,
+     "eight_before": 2445.4,
+     "one": 380.9,
+     "one_before": 380.9
+    },
+    "Void Rift": {
+     "slot": 23,
+     "mana": 120.0,
+     "cooldown": 20.0,
+     "ticks": true,
+     "eight": 2417.0,
+     "eight_before": 1702.0,
+     "one": 212.8,
+     "one_before": 212.8
+    },
+    "Meteor Storm": {
+     "slot": 26,
+     "mana": 200.0,
+     "cooldown": 45.0,
+     "ticks": true,
+     "eight": 5601.6,
+     "eight_before": 6468.0,
+     "one": 686.0,
+     "one_before": 882.0
+    },
+    "Singularity": {
+     "slot": 30,
+     "mana": 144.0,
+     "cooldown": 20.0,
+     "ticks": true,
+     "eight": 4059.0,
+     "eight_before": 2724.0,
+     "one": 340.5,
+     "one_before": 340.5
+    },
+    "Starfall": {
+     "slot": 29,
+     "mana": 240.0,
+     "cooldown": 45.0,
+     "ticks": true,
+     "eight": 12333.3,
+     "eight_before": 8526.0,
+     "one": 1323.0,
+     "one_before": 882.0
+    },
+    "Apocalypse": {
+     "slot": 28,
+     "mana": 300.0,
+     "cooldown": 300.0,
+     "ticks": false,
+     "eight": 5311.5,
+     "eight_before": 3404.8,
+     "one": 425.6,
+     "one_before": 425.6
+    }
+   },
+   "stronger": {
+    "Fire Bolt": 1.0,
+    "Dark Fire": 1.0,
+    "Frost Shard": 1.65,
+    "Gale": 3.28,
+    "Shadow Lash": 2.2,
+    "Bone Spear": 2.56,
+    "Life Drain": 7.99,
+    "Chain Lightning": 1.66,
+    "Mind Spike": 3.8,
+    "Plague Cloud": 2.05,
+    "Fireball": 1.42,
+    "Blood Nova": 2.4,
+    "Soul Rend": 6.88,
+    "Blizzard": 2.4,
+    "Corpse Explosion": 1.49,
+    "Hellfire Pillar": 1.4,
+    "Void Rift": 1.42,
+    "Meteor Storm": 0.87,
+    "Singularity": 1.49,
+    "Starfall": 1.45,
+    "Apocalypse": 1.56
+   },
+   "against_fire": {
+    "Fire Bolt": 1.0,
+    "Dark Fire": 1.98,
+    "Frost Shard": 2.05,
+    "Shadow Lash": 16.19,
+    "Gale": 4.07,
+    "Bone Spear": 5.12,
+    "Life Drain": 9.11,
+    "Blood Nova": 24.57,
+    "Chain Lightning": 8.36,
+    "Mind Spike": 7.6,
+    "Plague Cloud": 26.57,
+    "Fireball": 20.68,
+    "Soul Rend": 16.65,
+    "Corpse Explosion": 63.89,
+    "Blizzard": 54.07,
+    "Hellfire Pillar": 61.32,
+    "Void Rift": 43.16,
+    "Meteor Storm": 100.03,
+    "Apocalypse": 94.85,
+    "Starfall": 220.24,
+    "Singularity": 72.48
+   },
+   "conds": {
+    "no_error": true,
+    "all": true,
+    "stronger_by_group": true,
+    "one_the_same": true,
+    "later_beat_fire": true
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

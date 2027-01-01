@@ -61,7 +61,9 @@ else:
     wall = piece(HD + "SM_Wall_02_Crypt_Var_03", front="+x", mode="wallface", scale=(0.5, 1.0, 1.0))
     for n in ("Wall_Block", "Wall_Stone", "Wall_Corr", "Wall_Rough", "Wall_Rough_2", "Wall_Rough_3"): P["Crypt." + n] = wall
     f1 = piece(HD + "SM_Floor_Crypt_Var_01", front="+x", mode="floor", scale=(0.75, 300 / 399.6, 1.0))
-    f2 = piece(HD + "SM_Floor_Crypt_Var_02", front="+x", mode="floor", scale=(0.5, 0.5, 1.0))
+    # (the same 4 x 4 m slab as the first: its saved bounds said 6 x 6, and scaled by them it covered 2 x 2 m of its 3 x 3 m place for eight weeks; 989 floors, the list of 2026-12-31. The bounds are made right there: run it first)
+    f2 = piece(HD + "SM_Floor_Crypt_Var_02", front="+x", mode="floor", scale=(0.75, 300 / 399.6, 1.0))
+    assert abs(f2.size.x - 300) < 2 and abs(f2.size.y - 300) < 2, ("run 989 floors first", f2.size)
     for n in ("Floor_Stone", "Floor_Brick", "Floor_Brick2", "Floor_Random", "Floor_Tiles", "Floor_Wood", "Floor_Corr"):
         P["Crypt." + n] = f1; P["Crypt." + n + "_Alt"] = f2
     P["Crypt.Ceil_Room"] = piece(HD + "SM_Floor_Crypt_Var_01", front="+x", mode="ceil", scale=(0.75, 300 / 399.6, 1.0))

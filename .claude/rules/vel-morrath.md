@@ -73,3 +73,12 @@ The city is a wilderness town on `brokenspire` with the holy plan (`FRDWildTown:
 - **A place that changes its kind changes its id**: the wrecks put on the port's shores kept the id of the structure they replaced; in an older save such a wreck would have stood looted, or its quest half done. `WreckIdBit31` gives them ids of their own.
 - **A guard that cannot be asked is not passed**: "would this cut a way" compares with a count made first; with no open tile by the square that count is -1 and everything passed. It lays nothing then.
 - **`AddPiece` takes a piece the table lacks in silence**: ask `Piece()` first when something else (a lift, a light, a count) follows from the piece.
+
+## The crypt's floor with holes (the list of 2026-12-31, PR 8: `989 floors`, `868 floor35 -lv vel_morrath`)
+
+- **A mesh's stated bounds are not its size**: Hallowed Depths' second crypt slab is 4 x 4 m and its saved bounds said 6 x 6, so `891` scaled it to cover 2 x 2 m of a 3 x 3 m tile. One crypt tile in eight was short by half a metre all round, and two side by side a hole
+  she fell through, from 2026-11-06 to 2027-01-01. Read a piece's size from its vertices (`ProceduralMeshLibrary.get_section_from_static_mesh`).
+- **A walk test walks where it is sent**: `868 catacombs` walked one stair and traced six tiles a set. The servers' hero, who goes everywhere, fell 1,941 times in one run. `868 floor35` sweeps a ball a little slimmer than she is over every walkable tile and its seams, 50,000 points a set.
+- **A safety net hides its own cause**: she was put back each time, and the log was the only place that said so. Count `RDGEN fell out` in every run's log.
+- **Monsters can fall too**: nothing brought them back, and a tier opens at a share of its monsters slain. They are set down in their set now (`RDMonsterFell35`), measured against the floor of the set they stand in:
+  each tier lies 4.5 m under the last, and one that came down a stair after her has not fallen. (No run was seen stopped by a fallen monster.)
