@@ -1,0 +1,133 @@
+# The list of 2026-12-31: the plan
+
+The user's words: [improvements35.txt](improvements35.txt). What the last list measured and this one answers: [dungeon_runs.md](dungeon_runs.md), [combat_simulation_lessons.md](combat_simulation_lessons.md).
+
+Names: C++ `RD/RDList35<letter>.cpp` and `RD/RDRunCampaign35.cpp`, switches `rd.<Name>35` (0: as before), stage `pipeline/unreal/989_improvements35.py <part>`, data `SourceArt/list35/`, tests in `868` and `888`, the package `builds\list35`.
+
+## Where things stand (measured)
+
+| The user's point | Measured in list 34 |
+|---|---|
+| Rogue's poisons and traps | None exist. She can use 56 of 157 recipes, and of what she can make 0 / 4 / 1 / 0 / 0 are her own at tiers 1 to 5. Her crossbow dealt 86 % of her damage in whole dungeons |
+| The Warrior's forge | 22 recipes, all of tier 1. What she can make and use by tier: 23 / 5 / 1 / 1 / 0 (the Mage 8 / 15 / 15 / 10 / 13) |
+| The Martial Artist's armour | Best she can make keeps off 24 % (the Warrior's 49 %); she takes two to three times the Warrior's damage |
+| Later spells against eight | Times her Fire: Dark Fire 1.75, Shadow Lash 0.56, Bone Spear 0.41. No later spell reached Fire |
+| Dexterity Rings | Ten rings; double the Martial Artist's damage, nothing for the Rogue's blows |
+| Past the castle | Nobody has been played past tier 5 in a whole dungeon |
+
+## Rules for every piece
+
+- **Nothing that is there moves.** New items weigh 0 in every old draw and are drawn, if at all, on a stream of their own; a new number is behind its switch. The same seed lays the same castle.
+- **One strength rule for what she makes.** A thing of grade 1 to 5 is as strong as its tier asks; past tier 5 a grade 5 thing grows with the tiers as her spells do (1.12 a tier), so it does not go dull in Vel Morrath.
+- **Held foes.** Confusion, paralysis, sleep and a snare hold a boss for a third of the time, and each hold on the same foe within 20 seconds is half as long as the one before. No foe is held for good.
+- **Before and after on the same seeds**, at least three, packs of eight; what no measure shows is said to be not shown.
+
+## PR 1: this plan
+
+## PR 2: the Rogue's poisons (`989 poisons`, `RDList35a.cpp`, `rd.Poisons35`)
+
+A vial is used from the pack or the quick bar and coats the weapon in her hand: so many blows or bolts that land carry it. Only the Rogue uses and brews them, at the alchemist's table.
+
+| Poison | Does | Grades |
+|---|---|---|
+| Adder Venom | at once: a part of a blow more | 1 to 5 |
+| Creeping Nightshade | hurt over time, stacking to three | 1 to 5 |
+| Witherroot | the foe strikes weaker and takes more | 1 to 5 |
+| Cold Sap | slows its step and its blows | 1 to 5 |
+| Madcap Spore | confused: it goes for the nearest of its own, or staggers about | 2 to 5 |
+| Drowsing Poppy | asleep until hurt or the time is out; the blow that wakes it lands twice as hard | 2 to 5 |
+| Basilisk Bile | paralysed | 3 to 5 |
+| Widow's Kiss | combined: at once, over time and slow | 4, 5 |
+| Nightmare's Breath | combined: over time, weaker, confused | 4, 5 |
+| Last Breath | combined: at once, over time, paralysed | 5 |
+
+Recipes from parts the runs did find at each tier. Autoplay coats her weapon before a fight when she carries a vial. The coat shows on the HUD with its blows left, and as a tint on the foe.
+
+Test `868 poison35`: each of them on a live foe, the effect read on the foe (health over time, speed, whom it strikes), a boss's third, the halving, another hero refused, the save and the way between levels keep the coat.
+
+## PR 3: the Rogue's traps (`989 traps`, `RDList35b.cpp`, `rd.Traps35`)
+
+Laid before her feet from the pack or the quick bar, armed after 0.8 s, sprung by the first foe on it; four at a time. If her weapon is coated when she lays it, three of the coat's blows go into the trap and everybody it catches is poisoned too. Made at the anvil, three a making; only the Rogue.
+
+| Trap | Does | Grades |
+|---|---|---|
+| Spike Trap | at once, round it | 1 to 5 |
+| Jaw Snare | holds who steps in it | 1 to 5 |
+| Fire Pot | burns over time, the ground too | 1 to 5 |
+| Venom Mist | a cloud of her coat's poison; without a coat its own | 2 to 5 |
+| Ram Plate | throws them back; against a wall it hurts and stuns | 2 to 5 |
+| Deadfall | stones fall on them: hurt and stunned | 2 to 5 |
+| Displacer | sets them down in another part of the rooms; they have lost her | 3 to 5 |
+| Hunter's Pit | combined: snare, then deadfall | 4, 5 |
+| Widow's Web | combined: snare, fire, mist | 5 |
+
+Autoplay lays one when three or more come at her and she has room. Meshes and effects are the dungeon's own traps'. Test `868 traps35`: each of them sprung by a live foe, what it did read on the foes (where it stood before and after for Ram Plate and Displacer, its health, who was poisoned).
+
+## PR 4: the Warrior's forge to tier 5 (`989 forge`, `rd.Forge35`)
+
+- Ten or so works a tier for tiers 2 to 5: weapons, shields and armour she wields, each of a tier open to her. They need not have been found before (that rule stays for the tier 1 things she has).
+- A forged piece is better than the found one it is made after: its blows and armour a little, its wear more. It is a thing of its own ("Forged ..."), never found.
+- From tier 6 on the same works in the quality of the tier (Fine and on), so the forge at Vel Morrath is worth a visit.
+- How much better is set by what the other classes' best crafts give them (the trials), not guessed.
+
+Test `868 forge35`: every recipe made from its parts at the forge, put on, its numbers read against the found piece; another hero refused.
+
+## PR 5: the Martial Artist's own armour (`989 wraps`, `rd.Wraps35`)
+
+- Five sets, one a tier, hers alone: Pilgrim's Wraps, Tiger Gi, Crane Silks, Iron Lotus, Dragonscale Gi; they keep off what the Warrior's light to medium pieces do (aim: 12 to 42 %), slow her by nothing, and each gives her something of her own (chi, evasion). On meshes already fitted to her, in cloth and metal of their own.
+- Materials: five of their own, one a tier, found in the dungeons' containers by a draw of its own when she is the hero, in the wilds' chests, and dear in the towns. The sets themselves are found too, rarely.
+- From tier 6 on in the tier's quality.
+
+Test `868 wraps35`: each worn (the picture from four sides), its armour read by a blow, refused to the five others, the materials' share in 20 seeds' containers, and the old draws unchanged.
+
+## PR 6: later spells against groups, and the Dexterity Rings (`989 spells,rings`, `RDList35c.cpp`, `rd.Group35`, `rd.DexRings35`)
+
+- **Group strength**: a spell of an area, a piercing or a leaping one deals more for every further foe it reaches, up to eight. Against one foe nothing changes, so what was balanced stays so. Each later damage spell gets its own share (`SourceArt/list35/spells35.json`), so that against eight foes standing still a later spell beats an earlier one. Aim, per second of casting against eight: none of the damage spells from place 5 on below her Fire, and the order rising with the place.
+- **Dexterity Rings**: beside ranged damage, each ring gives by its rank 1 to 10 (two ranks a tier): blows and shots faster, evasion, the Rogue's energy back sooner, her poisons and traps stronger, and her daggers' damage. The ring's words say all of it.
+
+Tests `868 group35`, `868 dexring35`; trials before and after on the servers.
+
+## PR 7: the long run (`RDRunSim.cpp`, `RDRunCampaign35.cpp`, `run_jobs.py mode=campaign`, `dashboard.py`)
+
+One hero, one game, across levels: **the castle** (to its final boss and Vel Morrath's key), **the wilds** (gathering, a town's stations), **a cave**, **a bunker**, **the way to Vel Morrath**, **its dungeon, tiers 6 to 10**.
+
+- The run keeps its state over the change of level, and its log is one file with a `leg` line at each change.
+- Each leg can be begun from a file the leg before wrote (her things as the game's own save keeps them), so that one castle serves many tries, and a lost leg is not a lost run.
+- `legs=castle+wild+cave+bunker+walk+morrath`; each leg has limits of its own; with a given kit the later legs can be tried without the castle.
+- She walks part of the way to Vel Morrath, gathering; the rest by the map, and the log says how much of each.
+- **The status page** shows the leg she is in, those done and how each ended, and the map of the place she is in: rooms for the castle, cave, bunker and catacombs, land for the wilds.
+
+## PR 8: the runs, and what they change
+
+On the five servers, all shown on the status page:
+
+1. Trials: spells, rings, poisons, traps, the forge's and the gi's pieces, tiers 1 to 5, packs of eight, three seeds (before: started 2026-12-31 on list 34's build).
+2. Fights with a kit at tiers 1 to 10, before and after.
+3. Long runs, six heroes, at least one whole one each from the castle's first room; more of the later legs from the files.
+4. The numbers that come out wrong are changed, one at a time, and measured again on the same seeds.
+
+Written to `dungeon_runs.md`, `combat_simulation_lessons.md`, `recipe_sources.md`. The question to answer for every hero: does she beat Vel Morrath, and if not, what does she lack?
+
+## PR 9: the Shipping build
+
+`869`, the full cook, `package_mistward.ps1 -Test` into `builds\list35`, the guide, capabilities, levels' documents, CLAUDE.md, the rules, TODO, and `improvements35_report.md`.
+
+## Order and what runs beside what
+
+- PRs 2, 3 and 6 change the same files (`RDTypes.h`, `RDCombat`, `RDMonster`), so their code is written one after the other and built together where that saves a build; PRs 4 and 5 are mostly data and go on the same editor session.
+- PR 7 touches only the run's own files: it is written beside 2 to 6, in a work tree of its own.
+- The servers work all the while: the "before" trials while the code is written, the after trials and the long runs while the next piece is made.
+- One editor, one build, one cook at a time on this machine. The Linux game must hold `vel_morrath` and `caves` too: one cook after PR 6, programs alone after that.
+
+## Review of the plan (2026-12-31)
+
+What a second reading changed:
+
+- **A rank by 1 to 5 would have left the ring's ten ranks without meaning**: the uses go by the ring's own rank.
+- **More damage for all later spells would have undone the balance against one foe** (`balance6.json`'s trials, the bosses). Hence strength by the number reached.
+- **Bosses held for good** by a Rogue with twenty vials: the third and the halving are part of PR 2, not a later remedy.
+- **Poisons as a share of a blow favour the slow crossbow over daggers**: the share is of her weapon's damage a second, the same for both.
+- **Foes that are machines or dead**: a poison is necrotic harm, and their resistances already say what it does to them. Sleep and confusion take no machine; the test says so for one.
+- **A whole run takes 16 to 29 hours of game in the castle alone** (5 to 10 hours of a server). All six in parallel is a day: so the castle legs start as soon as the new game is on the servers, and the later legs are tried from a given kit meanwhile.
+- **A wild leg needs 10 GB**, a castle leg 3: a long run is given 10 from the start, one a server, and .59 (4 GB) takes trials and castle legs only.
+- **The old tests**: `868 recipes14,tables14,list10c_forge,rogue12,spells11,tier25`, `884 recipes14`, `853`'s crafts read the recipe and item tables this list adds to; they are run again after PR 6.
