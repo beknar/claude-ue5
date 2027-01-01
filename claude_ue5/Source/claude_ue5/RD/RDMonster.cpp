@@ -1238,8 +1238,10 @@ static bool RDMonsterFell35(ARDMonster* M, const ARDSection* S, const ARDDungeon
 	const ARDSection* At = G->GetSection(G->WorldToSection(L));
 	if (L.Z > (At ? FMath::Min(At->FloorZAt(L), (float)At->GetActorLocation().Z) : (float)S->GetActorLocation().Z) - G->FallResetDepth) return false;
 	FVector Best = FVector::ZeroVector; double Bd = 1e18;
+	// (never behind a locked door, unless it is that room's own: nobody could reach it there)
 	for (int32 I = 0; I < S->GetNumRooms(); ++I)
-		for (const FVector& X : S->GetRoomFreeTiles(I)) if (const double D = FVector::DistSquared2D(X, L); D < Bd) { Bd = D; Best = X; }
+		if (I == M->HomeRoom || !G->IsRoomLocked(S->Coord, I))
+			for (const FVector& X : S->GetRoomFreeTiles(I)) if (const double D = FVector::DistSquared2D(X, L); D < Bd) { Bd = D; Best = X; }
 	if (Bd > 1e17) return false;
 	M->SetActorLocation(FVector(Best.X, Best.Y, S->FloorZAt(Best) + M->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 5.f), false, nullptr, ETeleportType::TeleportPhysics);
 	M->GetCharacterMovement()->StopMovementImmediately();

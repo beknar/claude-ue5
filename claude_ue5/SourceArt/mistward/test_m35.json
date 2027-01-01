@@ -19,7 +19,7 @@
      "holes": 0,
      "hole_tiles": 0,
      "first": [],
-     "s": 5.0
+     "s": 5.5
     },
     "1,0": {
      "tier": 2,
@@ -28,7 +28,7 @@
      "holes": 0,
      "hole_tiles": 0,
      "first": [],
-     "s": 3.8
+     "s": 5.0
     },
     "0,1": {
      "tier": 2,
@@ -37,7 +37,7 @@
      "holes": 0,
      "hole_tiles": 0,
      "first": [],
-     "s": 3.9
+     "s": 4.9
     },
     "2,0": {
      "tier": 3,
@@ -46,7 +46,7 @@
      "holes": 0,
      "hole_tiles": 0,
      "first": [],
-     "s": 4.3
+     "s": 4.6
     },
     "3,0": {
      "tier": 4,
@@ -55,7 +55,7 @@
      "holes": 0,
      "hole_tiles": 0,
      "first": [],
-     "s": 4.4
+     "s": 5.2
     },
     "4,0": {
      "tier": 5,
@@ -64,11 +64,11 @@
      "holes": 0,
      "hole_tiles": 0,
      "first": [],
-     "s": 3.9
+     "s": 5.1
     }
    },
    "monster_put_back": {
-    "lowest_cm": -358,
+    "lowest_cm": -399,
     "after_cm": 92,
     "in_its_set": true
    },
@@ -524,17 +524,17 @@
      "reached": true,
      "from_x": 14100,
      "to_x": 12300,
-     "end_x": 12280,
+     "end_x": 12286,
      "end_y": 150,
      "end_section": [
       0,
       0
      ],
-     "end_z": 86.9,
+     "end_z": 86.6,
      "floor_there": 416.8,
      "air_s": 0.0,
      "z_min": -365.3,
-     "z_max": 86.9
+     "z_max": 86.6
     },
     {
      "leg": "down",
@@ -542,16 +542,16 @@
      "reached": true,
      "from_x": 12300,
      "to_x": 14100,
-     "end_x": 14106,
+     "end_x": 14105,
      "end_y": 150,
      "end_section": [
       1,
       0
      ],
-     "end_z": -365.4,
+     "end_z": -365.3,
      "floor_there": 50.0,
      "air_s": 0.0,
-     "z_min": -365.4,
+     "z_min": -365.3,
      "z_max": 86.2
     }
    ],

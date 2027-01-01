@@ -1,0 +1,957 @@
+{
+ "tag": "c35w",
+ "plan": [
+  "cave16",
+  "cave21holes",
+  "cave21walk"
+ ],
+ "level": "caves",
+ "steps": [
+  {
+   "step": "cave16",
+   "ok": true,
+   "pieces": {
+    "rooms": [
+     "large",
+     "small",
+     "small",
+     "small",
+     "small"
+    ],
+    "tunnels": [
+     "medium",
+     "medium",
+     "medium",
+     "medium",
+     "medium",
+     "medium",
+     "medium",
+     "medium"
+    ],
+    "caps": 4
+   },
+   "components": {
+    "spline": 86,
+    "rooms": 5
+   },
+   "room_collision": [
+    {
+     "mesh": "SM_Room_Large",
+     "at": [
+      150,
+      150,
+      0
+     ],
+     "enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "mobility": "<ComponentMobility.STATIC: 0>",
+     "visible": true,
+     "bounds": [
+      2926,
+      3174,
+      834
+     ],
+     "trace": [
+      "<Struct 'Vector' (0x0000026ACCA0FDA8) {x: 150.000000, y: 150.000000, z: 10.142148}>",
+      "<Struct 'Vector' (0x0000026ACCA0FEE8) {x: -0.034831, y: -0.062730, z: 0.997423}>",
+      "None"
+     ]
+    },
+    {
+     "mesh": "SM_Room_Small",
+     "at": [
+      7350,
+      -6750,
+      0
+     ],
+     "enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "mobility": "<ComponentMobility.STATIC: 0>",
+     "visible": true,
+     "bounds": [
+      1161,
+      1162,
+      702
+     ],
+     "trace": [
+      "<Struct 'Vector' (0x0000026ACCA0FB28) {x: 7350.000000, y: -6750.000000, z: -0.979900}>",
+      "<Struct 'Vector' (0x0000026ACCA0FB78) {x: 0.006081, y: 0.000370, z: 0.999981}>",
+      "None"
+     ]
+    },
+    {
+     "mesh": "SM_Room_Small",
+     "at": [
+      -7050,
+      -7350,
+      0
+     ],
+     "enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+     "profile": "BlockAll",
+     "mobility": "<ComponentMobility.STATIC: 0>",
+     "visible": true,
+     "bounds": [
+      1162,
+      1161,
+      702
+     ],
+     "trace": [
+      "<Struct 'Vector' (0x0000026ACCA0FD58) {x: -7050.000000, y: -7350.000000, z: -0.979900}>",
+      "<Struct 'Vector' (0x0000026ACCA0FF88) {x: -0.000370, y: 0.006081, z: 0.999981}>",
+      "None"
+     ]
+    }
+   ],
+   "walkable_tiles": 541,
+   "tile_groups": [
+    {
+     "tiles": 541,
+     "owners": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    }
+   ],
+   "start": {
+    "at": [
+     150,
+     150,
+     95
+    ],
+    "room": 0,
+    "moving": "<MovementMode.MOVE_WALKING: 1>",
+    "under_her": [
+     [
+      10,
+      1.0,
+      "StaticMeshComponent_135",
+      "SM_Room_Large"
+     ]
+    ],
+    "under_first_room": [
+     [
+      2549,
+      0.89,
+      "StaticMeshComponent_136",
+      "SM_Roof_Hole_01"
+     ]
+    ],
+    "player_starts": [
+     [
+      0,
+      0,
+      100
+     ]
+    ]
+   },
+   "shell": {
+    "rays": 4400,
+    "holes": 0,
+    "holes_at": [],
+    "floor_off": 0,
+    "floor_off_at": [],
+    "blocked": 0,
+    "blocked_at": []
+   },
+   "fps_first_room": 37.8,
+   "walk": {
+    "0": {
+     "ok": true,
+     "seconds": 0.0,
+     "path_points": 1,
+     "stuck_at": null,
+     "held_by": null
+    },
+    "1": {
+     "ok": true,
+     "seconds": 32.8,
+     "path_points": 47,
+     "stuck_at": null,
+     "held_by": null
+    },
+    "2": {
+     "ok": true,
+     "seconds": 59.7,
+     "path_points": 83,
+     "stuck_at": null,
+     "held_by": null
+    },
+    "3": {
+     "ok": true,
+     "seconds": 67.4,
+     "path_points": 88,
+     "stuck_at": null,
+     "held_by": null
+    },
+    "4": {
+     "ok": true,
+     "seconds": 80.9,
+     "path_points": 106,
+     "stuck_at": null,
+     "held_by": null
+    }
+   },
+   "open2": true,
+   "ring_set": {
+    "from": [
+     12450,
+     7350
+    ],
+    "plan": [
+     "356.8",
+     "1",
+     "a try a frame",
+     "288.6"
+    ],
+    "shell_furnish_frames": [
+     "1669",
+     "6",
+     "67"
+    ],
+    "frames": 81,
+    "worst_frame_ms": 414.5,
+    "frames_over_100ms": 3,
+    "built": true,
+    "pieces": 17
+   },
+   "dressing": {
+    "torches_rooms": 36,
+    "godrays": 5,
+    "torches_tunnels": 31,
+    "dress|SM_SM_SM_Shrub_Cluster_04": 114,
+    "dress|SM_SM_Shrub_Cluster_03": 128,
+    "dress|SM_Shrub_Cluster_01": 25,
+    "dress|SM_Shrub_Cluster_02": 14,
+    "dress|SM_shrub_sorrel_01_shrub_sorrel_01_a": 785,
+    "dress|SM_shrub_sorrel_01_shrub_sorrel_01_b": 782,
+    "dress|SM_shrub_sorrel_01_shrub_sorrel_01_c": 807,
+    "dress|SM_shrub_sorrel_01_shrub_sorrel_01_d": 792,
+    "dress|SM_shrub_sorrel_01_shrub_sorrel_01_e": 786,
+    "dress|SM_shrub_sorrel_01_shrub_sorrel_01_f": 802,
+    "dress|SM_shrub_sorrel_01_shrub_sorrel_01_g": 783,
+    "dress|SM_shrub_sorrel_01_shrub_sorrel_01_h": 794,
+    "dress|SM_shrub_sorrel_01_shrub_sorrel_01_i": 805,
+    "dress|SM_shrub_sorrel_01_shrub_sorrel_01_j": 787,
+    "dress|SM_shrub_sorrel_01_shrub_sorrel_01_k": 781,
+    "dress|SM_SmallRocks_Cluster": 432,
+    "dress|SM_rock_moss_set_02_rock_moss_set_02_rock10": 0,
+    "containers": 7,
+    "rocks22": 657
+   },
+   "boss_pick": [
+    "0|0|1|-428"
+   ],
+   "boss_deepest": true,
+   "lights_restart": [
+    72,
+    72
+   ],
+   "containers_restart": [
+    7,
+    7,
+    7
+   ]
+  },
+  {
+   "step": "cave21holes",
+   "ok": true,
+   "sets": [
+    {
+     "points": 15116,
+     "tiles": 541,
+     "run_points": 14575,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 2,
+     "tunnels": 8,
+     "by_mesh": {},
+     "lowest": [
+      -7050.0,
+      5550.0,
+      -430.0
+     ],
+     "at": [],
+     "seed": 0,
+     "set": [
+      0,
+      0
+     ]
+    },
+    {
+     "points": 16488,
+     "tiles": 560,
+     "run_points": 15928,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 3,
+     "tunnels": 8,
+     "by_mesh": {},
+     "lowest": [
+      23250.0,
+      6750.0,
+      -880.0
+     ],
+     "at": [],
+     "seed": 0,
+     "set": [
+      1,
+      0
+     ]
+    },
+    {
+     "points": 15566,
+     "tiles": 595,
+     "run_points": 14971,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 10,
+     "tunnels": 7,
+     "by_mesh": {},
+     "lowest": [
+      -4050.0,
+      23850.0,
+      -880.0
+     ],
+     "at": [],
+     "seed": 0,
+     "set": [
+      0,
+      1
+     ]
+    },
+    {
+     "points": 18905,
+     "tiles": 612,
+     "run_points": 18293,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 9,
+     "tunnels": 9,
+     "by_mesh": {},
+     "lowest": [
+      -21150.0,
+      1650.0,
+      -881.0
+     ],
+     "at": [],
+     "seed": 0,
+     "set": [
+      -1,
+      0
+     ]
+    },
+    {
+     "points": 13749,
+     "tiles": 549,
+     "run_points": 13200,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 1,
+     "tunnels": 7,
+     "by_mesh": {},
+     "lowest": [
+      4650.0,
+      -19650.0,
+      -453.0
+     ],
+     "at": [],
+     "seed": 0,
+     "set": [
+      0,
+      -1
+     ]
+    },
+    {
+     "points": 15116,
+     "tiles": 541,
+     "run_points": 14575,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 2,
+     "tunnels": 8,
+     "by_mesh": {},
+     "lowest": [
+      -7050.0,
+      5550.0,
+      -430.0
+     ],
+     "at": [],
+     "seed": 13421,
+     "set": [
+      0,
+      0
+     ]
+    },
+    {
+     "points": 14208,
+     "tiles": 447,
+     "run_points": 13761,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 1,
+     "tunnels": 7,
+     "by_mesh": {},
+     "lowest": [
+      32250.0,
+      5550.0,
+      -880.0
+     ],
+     "at": [],
+     "seed": 13421,
+     "set": [
+      1,
+      0
+     ]
+    },
+    {
+     "points": 16023,
+     "tiles": 392,
+     "run_points": 15631,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 1,
+     "tunnels": 8,
+     "by_mesh": {},
+     "lowest": [
+      5250.0,
+      19650.0,
+      -880.0
+     ],
+     "at": [],
+     "seed": 13421,
+     "set": [
+      0,
+      1
+     ]
+    },
+    {
+     "points": 14860,
+     "tiles": 461,
+     "run_points": 14399,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 1,
+     "tunnels": 7,
+     "by_mesh": {},
+     "lowest": [
+      -31950.0,
+      -5550.0,
+      -879.0
+     ],
+     "at": [],
+     "seed": 13421,
+     "set": [
+      -1,
+      0
+     ]
+    },
+    {
+     "points": 13543,
+     "tiles": 541,
+     "run_points": 13002,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 0,
+     "tunnels": 7,
+     "by_mesh": {},
+     "lowest": [
+      -4950.0,
+      -22050.0,
+      -881.0
+     ],
+     "at": [],
+     "seed": 13421,
+     "set": [
+      0,
+      -1
+     ]
+    },
+    {
+     "points": 15116,
+     "tiles": 541,
+     "run_points": 14575,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 2,
+     "tunnels": 8,
+     "by_mesh": {},
+     "lowest": [
+      -7050.0,
+      5550.0,
+      -430.0
+     ],
+     "at": [],
+     "seed": 13422,
+     "set": [
+      0,
+      0
+     ]
+    },
+    {
+     "points": 15103,
+     "tiles": 462,
+     "run_points": 14641,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 1,
+     "tunnels": 7,
+     "by_mesh": {},
+     "lowest": [
+      18150.0,
+      5850.0,
+      -880.0
+     ],
+     "at": [],
+     "seed": 13422,
+     "set": [
+      1,
+      0
+     ]
+    },
+    {
+     "points": 13023,
+     "tiles": 604,
+     "run_points": 12419,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 3,
+     "tunnels": 8,
+     "by_mesh": {},
+     "lowest": [
+      -7350.0,
+      31050.0,
+      -880.0
+     ],
+     "at": [],
+     "seed": 13422,
+     "set": [
+      0,
+      1
+     ]
+    },
+    {
+     "points": 13229,
+     "tiles": 425,
+     "run_points": 12804,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 2,
+     "tunnels": 7,
+     "by_mesh": {},
+     "lowest": [
+      -30150.0,
+      5250.0,
+      -880.0
+     ],
+     "at": [],
+     "seed": 13422,
+     "set": [
+      -1,
+      0
+     ]
+    },
+    {
+     "points": 12102,
+     "tiles": 343,
+     "run_points": 11759,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 2,
+     "tunnels": 7,
+     "by_mesh": {},
+     "lowest": [
+      -6750.0,
+      -22650.0,
+      -880.0
+     ],
+     "at": [],
+     "seed": 13422,
+     "set": [
+      0,
+      -1
+     ]
+    },
+    {
+     "points": 15116,
+     "tiles": 541,
+     "run_points": 14575,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 2,
+     "tunnels": 8,
+     "by_mesh": {},
+     "lowest": [
+      -7050.0,
+      5550.0,
+      -430.0
+     ],
+     "at": [],
+     "seed": 13423,
+     "set": [
+      0,
+      0
+     ]
+    },
+    {
+     "points": 15427,
+     "tiles": 412,
+     "run_points": 15015,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 1,
+     "tunnels": 7,
+     "by_mesh": {},
+     "lowest": [
+      18150.0,
+      -6450.0,
+      -880.0
+     ],
+     "at": [],
+     "seed": 13423,
+     "set": [
+      1,
+      0
+     ]
+    },
+    {
+     "points": 16612,
+     "tiles": 563,
+     "run_points": 16049,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 10,
+     "tunnels": 9,
+     "by_mesh": {},
+     "lowest": [
+      -2250.0,
+      19050.0,
+      -880.0
+     ],
+     "at": [],
+     "seed": 13423,
+     "set": [
+      0,
+      1
+     ]
+    },
+    {
+     "points": 13109,
+     "tiles": 415,
+     "run_points": 12694,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 1,
+     "tunnels": 7,
+     "by_mesh": {},
+     "lowest": [
+      -18150.0,
+      -2250.0,
+      -452.0
+     ],
+     "at": [],
+     "seed": 13423,
+     "set": [
+      -1,
+      0
+     ]
+    },
+    {
+     "points": 15572,
+     "tiles": 381,
+     "run_points": 15191,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 3,
+     "tunnels": 8,
+     "by_mesh": {},
+     "lowest": [
+      -450.0,
+      -31050.0,
+      -452.0
+     ],
+     "at": [],
+     "seed": 13423,
+     "set": [
+      0,
+      -1
+     ]
+    },
+    {
+     "points": 15116,
+     "tiles": 541,
+     "run_points": 14575,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 2,
+     "tunnels": 8,
+     "by_mesh": {},
+     "lowest": [
+      -7050.0,
+      5550.0,
+      -430.0
+     ],
+     "at": [],
+     "seed": 13424,
+     "set": [
+      0,
+      0
+     ]
+    },
+    {
+     "points": 15116,
+     "tiles": 541,
+     "run_points": 14575,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 2,
+     "tunnels": 8,
+     "by_mesh": {},
+     "lowest": [
+      -7050.0,
+      5550.0,
+      -430.0
+     ],
+     "at": [],
+     "seed": 13425,
+     "set": [
+      0,
+      0
+     ]
+    },
+    {
+     "points": 15116,
+     "tiles": 541,
+     "run_points": 14575,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 2,
+     "tunnels": 8,
+     "by_mesh": {},
+     "lowest": [
+      -7050.0,
+      5550.0,
+      -430.0
+     ],
+     "at": [],
+     "seed": 13426,
+     "set": [
+      0,
+      0
+     ]
+    },
+    {
+     "points": 15116,
+     "tiles": 541,
+     "run_points": 14575,
+     "holes": 0,
+     "open": 0,
+     "sphere_missed": 2,
+     "tunnels": 8,
+     "by_mesh": {},
+     "lowest": [
+      -7050.0,
+      5550.0,
+      -430.0
+     ],
+     "at": [],
+     "seed": 13427,
+     "set": [
+      0,
+      0
+     ]
+    }
+   ],
+   "total": {
+    "points": 358447,
+    "holes": 0,
+    "open": 0,
+    "sphere_missed": 65
+   },
+   "by_mesh": {}
+  },
+  {
+   "step": "cave21walk",
+   "ok": true,
+   "walks": 46,
+   "falls": 0,
+   "stuck": [],
+   "at_seals": 4,
+   "fell": [],
+   "sample": [
+    {
+     "set": [
+      0,
+      0
+     ],
+     "t": 0,
+     "way": 1,
+     "kind": "medium",
+     "falls": 0,
+     "rock_cm": null,
+     "reached": true,
+     "stuck": null,
+     "took_s": 15.9,
+     "of_s": 45.0,
+     "at_point": [
+      30,
+      31
+     ],
+     "z": [
+      17,
+      19
+     ],
+     "zmin_her": 100,
+     "at_seal": false
+    },
+    {
+     "set": [
+      0,
+      0
+     ],
+     "t": 0,
+     "way": -1,
+     "kind": "medium",
+     "falls": 0,
+     "rock_cm": null,
+     "reached": true,
+     "stuck": null,
+     "took_s": 16.2,
+     "of_s": 45.0,
+     "at_point": [
+      30,
+      31
+     ],
+     "z": [
+      17,
+      19
+     ],
+     "zmin_her": 100,
+     "at_seal": false
+    },
+    {
+     "set": [
+      0,
+      0
+     ],
+     "t": 1,
+     "way": 1,
+     "kind": "medium",
+     "falls": 0,
+     "rock_cm": null,
+     "reached": true,
+     "stuck": null,
+     "took_s": 21.6,
+     "of_s": 52.0,
+     "at_point": [
+      39,
+      40
+     ],
+     "z": [
+      -402,
+      15
+     ],
+     "zmin_her": -317,
+     "at_seal": false
+    },
+    {
+     "set": [
+      0,
+      0
+     ],
+     "t": 1,
+     "way": -1,
+     "kind": "medium",
+     "falls": 0,
+     "rock_cm": null,
+     "reached": true,
+     "stuck": null,
+     "took_s": 21.7,
+     "of_s": 52.0,
+     "at_point": [
+      39,
+      40
+     ],
+     "z": [
+      -402,
+      15
+     ],
+     "zmin_her": -319,
+     "at_seal": false
+    },
+    {
+     "set": [
+      0,
+      0
+     ],
+     "t": 2,
+     "way": 1,
+     "kind": "medium",
+     "falls": 0,
+     "rock_cm": null,
+     "reached": true,
+     "stuck": null,
+     "took_s": 31.4,
+     "of_s": 75.1,
+     "at_point": [
+      57,
+      58
+     ],
+     "z": [
+      3,
+      20
+     ],
+     "zmin_her": 87,
+     "at_seal": false
+    },
+    {
+     "set": [
+      0,
+      0
+     ],
+     "t": 2,
+     "way": -1,
+     "kind": "medium",
+     "falls": 0,
+     "rock_cm": null,
+     "reached": true,
+     "stuck": null,
+     "took_s": 31.4,
+     "of_s": 75.1,
+     "at_point": [
+      57,
+      58
+     ],
+     "z": [
+      3,
+      20
+     ],
+     "zmin_her": 87,
+     "at_seal": false
+    }
+   ]
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "shots": [
+  "mw_c35w_cave16_above.png",
+  "mw_c35w_cave16_room_large.png",
+  "mw_c35w_cave16_room_small.png",
+  "mw_c35w_cave16_tunnel0_medium.png",
+  "mw_c35w_cave16_tunnel1_medium.png",
+  "mw_c35w_cave16_tunnel2_medium.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}
