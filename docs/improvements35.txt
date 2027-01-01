@@ -1,0 +1,17 @@
+The user's list of 2026-12-31, in their words:
+
+the rogue needs several things: poisons (immediate damage, damage over time, debuffs, slows, confusion, paralysis, sleeps, combined effects), traps (immediate damage, immobilize, damage over time, poisons applied to the damage, teleport elsewhere, push against a wall, drop objects on the enemy, combined effects).  poisons and traps should scale all the way to tiers 4 and 5.
+
+The warrior's forge should have things she can make from tiers 1-5 that would be on par with the other classes.
+
+create armor that only the martial artist can wear, craft, find crafting materials for that scale from 1-5.
+
+make the later spells stronger against groups vs 8 foes, standing still.
+
+creat other uses for the dexterity rings that scale from tiers 1-5.
+
+start work on simulating runs from brokenspire dungeon, getting the key to the next dungeon, running through the wilderness to gather crafting materials, doing the cave and bunker dungeons to find materials, then running to vell morrath and doing its dungeon from tier 6-10 to figure out if the characters can defeat the dungeon or have enough abilities that scale to Tier 10.
+
+do the new combat simulations, dungeon runs, wilderness runs, bunker / cave runs, all in the headless compute farms and gather data.  make sure that whichever run they're doing, it's tracked in the status page.
+
+break up these changes into appropriate pieces, formulate a plan to implement it, write that plan to an MD file in the docs directory, review the plan, then create a PR for reasonably sized portions of the plan and execute each PR in an order that would be most efficient and makes sense.  If there are opportunities to do parallel actions.  once the PR is merged, build the shipping binary.  do not stop until the last PR is finished in the plan MD file.
