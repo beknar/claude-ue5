@@ -15,6 +15,7 @@
 //   - Killed, it burns and stays a wreck, for good (the bunker's counter "hallcar").
 //   rd.BunkerCars34 0: no hall is planned (read as a set is made); one built already keeps its hall and gets no vehicle.
 #include "RD/RDBunkerCar34.h"
+#include "RD/RDArmour35.h"
 #include "RD/RDCombat.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDGameInstance.h"
@@ -428,7 +429,7 @@ void ARDBunkerCar34::Think(float Dt)
 	if (P && (LookT -= Dt) <= 0.f) { LookT = 0.25f; bSaw = Dist < K.SightCm && Sees(P); }
 	if (!P) bSaw = false;
 	SeenT = bSaw ? 0.f : SeenT + Dt;
-	if (!bAggro && bIn && bSaw && Dist < K.SightCm * (bHer && Pc ? Pc->GetNoticeMul16() : 1.f)) { bAggro = true; WaitT = FMath::Max(WaitT, 1.2f); RangedWaitLeft = FMath::Max(RangedWaitLeft, 1.2f); G->PlaySoundAt(TEXT("Car.Horn"), L); }
+	if (!bAggro && bIn && bSaw && Dist < K.SightCm * (bHer && Pc ? Pc->GetNoticeMul16() * RDArmourNotice35(G, Pc->GetWornArmour()) : 1.f)) { bAggro = true; WaitT = FMath::Max(WaitT, 1.2f); RangedWaitLeft = FMath::Max(RangedWaitLeft, 1.2f); G->PlaySoundAt(TEXT("Car.Horn"), L); }
 	LostT = bAggro && !(bIn || (bSaw && InHall(P->GetActorLocation(), 1500.f))) ? LostT + Dt : 0.f;
 	if (bAggro && (!P || LostT > 4.f)) { bAggro = false; State = Go_Place; LostT = 0.f; }
 	CurrentFoe = bAggro ? P : nullptr;

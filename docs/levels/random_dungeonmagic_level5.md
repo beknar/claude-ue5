@@ -144,38 +144,38 @@ Learning spells (the cards' "learns"): a spell tome found in a container teaches
 | 4 | 240 / 43.8 | x 1.15 | x 0.85 | x 1.4 | Orc 01 (60; weaken), Orc 02 (61; weaken), Ursag (62; weaken), Orc 04 (63; weaken), Bear Warrior (64; slow), Bull Warrior (65; slow), Crocodile Warrior (66; weaken), Elephant Warrior (67; slow), Alien Warrior 05 (68; poison), Exterminator (82; weaken), Shell (83; poison), Bug (84; poison), Horned (85; slow), Mutant (86; slow), Ripper dog (87; weaken), Daemon (88; weaken), Troll (89; slow), Parasite Spider (93; poison), Fantasy Animal (raptor mount) (94; weaken) |
 | 5 | 340 / 55 | x 1.2 | x 0.78 | x 1.8 | Alfa (95; weaken), Spider (100; poison), Rock (101; slow), Titan (102; slow), Hunter (103; weaken), Nasty (104; weaken) |
 <!-- /rdm5:monsters -->
-- **Armour:** one set worn at a time, its mesh fitted to her body and moving with her. Each blow that reaches her takes the set's share off it (its damage reduction rating × 5 %) and 1 off its durability; worn out (0), it takes off half its share until it is mended. While she wears it she moves (10 − its speed rating) × 3 % slower. A hero wears only the weights her card names (full plate and heavy armour are heavy, medium and partial medium, light light, orc armour by its speed rating: 7-10 light, 4-6 medium, 1-3 heavy); anything else is refused, and the message says why ("The plate armour is heavy: the rogue wears only light armour", "The mage wears no armour").
+- **Armour:** one set worn at a time, its mesh fitted to her body and moving with her. Each blow that reaches her takes the set's share off it (its damage reduction rating × 5 %) and 1 off its durability; worn out (0), it takes off half its share until it is mended. No set slows her (since 2027-01-01); medium and heavy armour carry fire, cold and lightning to her (10 % and 20 % more) and are heard from 15 % and 35 % farther (`rd.ArmourCost35 0`: she moves (10 − its speed rating) × 3 % slower, as before). A hero wears only the weights her card names (full plate and heavy armour are heavy, medium and partial medium, light light, orc armour by its speed rating: 7-10 light, 4-6 medium, 1-3 heavy); anything else is refused, and the message says why ("The plate armour is heavy: the rogue wears only light armour", "The mage wears no armour").
 
 <!-- rdm5:armour -->
-| Set | Type | Damage reduction (1-10) | Speed (1-10) | Durability | Tier | Weight | A blow takes off | She moves | Worn by |
+| Set | Type | Damage reduction (1-10) | Speed (1-10) | Durability | Tier | Weight | A blow takes off | It costs her | Worn by |
 |---|---|---|---|---|---|---|---|---|---|
-| Epic Plate (Male) | full plate | 10 | 1 | 600 | 5 | heavy | 50 % (25 % worn out) | 27 % slower | Warrior, Summoner |
-| Epic Plate (Female) | full plate | 10 | 1 | 600 | 5 | heavy | 50 % (25 % worn out) | 27 % slower | Warrior, Summoner |
-| Dark Knight’s Armour | full plate | 9 | 2 | 550 | 4 | heavy | 45 % (22.5 % worn out) | 24 % slower | Warrior, Summoner |
-| Broddi’s Dwarf Armour | full plate | 9 | 2 | 575 | 4 | heavy | 45 % (22.5 % worn out) | 24 % slower | Warrior, Summoner |
-| Plate Armour | full plate | 8 | 3 | 510 | 4 | heavy | 40 % (20 % worn out) | 21 % slower | Warrior, Summoner |
-| Lady Knight’s Armour | full plate | 8 | 3 | 525 | 4 | heavy | 40 % (20 % worn out) | 21 % slower | Warrior, Summoner |
-| Paladin’s Armour | full plate | 8 | 3 | 525 | 4 | heavy | 40 % (20 % worn out) | 21 % slower | Warrior, Summoner |
-| Bear Warrior’s Armour | heavy | 7 | 6 | 475 | 3 | heavy | 35 % (17.5 % worn out) | 12 % slower | Warrior, Summoner |
-| Elephant Warrior’s Armour | heavy | 7 | 7 | 500 | 3 | heavy | 35 % (17.5 % worn out) | 9 % slower | Warrior, Summoner |
-| Crocodile Warrior’s Armour | medium | 6 | 5 | 400 | 2 | medium | 30 % (15 % worn out) | 15 % slower | Warrior, Warlock, Summoner |
-| Split Armour | medium | 5 | 6 | 375 | 2 | medium | 25 % (12.5 % worn out) | 12 % slower | Warrior, Warlock, Summoner |
-| Desert Hero’s Armour | light | 4 | 6 | 200 | 1 | light | 20 % (10 % worn out) | 12 % slower | Warrior, Warlock, Rogue, Summoner |
-| Tiefling’s Armour | light | 3 | 7 | 175 | 1 | light | 15 % (7.5 % worn out) | 9 % slower | Warrior, Warlock, Rogue, Summoner |
-| Orme’s Armour | light | 2 | 8 | 150 | 1 | light | 10 % (5 % worn out) | 6 % slower | Warrior, Warlock, Rogue, Summoner |
-| Executioner’s Armour | partial | 6 | 4 | 300 | 3 | medium | 30 % (15 % worn out) | 18 % slower | Warrior, Warlock, Summoner |
-| Demonic Armour | partial | 5 | 5 | 250 | 2 | medium | 25 % (12.5 % worn out) | 15 % slower | Warrior, Warlock, Summoner |
-| Bedvar’s Armour | partial | 5 | 5 | 275 | 2 | medium | 25 % (12.5 % worn out) | 15 % slower | Warrior, Warlock, Summoner |
-| Templar’s Armour | partial | 4 | 6 | 210 | 1 | medium | 20 % (10 % worn out) | 12 % slower | Warrior, Warlock, Summoner |
-| Eastern Knight’s Armour | partial | 4 | 6 | 225 | 1 | medium | 20 % (10 % worn out) | 12 % slower | Warrior, Warlock, Summoner |
-| Costalmed’s Armour | orc | 8 | 3 | 510 | 5 | heavy | 40 % (20 % worn out) | 21 % slower | Warrior, Summoner |
-| Dardan’s Armour | orc | 7 | 4 | 475 | 4 | medium | 35 % (17.5 % worn out) | 18 % slower | Warrior, Warlock, Summoner |
-| Gnur’s Armour | orc | 6 | 5 | 400 | 3 | medium | 30 % (15 % worn out) | 15 % slower | Warrior, Warlock, Summoner |
-| Orc Raider’s Armour | orc | 5 | 6 | 375 | 2 | medium | 25 % (12.5 % worn out) | 12 % slower | Warrior, Warlock, Summoner |
-| Orc Bruiser’s Armour | orc | 4 | 7 | 200 | 2 | light | 20 % (10 % worn out) | 9 % slower | Warrior, Warlock, Rogue, Summoner |
-| Orc Skirmisher’s Armour | orc | 3 | 8 | 175 | 1 | light | 15 % (7.5 % worn out) | 6 % slower | Warrior, Warlock, Rogue, Summoner |
-| Orc Veteran’s Armour | orc | 2 | 9 | 150 | 1 | light | 10 % (5 % worn out) | 3 % slower | Warrior, Warlock, Rogue, Summoner |
-| Orc Warrior’s Armour | orc | 1 | 10 | 125 | 1 | light | 5 % (2.5 % worn out) | as fast | Warrior, Warlock, Rogue, Summoner |
+| Epic Plate (Male) | full plate | 10 | 1 | 600 | 5 | heavy | 50 % (25 % worn out) | fire, cold, lightning 20 % more; heard 35 % farther | Warrior, Summoner |
+| Epic Plate (Female) | full plate | 10 | 1 | 600 | 5 | heavy | 50 % (25 % worn out) | fire, cold, lightning 20 % more; heard 35 % farther | Warrior, Summoner |
+| Dark Knight’s Armour | full plate | 9 | 2 | 550 | 4 | heavy | 45 % (22.5 % worn out) | fire, cold, lightning 20 % more; heard 35 % farther | Warrior, Summoner |
+| Broddi’s Dwarf Armour | full plate | 9 | 2 | 575 | 4 | heavy | 45 % (22.5 % worn out) | fire, cold, lightning 20 % more; heard 35 % farther | Warrior, Summoner |
+| Plate Armour | full plate | 8 | 3 | 510 | 4 | heavy | 40 % (20 % worn out) | fire, cold, lightning 20 % more; heard 35 % farther | Warrior, Summoner |
+| Lady Knight’s Armour | full plate | 8 | 3 | 525 | 4 | heavy | 40 % (20 % worn out) | fire, cold, lightning 20 % more; heard 35 % farther | Warrior, Summoner |
+| Paladin’s Armour | full plate | 8 | 3 | 525 | 4 | heavy | 40 % (20 % worn out) | fire, cold, lightning 20 % more; heard 35 % farther | Warrior, Summoner |
+| Bear Warrior’s Armour | heavy | 7 | 6 | 475 | 3 | heavy | 35 % (17.5 % worn out) | fire, cold, lightning 20 % more; heard 35 % farther | Warrior, Summoner |
+| Elephant Warrior’s Armour | heavy | 7 | 7 | 500 | 3 | heavy | 35 % (17.5 % worn out) | fire, cold, lightning 20 % more; heard 35 % farther | Warrior, Summoner |
+| Crocodile Warrior’s Armour | medium | 6 | 5 | 400 | 2 | medium | 30 % (15 % worn out) | fire, cold, lightning 10 % more; heard 15 % farther | Warrior, Warlock, Summoner |
+| Split Armour | medium | 5 | 6 | 375 | 2 | medium | 25 % (12.5 % worn out) | fire, cold, lightning 10 % more; heard 15 % farther | Warrior, Warlock, Summoner |
+| Desert Hero’s Armour | light | 4 | 6 | 200 | 1 | light | 20 % (10 % worn out) | nothing | Warrior, Warlock, Rogue, Summoner |
+| Tiefling’s Armour | light | 3 | 7 | 175 | 1 | light | 15 % (7.5 % worn out) | nothing | Warrior, Warlock, Rogue, Summoner |
+| Orme’s Armour | light | 2 | 8 | 150 | 1 | light | 10 % (5 % worn out) | nothing | Warrior, Warlock, Rogue, Summoner |
+| Executioner’s Armour | partial | 6 | 4 | 300 | 3 | medium | 30 % (15 % worn out) | fire, cold, lightning 10 % more; heard 15 % farther | Warrior, Warlock, Summoner |
+| Demonic Armour | partial | 5 | 5 | 250 | 2 | medium | 25 % (12.5 % worn out) | fire, cold, lightning 10 % more; heard 15 % farther | Warrior, Warlock, Summoner |
+| Bedvar’s Armour | partial | 5 | 5 | 275 | 2 | medium | 25 % (12.5 % worn out) | fire, cold, lightning 10 % more; heard 15 % farther | Warrior, Warlock, Summoner |
+| Templar’s Armour | partial | 4 | 6 | 210 | 1 | medium | 20 % (10 % worn out) | fire, cold, lightning 10 % more; heard 15 % farther | Warrior, Warlock, Summoner |
+| Eastern Knight’s Armour | partial | 4 | 6 | 225 | 1 | medium | 20 % (10 % worn out) | fire, cold, lightning 10 % more; heard 15 % farther | Warrior, Warlock, Summoner |
+| Costalmed’s Armour | orc | 8 | 3 | 510 | 5 | heavy | 40 % (20 % worn out) | fire, cold, lightning 20 % more; heard 35 % farther | Warrior, Summoner |
+| Dardan’s Armour | orc | 7 | 4 | 475 | 4 | medium | 35 % (17.5 % worn out) | fire, cold, lightning 10 % more; heard 15 % farther | Warrior, Warlock, Summoner |
+| Gnur’s Armour | orc | 6 | 5 | 400 | 3 | medium | 30 % (15 % worn out) | fire, cold, lightning 10 % more; heard 15 % farther | Warrior, Warlock, Summoner |
+| Orc Raider’s Armour | orc | 5 | 6 | 375 | 2 | medium | 25 % (12.5 % worn out) | fire, cold, lightning 10 % more; heard 15 % farther | Warrior, Warlock, Summoner |
+| Orc Bruiser’s Armour | orc | 4 | 7 | 200 | 2 | light | 20 % (10 % worn out) | nothing | Warrior, Warlock, Rogue, Summoner |
+| Orc Skirmisher’s Armour | orc | 3 | 8 | 175 | 1 | light | 15 % (7.5 % worn out) | nothing | Warrior, Warlock, Rogue, Summoner |
+| Orc Veteran’s Armour | orc | 2 | 9 | 150 | 1 | light | 10 % (5 % worn out) | nothing | Warrior, Warlock, Rogue, Summoner |
+| Orc Warrior’s Armour | orc | 1 | 10 | 125 | 1 | light | 5 % (2.5 % worn out) | nothing | Warrior, Warlock, Rogue, Summoner |
 <!-- /rdm5:armour -->
 
 - **Loot by tier:** the potions and foods are level 4's with tiers and rarities from the user's loot table; the materials and the repair items are found in every tier. Rarity is how likely a container holds an item against the others of its tier (the armour table gives none: every set 20).

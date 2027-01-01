@@ -89,6 +89,19 @@ Test `868 wraps35`: each worn (a picture of each), its armour, the blows that mi
 
 Tests `868 group35`, `868 dexring35`; trials before and after on the servers.
 
+## PR 6b: armour costs her no speed (`RDList35d.cpp`, `rd.ArmourCost35`; the user's of 2027-01-01)
+
+Added while the list was being done. The user: medium and heavy armour "can feel like they slow down the characters too much and make the gameplay feel too slow", and of the other price offered: "replace the speed
+penalty with that and add it to the list for the new Shipping build. Apply this for all characters that can wear medium+ armor."
+
+- **No armour slows her**, light armour neither (or a Rogue in leather would be slower than a Warrior in plate). A shield on her arm still does, as its card says.
+- **Medium and heavy armour carry magic to her**: fire, cold and lightning do 10 % more in medium and 20 % more in heavy. It is one of her vulnerabilities, so a potion's or a ward's resistance does its whole work against it.
+- **They are heard**: a monster notices her from 15 % farther in medium and 35 % in heavy.
+- **The same for every hero who wears them**, by the armour's weight and not by her name: in the game the Warrior (all weights) and the Warlock (light and medium). The Rogue and the Martial Artist wear light armour only, the Mage and the Summoner none. The inventory, the line as she puts it on and her status panel say it.
+- **Test** `868 armour35`: her top speed in the slowest set of each weight against none; each type's damage with the rule and without it; how far she is heard from, a foe set down just inside and just outside each distance. Level 5's old
+  table step (`853 armourtable`) reads the old rule with the switch off.
+- **The numbers are checked by fights** on the servers, in PR 8.
+
 ## PR 7: the long run (`RDRunSim.cpp`, `RDRunCampaign35.cpp`, `run_jobs.py mode=campaign`, `dashboard.py`)
 
 One hero, one game, across levels: **the castle** (to its final boss and Vel Morrath's key), **the wilds** (gathering, a town's stations), **a cave**, **a bunker**, **the way to Vel Morrath**, **its dungeon, tiers 6 to 10**.
