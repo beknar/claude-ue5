@@ -13,6 +13,15 @@
 #include "RD/RDDungeonGenerator.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SplineMeshComponent.h"
+#include "RD/RDProcMesh21.h"
+#include "RD/RDCombat.h"
+#include "PhysicsEngine/BodySetup.h"
+#include "Chaos/TriangleMeshImplicitObject.h"
+#include "Misc/App.h"
+#include "Misc/CommandLine.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Parse.h"
+#include "TimerManager.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -28,6 +37,9 @@
 #include "Engine/TextureRenderTarget2D.h"
 #include "Kismet/KismetRenderingLibrary.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDCave16, Log, All);
+
+/** the tiles a tunnel's chain added to what its width gave (2027-01-01), by set: made anew with each plan */
+static TMap<const ARDSection*, TSet<int32>> RD35Chain;
 
 namespace
 {
@@ -98,7 +110,7 @@ void ARDSection::PlanCave16(FRandomStream& R)
 int32 ARDSection::CaveTryOnce16(int32 Try)
 {
 	Rooms.Reset(); Portals.Reset(); DoorEdges.Reset();
-	Type.Init(0, N * N); Owner.Init(-1, N * N); Blocked.Init(0, N * N); CeilH.Init(0.f, N * N);
+	RD35Chain.Remove(this); Type.Init(0, N * N); Owner.Init(-1, N * N); Blocked.Init(0, N * N); CeilH.Init(0.f, N * N);
 	FRandomStream RT(CaveBase16 + 7919 * Try);
 	const int32 Cut = PlanCaveOnce16(RT, Try);
 	return -1000 * Cut + 10 * Portals.Num();
@@ -548,6 +560,46 @@ int32 ARDSection::PlanCaveOnce16(FRandomStream& R, int32 Try)
 				{
 					Type[Idx(T)] = 1; Owner[Idx(T)] = (int16)TI; CaveZ16[Idx(T)] = P.Z;
 					Rm.Min = FIntPoint(FMath::Min(Rm.Min.X, T.X), FMath::Min(Rm.Min.Y, T.Y)); Rm.Max = FIntPoint(FMath::Max(Rm.Max.X, T.X + 1), FMath::Max(Rm.Max.Y, T.Y + 1));
+				}
+			}
+		}
+		// (2027-01-01: and the line itself as a 4-joined chain: where it ran diagonally through a tile's corner between two of the points
+		// asked above, the tiles on both sides of the corner were 2.2 m off it and left out, the tunnel's tiles touched only at their
+		// corners and no monster, ally or autoplay could pass (the servers' first cave was in nine pieces); never beside its rooms' floor)
+		{
+			auto Beside = [&](const FIntPoint& T)
+			{
+				for (const FIntPoint& D : { FIntPoint(1, 0), FIntPoint(-1, 0), FIntPoint(0, 1), FIntPoint(0, -1) })
+					if (const FIntPoint U = T + D; In(U) && Owner[Idx(U)] >= 0 && (Owner[Idx(U)] == From || Owner[Idx(U)] == To)) return true;
+				return false;
+			};
+			// (another tunnel's tile is no way through: its rock stands between)
+			auto Mine = [&](const FIntPoint& T) { return In(T) && Type[Idx(T)] != 0 && (Owner[Idx(T)] == TI || (From >= 0 && Owner[Idx(T)] == From) || (To >= 0 && Owner[Idx(T)] == To)); };
+			auto LayTile = [&](const FIntPoint& T, float Z)
+			{
+				if (!In(T) || Type[Idx(T)] != 0 || Beside(T)) return Mine(T);
+				Type[Idx(T)] = 1; Owner[Idx(T)] = (int16)TI; CaveZ16[Idx(T)] = Z; RD35Chain.FindOrAdd(this).Add(Idx(T));
+				Rm.Min = FIntPoint(FMath::Min(Rm.Min.X, T.X), FMath::Min(Rm.Min.Y, T.Y)); Rm.Max = FIntPoint(FMath::Max(Rm.Max.X, T.X + 1), FMath::Max(Rm.Max.Y, T.Y + 1));
+				return true;
+			};
+			FIntPoint Prev(INT_MIN, INT_MIN); FVector2D Last = FVector2D::ZeroVector;
+			for (int32 I = 0; I + 1 < Line.Num(); ++I)
+			{
+				const int32 Nk = FMath::Max(1, FMath::CeilToInt(FVector::Dist2D(Line[I], Line[I + 1]) / 25.f));
+				for (int32 K = 0; K <= Nk; ++K)
+				{
+					const FVector Q = FMath::Lerp(Line[I], Line[I + 1], (float)K / Nk);
+					const FIntPoint T(FMath::FloorToInt(Q.X / S), FMath::FloorToInt(Q.Y / S));
+					if (T == Prev) { Last = FVector2D(Q); continue; }
+					if (Prev.X != INT_MIN && Prev.X != T.X && Prev.Y != T.Y)
+					{
+						// (the corner the line passes nearer: the other one's middle can be outside the tunnel)
+						FIntPoint Ca(T.X, Prev.Y), Cb(Prev.X, T.Y);
+						auto Off = [&](const FIntPoint& U) { const FVector2D M((U.X + 0.5f) * S, (U.Y + 0.5f) * S); return FVector2D::DistSquared(M, FMath::ClosestPointOnSegment2D(M, Last, FVector2D(Q))); };
+						if (Off(Cb) < Off(Ca)) Swap(Ca, Cb);
+						if (!Mine(Cb) && !LayTile(Ca, Q.Z)) LayTile(Cb, Q.Z);
+					}
+					LayTile(T, Q.Z); Prev = T; Last = FVector2D(Q);
 				}
 			}
 		}
@@ -1071,6 +1123,45 @@ TArray<FString> ARDSection::CaveDressing16() const
 	return Out;
 }
 
+/** (the list of 2026-12-31) a game without a renderer (-nullrhi, cooked: the servers' runs) never loads a mesh's drawing data, and a bent piece cooks its
+ *  collision from just that: no tunnel had a floor there and she fell at each one's mouth. There the mesh's own cooked triangles are bent along the same
+ *  curve and laid as an unseen body. A game that draws has the data: nothing is done. */
+static UProceduralMeshComponent* RD35BentBody(AActor* Owner, const USplineMeshComponent* C)
+{
+	if (FApp::CanEverRender() || !Owner || !C || !C->GetStaticMesh()) return nullptr;
+	if (const UBodySetup* Own = C->BodySetup; Own && Own->TriMeshGeometries.Num() > 0) return nullptr;
+	UBodySetup* Bs = C->GetStaticMesh()->GetBodySetup();
+	if (!Bs) return nullptr;
+	if (Bs->TriMeshGeometries.Num() == 0) Bs->CreatePhysicsMeshes();
+	TArray<FVector> V; TArray<int32> T;
+	for (const Chaos::FTriangleMeshImplicitObjectPtr& G : Bs->TriMeshGeometries)
+	{
+		if (!G) continue;
+		const int32 V0 = V.Num(); const int32 N = (int32)G->Particles().Size();
+		V.Reserve(V0 + N);
+		for (int32 I = 0; I < N; ++I)
+		{
+			FVector P(G->Particles().GetX(I)); double& Ax = USplineMeshComponent::GetAxisValueRef(P, C->ForwardAxis);
+			const float Along = (float)Ax; Ax = 0.0;
+			V.Add(C->CalcSliceTransform(Along).TransformPosition(P));
+		}
+		// (the other way round: a procedural mesh's cooking turns each face once, as the mesh's own has)
+		auto Take = [&](const auto& Ix) { for (const auto& E : Ix) { T.Add(V0 + (int32)E[0]); T.Add(V0 + (int32)E[2]); T.Add(V0 + (int32)E[1]); } };
+		if (G->Elements().RequiresLargeIndices()) Take(G->Elements().GetLargeIndexBuffer()); else Take(G->Elements().GetSmallIndexBuffer());
+	}
+	if (T.Num() == 0) return nullptr;
+	UProceduralMeshComponent* M = RDNewProcMesh21(Owner);
+	M->bUseAsyncCooking = false; M->bUseComplexAsSimpleCollision = true;
+	M->SetMobility(EComponentMobility::Movable);
+	M->SetupAttachment(C->GetAttachParent());
+	M->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+	M->SetCollisionObjectType(ECC_WorldStatic);
+	M->SetRelativeTransform(C->GetRelativeTransform());
+	M->RegisterComponent();
+	M->CreateMeshSection(0, V, T, TArray<FVector>(), TArray<FVector2D>(), TArray<FColor>(), TArray<FProcMeshTangent>(), true);
+	return M;
+}
+
 bool ARDSection::CaveShellPieces16(double Budget)
 {
 	// the tunnels: the kit's mesh along each curve in overlapping pieces, as its Blueprint lays them; a piece's collision is cooked as
@@ -1119,6 +1210,7 @@ bool ARDSection::CaveShellPieces16(double Budget)
 			C->RegisterComponent();
 			C->UpdateMesh();
 			CaveComps16.Add(C);
+			if (UProceduralMeshComponent* Pb = RD35BentBody(this, C)) CaveComps16.Add(Pb);
 			// (its floor: the kit's strip along the same piece, its top on the plan's floor, wide enough to run under the walls)
 			if (E.FloorMesh)
 			{
@@ -1137,8 +1229,27 @@ bool ARDSection::CaveShellPieces16(double Budget)
 				F->RegisterComponent();
 				F->UpdateMesh();
 				CaveComps16.Add(F);
+				if (UProceduralMeshComponent* Pb = RD35BentBody(this, F)) CaveComps16.Add(Pb);
 			}
 		}
+	}
+	// (the list of 2026-12-31: a packaged game's run says what its cave's floor is: "...|floor|<points>|<without one>|<its rooms>|<those its
+	// tiles lead to>" on its mark)
+	FString Mk;
+	if (Coord == FIntPoint::ZeroValue && CaveRuns16.Num() > 0 && FParse::Value(FCommandLine::Get(), TEXT("RDMarkFile="), Mk))
+	{
+		FTimerHandle Th; TWeakObjectPtr<ARDSection> Me(this);
+		W->GetTimerManager().SetTimer(Th, FTimerDelegate::CreateLambda([Me, Mk]()
+		{
+			FString Was; if (!Me.IsValid() || !FFileHelper::LoadFileToString(Was, *Mk) || Was.Contains(TEXT("|floor|"))) return;
+			int32 Nr = 0, Nt = 0; TArray<FIntPoint> Pt;
+			for (int32 I = 0; I < Me->Rooms.Num(); ++I) if (Me->Rooms[I].Kind != ERDRoomKind::Junction) { ++Nr; if (I == 0 || Me->FindPath(Me->Rooms[0].Lane, Me->Rooms[I].Lane, Pt)) ++Nt; }
+			for (const FString& L : Me->CaveHoles21(100.f))
+			{
+				TArray<FString> P; L.ParseIntoArray(P, TEXT("|"));
+				if (P.Num() > 5 && P[0] == TEXT("summary")) { FFileHelper::SaveStringToFile(FString::Printf(TEXT("%s|floor|%s|%d|%d|%d"), *Was.TrimStartAndEnd(), *P[1], FCString::Atoi(*P[4]) + FCString::Atoi(*P[5]), Nr, Nt), *Mk); return; }
+			}
+		}), 8.f, false);
 	}
 	return true;
 }
@@ -1157,6 +1268,8 @@ void ARDSection::CaveFurnish16(FRandomStream& R, int32 RI)
 	// one's footprints and fewer were laid each time (7, 8, 3, 2 in one session: PR #117's review run))
 	FurnRoom = RI; Feet.Reset();
 	static const FIntPoint N4[4] = { FIntPoint(1, 0), FIntPoint(-1, 0), FIntPoint(0, 1), FIntPoint(0, -1) };
+	// (the tiles of 2027-01-01's chains count for nothing here: the containers stand where they stood, for the saves that keep them by number)
+	const TSet<int32>* Chain = RD35Chain.Find(this);
 	TArray<FIntPoint> Edge;
 	for (int32 T = 0; T < N * N; ++T)
 	{
@@ -1165,7 +1278,7 @@ void ARDSection::CaveFurnish16(FRandomStream& R, int32 RI)
 		// (none within 2 tiles of a tunnel's tile: by an opening a container blocked the one way in, and no path reached the room)
 		bool bByMouth = false;
 		for (int32 Dy = -2; Dy <= 2 && !bByMouth; ++Dy) for (int32 Dx = -2; Dx <= 2 && !bByMouth; ++Dx)
-		{ const FIntPoint U(Tl.X + Dx, Tl.Y + Dy); bByMouth = In(U) && Type[Idx(U)] != 0 && Owner[Idx(U)] != RI; }
+		{ const FIntPoint U(Tl.X + Dx, Tl.Y + Dy); bByMouth = In(U) && Type[Idx(U)] != 0 && Owner[Idx(U)] != RI && !(Chain && Chain->Contains(Idx(U))); }
 		if (bByMouth) continue;
 		for (const FIntPoint& D : N4) { const FIntPoint U = Tl + D; if (!In(U) || Type[Idx(U)] == 0) { Edge.Add(Tl); break; } }
 	}

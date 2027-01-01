@@ -292,6 +292,8 @@ public static class RDWin {
         # (the city's run: the town writes its mark once the wilderness town is built round her, "town|<name>|<hero>")
         $pat = if ($run.want) { $run.want } else { "castle|$(if ($run.map) { $run.map } else { '*' })|Warrior*" }
         if ($run.castle) { $ok = $ok -and $where -like $pat }
+        # (the list of 2026-12-31: a cave's walkable points, each with a floor under it: "...|floor|<points>|<without one>|<rooms>|<rooms its tiles lead to>", RD/RDCave16.cpp)
+        if ($run.map -eq "caves") { $fl = $where -split '\|floor\|'; $nf = if ($fl.Count -eq 2) { $fl[1].Split('|') } else { @() }; $ok = $ok -and $nf.Count -eq 4 -and [int]$nf[0] -gt 500 -and [int]$nf[1] -le 0.01 * [int]$nf[0] -and [int]$nf[2] -gt 1 -and [int]$nf[3] -eq [int]$nf[2] }
         # (PR #110's review: a ride of 0 m mounted had passed: the horse's metres, "horse|<m>|<mounted>", at least minM)
         if ($run.minM) { $f = $where.Split('|'); $ok = $ok -and $f.Count -ge 3 -and [double]$f[1] -ge $run.minM }
         if (-not $run.wild -and $savesTaken) { & $putSaves; $savesTaken = $false; "    the game's saves put back as they were" }

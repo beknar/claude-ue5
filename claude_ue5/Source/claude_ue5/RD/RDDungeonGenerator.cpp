@@ -1926,6 +1926,7 @@ void ARDDungeonGenerator::BeginPlay()
 	ApplyUpscaler31(Upscaler31(), false);          // (the user's of 2026-11-30: the Options page's Upscaler, every level)
 	ApplyBorderless20();                            // (the list of 2026-11-30: windowed fullscreen's chosen size, every level)
 	SessionSeed = FixedSessionSeed != 0 ? FixedSessionSeed : (int32)(FDateTime::Now().GetTicks() & 0x7fffffff);
+	{ extern int32 RDRunCampSeed35(); if (const int32 Cs = RDRunCampSeed35(); Cs != 0) SessionSeed = Cs; }          // (the list of 2026-12-31, PR 7: a long run's later levels by its seed, RDRunCampaign35.cpp)
 	ApplyBlunt29();          // (the list of 2026-12-17, PR 17: rd.Blunt29 0 draws none of the blunt weapons)
 	if (bBunker34) ApplyBunker34();          // (the list of 2026-12-28, PR 11: the bunker's key and tiers: RDBunker34.cpp)
 	if (bCave15) ApplyCave15();         // (the list of 2026-11-20's ninth phase: the tower's key and tier, before anything reads them)

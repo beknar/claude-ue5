@@ -17,6 +17,7 @@
 //     put on or used, then "trial_seconds" (8) of blows at "trial_pack" (3) monsters that do not fall, beside the same with nothing given ("plain").
 //     "open_tiers" says at which tier; "only": ["weapon", ...] some groups.
 //   - "wild": out of doors on the map brokenspire, gathering: RDRunWild.cpp's head.
+//   - "campaign": one hero in one game from level to level, the legs of the long run: RDRunCampaign35.cpp's head.
 //   - time goes in fixed steps (dt), as fast as the processor plays it; the sets of rooms are built whole, whatever the clock says; the engine's
 //     random numbers, the monsters' numbers and the level's clock begin alike (RDFightSim.cpp's head says why each).
 //   - a line of json an event, each with "ev", "t" (game seconds from the run's start) and "tier" (the highest open): start, feature, room, item,
@@ -148,6 +149,7 @@ bool URDRunSim::ReadList()
 	const TSharedPtr<FJsonObject>* K = nullptr;
 	if (O->TryGetObjectField(TEXT("kit"), K)) for (const auto& P : (*K)->Values) Kit.Add({ FName(*FString(P.Key)), FMath::Max(1, (int32)P.Value->AsNumber()) });
 	if (IsWildRun()) ReadWild(O.ToSharedRef());
+	if (IsCampaign35()) { ReadWild(O.ToSharedRef()); return !Hero.IsNone() && FixedDt >= 0.f && ReadCampaign35(O.ToSharedRef()); }
 	return !Hero.IsNone() && (IsWildRun() || Mode == TEXT("run") || Mode == TEXT("craft") || Mode == TEXT("trial") || Mode == TEXT("map")) && FixedDt >= 0.f;
 }
 
@@ -161,6 +163,7 @@ void URDRunSim::Emit(const TCHAR* Event, const TSharedRef<FJsonObject>& O, bool 
 	// (what every line has comes first in it: a line is read by eye as often as by a script)
 	const TSharedRef<FJsonObject> L = MakeShared<FJsonObject>();
 	L->SetStringField(TEXT("ev"), Event); L->SetNumberField(TEXT("t"), RDRunRound(LastNow - RunT0)); L->SetNumberField(TEXT("tier"), Open);
+	if (IsCampaign35()) CampMark35(L);
 	for (const auto& P : O->Values) L->SetField(P.Key, P.Value);
 	FString S; FJsonSerializer::Serialize(L, TJsonWriterFactory<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>::Create(&S));
 	Write(S);
@@ -295,7 +298,8 @@ void URDRunSim::EndRun(const FString& Reason)
 {
 	ARDDungeonGenerator* G = Gen.Get(); const URDCombatComponent* C = Cb.Get();
 	if (Fight.bOn) EndFight(LastNow, C && C->IsDead());
-	if (IsWildRun()) WildEnd();
+	if (IsCampaign35()) { if (CampLegEnd35(Reason)) return; }          // (a leg's end, not the run's)
+	else if (IsWildRun()) WildEnd();
 	const TSharedRef<FJsonObject> O = RDRunLine();
 	O->SetStringField(TEXT("reason"), Reason); O->SetStringField(TEXT("hero"), Hero.ToString()); O->SetNumberField(TEXT("seed"), Seed);
 	O->SetNumberField(TEXT("minutes"), RDRunRound((LastNow - RunT0) / 60.0)); O->SetNumberField(TEXT("deaths"), AllDeaths); O->SetNumberField(TEXT("rescues"), Rescues);
@@ -326,6 +330,7 @@ void URDRunSim::EndRun(const FString& Reason)
 	O->SetObjectField(TEXT("used"), Us); O->SetObjectField(TEXT("never_used"), Nv);
 	const TSharedRef<FJsonObject> Cm = RDRunLine(); for (const TPair<FString, int32>& P : CouldMake) Cm->SetNumberField(P.Key, P.Value);
 	O->SetObjectField(TEXT("could_make"), Cm);
+	if (IsCampaign35()) CampLegs35(O);
 	Emit(TEXT("end"), O, true); Finish(Reason, true);
 }
 
@@ -336,9 +341,18 @@ void URDRunSim::Tick(float Dt)
 	if (bFinished) return;
 	UWorld* W = GetWorld(); ++Frames;
 	const double Wall = FPlatformTime::Seconds(), Now = W->GetTimeSeconds();
+	if (bCampGone35) { if (!CampLeft35(Wall)) Finish(TEXT("the next level never opened"), false); return; }          // (another level is being opened)
 	if (Stage < 0)
 	{
 		StartWall = Wall; LastNow = RunT0 = Now;
+		// (a long run: the level it asked for, in the same game and the same file)
+		if (GRDRunBegun && CampArrives35(W->GetMapName()))
+		{
+			StartWall = GRDRunWall0; if (!ReadList()) { Finish(TEXT("the run does not read"), false); return; }
+			CampTake35(); Next(RDRunBoot, 1.f);
+		}
+		else
+		{
 		// (nor a level opened over and over before a run could begin: the fourth is the last)
 		if (++GRDRunWorlds > 3 && !GRDRunBegun) { ReadList(); GRDRunBegun = true; GRDRunWall0 = Wall; }
 		if (GRDRunBegun)
@@ -349,12 +363,16 @@ void URDRunSim::Tick(float Dt)
 			return;
 		}
 		if (!ReadList()) { if (OutFile.IsEmpty()) { bFinished = true; FPlatformMisc::RequestExitWithStatus(false, 4); } else Finish(TEXT("the run does not read"), false); return; }
+		// (begun from a leg's file: this level is only where the game starts)
+		if (FString Why; IsCampaign35() && CampFrom35(Why)) { GRDRunBegun = true; GRDRunWall0 = Wall; if (!Why.IsEmpty()) Finish(Why, false); return; }
 		Next(RDRunBoot, 2.f);
+		}
 	}
 	if (FixedDt > 0.f) GRDRunClock = (double)Frames * FixedDt;
 	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 	if (!Gen.IsValid()) if (TActorIterator<ARDDungeonGenerator> It(W); It) Gen = *It;
 	ARDDungeonGenerator* G = Gen.Get();
+	bCampWild35 = IsCampaign35() && G && G->bTown && G->bWild;
 	Her = PC ? PC->GetPawn() : nullptr; Cb = G ? G->GetPlayerCombat() : nullptr;
 	ACharacter* Ch = Cast<ACharacter>(Her.Get());
 	// (posed drawn or not: her blows and bolts leave from her hands' bones)
@@ -367,13 +385,15 @@ void URDRunSim::Tick(float Dt)
 		if (WallMinutes > 0.0 && Wall - StartWall > WallMinutes * 60.0) { if (Stage == RDRunPlay) EndRun(TEXT("not reached: wall time")); else Finish(TEXT("wall time"), false); return; }
 		if (!bHers) { if (Wall - StageWall > 120.0) Finish(TEXT("she is gone"), false); return; }
 		StageWall = Wall; LastNow = Now;
-		if (Stage == RDRunPlay) { if (IsWildRun()) WildPlay(Now, Dt); else Play(Now, Dt); } else if (Stage == RDRunTrial) TrialMode(Now); else CraftMode(Now);
+		if (Stage == RDRunPlay) { if (IsCampaign35() && CampTick35(Now)) {} else if (IsWildRun()) WildPlay(Now, Dt); else Play(Now, Dt); } else if (Stage == RDRunTrial) TrialMode(Now); else CraftMode(Now);
 		if (!bFinished && Now >= NextNan) { NextNan = Now + 1.0; WatchNan(); }
 		OwnWall += FPlatformTime::Seconds() - Wall;
 		return;
 	}
 	const ARDSection* S0 = G ? G->GetSection(FIntPoint::ZeroValue) : nullptr;
-	if (Now < Until || !bHers || !S0 || S0->IsBuilding() || G->IsCoverUp16() || (IsWildRun() && !G->IsWildReady())) return;
+	if (Now < Until || !bHers || G->IsCoverUp16()) return;
+	if (bCampWild35) { if (!CampWildReady35()) return; }          // (back from a cave she stands in the wilds, no town loaded)
+	else if (!S0 || S0->IsBuilding() || (IsWildRun() && !G->IsWildReady())) return;
 	URDCombatComponent* C = Cb.Get();
 	switch (Stage)
 	{
@@ -388,6 +408,14 @@ void URDRunSim::Tick(float Dt)
 #endif
 		Next(RDRunHero, 0.f); break;
 	case RDRunHero:
+		if (bCampLater35)
+		{
+			// (another level of a long run: she stands where the game put her with what she carried; the chance, the building and the settings as at the start)
+			FMath::RandInit(RDRunCampSeed35()); FMath::SRandInit(RDRunCampSeed35()); R.Initialize(RDRunCampSeed35()); C->SeedSpells(RDRunCampSeed35());
+			G->SetFrameBudget(1e9f); if (IsWildRun()) G->WildBuildBudgetMs = 1e9f;
+			G->Difficulty = FMath::Clamp(Difficulty, 0, 3); G->bKeepItemsOnDeath = bKeep; GRDRunBegun = true;
+			Next(RDRunSettle, 0.5f); break;
+		}
 		// (begun at a whole 1024 s of the level's clock, its times being compared as floats; the numbers of chance and of the monsters from the seed)
 		W->TimeSeconds = 1024.0 * (FMath::FloorToDouble(W->TimeSeconds / 1024.0) + 1.0); W->UnpausedTimeSeconds = W->TimeSeconds;
 		ARDMonster::NextSimId = 1; FMath::RandInit(Seed); FMath::SRandInit(Seed); R.Initialize(Seed);
@@ -404,8 +432,9 @@ void URDRunSim::Tick(float Dt)
 		G->FixedSessionSeed = Seed; G->RestartPlay(Seed); C->SeedSpells(Seed); Next(RDRunSettle, 0.8f); break;
 	case RDRunSettle:
 		C->SetScriptedOnly(false); C->SetInventoryOpen(false); C->SetCraftingOpen(false);
-		if (OpenTiers > 1) G->DebugOpenTiers(OpenTiers, Mode == TEXT("run"));
-		if (bFinalNow && Mode == TEXT("run"))
+		if (bCampLater35) { Next(RDRunGo, 0.3f); break; }
+		if (OpenTiers > 1) G->DebugOpenTiers(OpenTiers, Mode == TEXT("run") || IsCampaign35());
+		if (bFinalNow && (Mode == TEXT("run") || IsCampaign35()))
 		{
 			// (the biggest room but the hall she begins in)
 			int32 Big = -1, Most = 0; const int32 Hall = S0->RoomAt(G->GetStartRoomCenter());
@@ -422,7 +451,7 @@ void URDRunSim::Tick(float Dt)
 	case RDRunGo:
 	{
 		RunT0 = LastNow = TierT0 = Now; Open = G->GetHighestOpenTier();
-		if (FString No; IsWildRun() && !WildBegin(No)) { Finish(No, false); break; }
+		if (FString No; IsWildRun() && !IsCampaign35() && !WildBegin(No)) { Finish(No, false); break; }
 		// (an open list stops the game: in a run nothing does)
 		C->bInventoryPausesGame = false;
 		Map = W->GetMapName();
@@ -435,8 +464,8 @@ void URDRunSim::Tick(float Dt)
 		O->SetNumberField(TEXT("max_hp"), RDRunRound(C->GetMaxHealth())); O->SetNumberField(TEXT("max_mana"), RDRunRound(C->GetMaxMana()));
 		TArray<FString> Ws, Is; for (const FRDWeaponDef& X : G->Weapons) Ws.Add(X.Name.ToString()); for (const FName& N : C->CarriedOrder) Is.Add(N.ToString());
 		RDRunStrings(O, TEXT("weapons"), Ws); RDRunStrings(O, TEXT("items"), Is);
-		if (IsWildRun()) WildStart(O);
-		Emit(TEXT("start"), O, true);
+		if (IsWildRun() && !IsCampaign35()) WildStart(O);
+		if (!IsCampaign35() || CampStart35(O)) Emit(TEXT("start"), O, true);          // (one start a game)
 		if (Mode == TEXT("map"))
 		{
 			// (the whole dungeon of this seed and nobody in it: every set of every tier built once, its map written)
@@ -451,6 +480,7 @@ void URDRunSim::Tick(float Dt)
 		G->AutoplayGoal = RDRunFar; G->AutoplayPath = { Ch->GetActorLocation() };
 		ListFeatures(); if (!C->IsRunMode()) C->SetRunMode(true);
 		MovedAt = Ch->GetActorLocation(); MovedT = Now; PrevDealt = C->DamageDealt; PrevAttacks = C->AttacksMade; PrevUsed = C->ItemsUsed;
+		if (IsCampaign35()) CampWorld35(Now);
 		Next(RDRunPlay, 0.f); break;
 	}
 	default: break;
@@ -666,7 +696,8 @@ void URDRunSim::Watch(double Now)
 		Emit(TEXT("at"), O);
 	}
 	// ---- the run's end
-	if (G->bFinalBossSlain) EndRun(TEXT("won"));
+	if (IsCampaign35()) CampEnds35(Now);
+	else if (G->bFinalBossSlain) EndRun(TEXT("won"));
 	else if (Open > TopTier) EndRun(FString::Printf(TEXT("tier %d done"), TopTier));
 	else if (TierDeaths >= DeathCap) EndRun(TEXT("not reached: deaths"));
 	else if (TierMinutes > 0.0 && Now - TierT0 > TierMinutes * 60.0) EndRun(TEXT("not reached: tier time"));
@@ -932,6 +963,28 @@ int32 URDRunSim::PadWay(double Now, FIntPoint From, FIntPoint Want, int32& OutTi
 	return OutTier > 0 ? Best + (TeleportRing().IsNone() ? RDRunSteps(From, FIntPoint::ZeroValue) : 0) : 99;
 }
 
+/** why there is no way from her to a goal: the two places, and how much of the set she can walk to, with the blocked tiles beside it */
+static FString RDRunWhyNoWay(const ARDSection* S, float Tile, const FVector& L, const FVector& To)
+{
+	auto At = [Tile](const FIntPoint& T) { return FVector((T.X + 0.5f) * Tile, (T.Y + 0.5f) * Tile, 0.f); };
+	auto Of = [Tile](const FVector& P) { return FIntPoint(FMath::FloorToInt(P.X / Tile), FMath::FloorToInt(P.Y / Tile)); };
+	auto Say = [&](const FVector& P) { const FIntPoint T = Of(P); return FString::Printf(TEXT("%d,%d room %d walkable %d"), T.X, T.Y, S->RoomAt(P), S->IsWalkableAt27(P) ? 1 : 0); };
+	TSet<FIntPoint> Got; TSet<int32> Os; TArray<FIntPoint> Q; FString Bl, Ow; int32 Nr = 0, Nb = 0;
+	FVector From = L; if (!S->IsWalkableAt27(L)) for (const FVector& X : S->GetRoomFreeTiles(S->RoomAt(L))) if (From == L || FVector::DistSquared2D(X, L) < FVector::DistSquared2D(From, L)) From = X;
+	Q.Add(Of(From)); Got.Add(Q[0]);
+	for (int32 H = 0; H < Q.Num() && H < 20000; ++H)
+	{
+		++Nr; Os.Add(S->RoomAt(At(Q[H])));
+		for (const FIntPoint D : { FIntPoint(1, 0), FIntPoint(-1, 0), FIntPoint(0, 1), FIntPoint(0, -1) })
+		{
+			const FIntPoint T = Q[H] + D; const FVector P = At(T); const int32 O = S->RoomAt(P); if (O < 0 || Got.Contains(T)) continue;
+			Got.Add(T); if (S->IsWalkableAt27(P)) Q.Add(T); else if (++Nb <= 14) Bl += FString::Printf(TEXT(" %d,%d/%d"), T.X, T.Y, O);
+		}
+	}
+	for (const int32 O : Os) Ow += FString::Printf(TEXT(" %d"), O);
+	return FString::Printf(TEXT("from %s; to %s; %d tiles to walk, rooms%s; %d blocked beside them:%s"), *Say(L), *Say(To), Nr, *Ow, Nb, *Bl);
+}
+
 /** the way to a goal over the set's tiles, then straight on to what stands off a tile; false: none */
 bool URDRunSim::PathTo(ARDSection* S, const FVector& L, const FGoal& Gl, TArray<FVector>& Out) const
 {
@@ -1052,7 +1105,7 @@ bool URDRunSim::LocalGoals(double Now, ARDSection* S, bool bWork, const FIntVect
 	{
 		if (Cs[I].Cost >= BestCost) break;
 		++Asked;
-		if (!PathTo(S, L, Cs[I], P)) { FAside& A = Aside.FindOrAdd(Cs[I].Key); ++A.Times; A.Until = Now + 120.0 * FMath::Min(A.Times, 5); ++NoWays; if (NoWayKeys.Num() < 12) NoWayKeys.AddUnique(Cs[I].Key); if (Asked == 8 && Best < 0 && I + 1 < Cs.Num()) Asked = 7; continue; }
+		if (!PathTo(S, L, Cs[I], P)) { FAside& A = Aside.FindOrAdd(Cs[I].Key); ++A.Times; A.Until = Now + 120.0 * FMath::Min(A.Times, 5); ++NoWays; if (NoWayKeys.Num() < 12 && !NoWayKeys.Contains(Cs[I].Key)) { NoWayKeys.Add(Cs[I].Key); if (A.Times == 1 && NoWayKeys.Num() <= 4) { const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>(); O->SetStringField(TEXT("key"), Cs[I].Key); O->SetStringField(TEXT("why"), RDRunWhyNoWay(S, G->TileSize, L, Cs[I].At)); Emit(TEXT("noway"), O, true); } } if (Asked == 8 && Best < 0 && I + 1 < Cs.Num()) Asked = 7; continue; }
 		if (const float K = RDRunLength(L, P) * Cs[I].Weight; K < BestCost) { BestCost = K; Best = I; BestP = P; }
 	}
 	return Best >= 0 && Take(Now, Cs[Best], BestP);
@@ -1514,7 +1567,8 @@ int32 URDRunSim::WantLine(const TArray<FString>& P) const
 		const int32 Ix = G->FindItem(FName(*P[1])); if (Ix < 0) return 0;
 		if (!Crafted.Contains(P[1])) return 4;
 		const FRDItemDef& It = G->Items[Ix]; const int32 N = C->GetItemCount(It.Name);
-		const int32 Stock = It.Kind == ERDItemKind::Healing ? 8 : It.Kind == ERDItemKind::Mana ? (C->GetMaxMana() > 0.f ? 6 : 0) : It.Kind == ERDItemKind::Food ? 5 : It.Kind == ERDItemKind::Repair ? 3 : It.Kind == ERDItemKind::Scroll ? 2 : 0;
+		const int32 Stock = It.Kind == ERDItemKind::Healing ? 8 : It.Kind == ERDItemKind::Mana ? (C->GetMaxMana() > 0.f ? 6 : 0) : It.Kind == ERDItemKind::Food ? 5 : It.Kind == ERDItemKind::Repair ? 3 : It.Kind == ERDItemKind::Scroll ? 2
+			: It.Kind == ERDItemKind::Poison35 ? 4 : It.Kind == ERDItemKind::Trap35 ? 6 : 0;          // (the list of 2026-12-31: the Rogue's vials and traps)
 		return N < Stock ? 2 : 0;
 	}
 	if (P[0] == TEXT("mend")) return P.Num() >= 7 && P[3] == TEXT("1") && FCString::Atof(*P[5]) < FCString::Atof(*P[6]) * 0.5f && !CraftFailed.Contains(TEXT("mend ") + P[1]) ? 3 : 0;
@@ -1703,7 +1757,7 @@ void URDRunSim::TrialList()
 	for (const FRDItemDef& It : G->Items)
 	{
 		// (what the tiers of this dungeon, or a recipe of it, may give)
-		const int32 T = TierOf(It); if (T > FMath::Max(G->MaxTier, 5)) continue;
+		const int32 T = TierOf(It); if (T > FMath::Max(G->MaxTier, 5) && It.Kind != ERDItemKind::Tome) continue;          // (every spell, the later dungeons' too: the list of 2026-12-31)
 		if (It.Weight <= 0.f && !G->Recipes.ContainsByPredicate([&It](const FRDRecipe& X) { return X.Item == It.Name && X.Tier <= 5; }) && It.Kind != ERDItemKind::Tome) continue;
 		switch (It.Kind)
 		{
@@ -1715,6 +1769,9 @@ void URDRunSim::TrialList()
 		case ERDItemKind::Shield: Add(TEXT("shield"), It.Name, T); break;
 		case ERDItemKind::Slash: if (G->HeroSlashes()) Add(TEXT("slash"), It.Name, T); break;
 		case ERDItemKind::Healing: case ERDItemKind::Mana: case ERDItemKind::Speed: case ERDItemKind::Food: case ERDItemKind::Torch: case ERDItemKind::Light: Add(TEXT("item"), It.Name, T); break;
+		// (the list of 2026-12-31: the Rogue's vials and traps)
+		case ERDItemKind::Poison35: if (G->CurrentHero == TEXT("Rogue")) Add(TEXT("poison"), It.Name, T); break;
+		case ERDItemKind::Trap35: if (G->CurrentHero == TEXT("Rogue")) Add(TEXT("trap"), It.Name, T); break;
 		default: break;
 		}
 	}
@@ -1739,6 +1796,8 @@ void URDRunSim::TrialList()
 	if (TrialFoe.IsNone()) { TArray<FString> N; for (int32 Of = FMath::Clamp(Open, 1, 5); Of > 0 && N.Num() == 0; --Of) for (const FRDMonsterDef& D : G->Monsters) if (D.Mesh && D.Tier == Of && D.Weight > 0.f && !D.bShoots && !D.bHeals && !D.bSkyBeam) N.Add(D.Name.ToString()); N.Sort(); if (N.Num() > 0) TrialFoe = FName(*N[0]); }
 	else if (!G->Monsters.ContainsByPredicate([&](const FRDMonsterDef& D) { return D.Name == TrialFoe; })) { if (const FRDMonsterDef* D = G->Monsters.FindByPredicate([&](const FRDMonsterDef& X) { return X.Mesh && X.Title == TrialFoe.ToString(); })) TrialFoe = D->Name; }          // (named as the game shows it)
 	const TSharedRef<FJsonObject> O = RDRunLine(); O->SetNumberField(TEXT("trials"), Trials.Num()); O->SetStringField(TEXT("foe"), TrialFoe.ToString()); O->SetNumberField(TEXT("pack"), TrialPack); O->SetNumberField(TEXT("seconds"), TrialSecs); Emit(TEXT("trials"), O, true);
+	// (mana enough for the dearest spell: it is given back at every step, and a hundred left five of them never cast)
+	if (G->PlayerMaxMana > 0.f) { float Most = 0.f; for (const FRDSpellDef& D : G->Spells) Most = FMath::Max(Most, D.Mana); G->PlayerMaxMana = FMath::Max(G->PlayerMaxMana, Most + 20.f); }
 	C->SetScriptedOnly(true); WatchThings(false); TrialI = 0; TrialStep = 0;
 }
 
@@ -1783,7 +1842,7 @@ bool URDRunSim::TrialGive(const FTrial& T, FString& Says)
 		if (I < 0) { for (const FRDItemDef& It : G->Items) if (It.Kind == ERDItemKind::Tome && It.Spell == T.Name) { C->AddItem(It.Name, 1); if (BySpell(T.Name) < 0) C->UseItem(It.Name); break; } if (BySpell(T.Name) < 0) C->LearnSpell(T.Name); I = BySpell(T.Name); }
 		bOk = I >= 0; if (bOk) TrialWith = I;
 	}
-	else if (T.Group == TEXT("scroll")) { C->AddItem(T.Name, 1); TrialUse = true; }
+	else if (T.Group == TEXT("scroll") || T.Group == TEXT("poison") || T.Group == TEXT("trap")) { C->AddItem(T.Name, 1); TrialUse = true; }
 	else if (T.Group == TEXT("ability"))
 	{
 		const FRDSecondaryDef* D = G->Secondaries.FindByPredicate([&T](const FRDSecondaryDef& X) { return X.Name == T.Name; }); FName Sp;
@@ -1807,7 +1866,7 @@ bool URDRunSim::TrialGive(const FTrial& T, FString& Says)
 /** what the trial's foes have left together: what they lose holds what a mark, a curse, acid and an ally add to her blows (DamageDealt does not) */
 static double RDRunFoesHp(const ARDDungeonGenerator* G, const FVector& At)
 {
-	double Sum = 0.0; for (const ARDMonster* M : G->GetMonsters()) if (IsValid(M) && !M->IsDead() && !M->IsAlly() && FVector::Dist2D(M->GetActorLocation(), At) < 6000.0) Sum += M->GetHealth();
+	double Sum = 0.0; for (const ARDMonster* M : G->GetMonsters()) if (IsValid(M) && !M->IsDead() && !M->IsAlly() && FVector::Dist2D(M->GetActorLocation(), At) < 30000.0) Sum += M->GetHealth();          // (as far as Clear's: a Displacer's foes, set down elsewhere, were counted as slain)
 	return Sum;
 }
 
@@ -1825,7 +1884,7 @@ void URDRunSim::TrialMode(double Now)
 			const TSharedRef<FJsonObject> O = RDRunLine(); O->SetStringField(TEXT("hero"), Hero.ToString()); O->SetNumberField(TEXT("trials"), Trials.Num()); O->SetStringField(TEXT("reason"), TEXT("all trials done")); Emit(TEXT("end"), O, true);
 			Finish(TEXT("all trials done"), true); return;
 		}
-		C->BreakOffMoves(); Clear(); C->ClearItems(); G->Weapons = StartWeapons; C->ResetWeapons(); C->ForgetFall(); TrialFell = false;
+		C->BreakOffMoves(); Clear(); C->ClearItems(); G->Weapons = StartWeapons; C->ResetWeapons(); C->ForgetFall(); G->ClearTraps35(); TrialFell = false;
 		// (what the last thing left on her: a draught's minutes, a ward's)
 		C->Effects.Reset(); C->ResistTerms29.Reset(); C->UpdateWalkSpeed();
 		Ch->SetActorLocationAndRotation(Ctr + FVector(0, 0, 100), FRotator::ZeroRotator, false, nullptr, ETeleportType::TeleportPhysics); Ch->GetCharacterMovement()->StopMovementImmediately();
@@ -1872,7 +1931,7 @@ void URDRunSim::TrialMode(double Now)
 		if (TrialUse && !TrialUsed)
 		{
 			if (Now < TrialNextUse) return;
-			TrialNextUse = Now + 0.5; TrialUsed = T.Group == TEXT("scroll") ? C->ReadScroll(T.Name) : C->UseSecondary(T.Name); TrialSays = C->Message;
+			TrialNextUse = Now + 0.5; TrialUsed = T.Group == TEXT("scroll") ? C->ReadScroll(T.Name) : T.Group == TEXT("poison") ? C->CoatWeapon35(T.Name, TrialWith) : T.Group == TEXT("trap") ? C->LayTrap35(T.Name) : C->UseSecondary(T.Name); TrialSays = C->Message;
 			if (TrialUsed || Now - TrialT0 < 3.0) return;          // (three seconds of asking, then she fights without it)
 		}
 		// (a scroll's harm is its own: she does not strike beside it)

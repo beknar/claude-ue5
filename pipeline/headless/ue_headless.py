@@ -6,11 +6,12 @@ The servers are named in claude_ue5/Saved/headless/hosts.json (ignored: the repo
   deploy <folder> <name>      a build copied to every server that runs jobs (never over a build of that name, nor where it would leave less than 3 GB)
   program <folder> <from> <name>   a build <name> made on every server that has <from>: its files by links (no room taken), its program (Binaries/Linux) from
                               <folder>. For a change to the C++ alone: what was cooked must still fit (no property added, taken away or renamed)
-  run <jobs.json> <out dir>   the list shared out, one job to whoever has room: [{"id", "build", "exe", "args", "timeout", "mem_gb"}];
+  run <jobs.json> <out dir>   the list shared out, one job to whoever has room: [{"id", "build", "exe", "args", "timeout", "mem_gb", "inputs"}];
+                              (inputs, if any: {"<name>": "<file here>"}, laid on the server beside the jobs, to be read only: @IN@ in an arg is their folder)
                               a job whose server fails goes back on the list (3 tries); its folder comes back to <out dir>/<id>,
                               a copy goes to the archive server, and <out dir>/summary.json says where each ran and what it used
 python 3, no packages"""
-import io, json, os, shlex, subprocess, sys, tarfile, time
+import io, json, os, re, shlex, subprocess, sys, tarfile, time
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOSTS = os.environ.get("UE_HEADLESS_HOSTS") or os.path.join(HERE, "..", "..", "claude_ue5", "Saved", "headless", "hosts.json")
@@ -90,6 +91,16 @@ def fetch(h, rid, out, archive):
     return job(h, "clean", rid)[0] == 0
 
 
+def put(h, j, stamp):
+    """a job's own files laid on the server (readable by it, not writable); their folder"""
+    d = f"{h['root']}/inputs/{stamp}/{j['id']}"; b = io.BytesIO()
+    def mode(t): t.mode = 0o644; t.uid = t.gid = 0; t.uname = t.gname = ""; return t
+    with tarfile.open(fileobj=b, mode="w") as t:
+        for n, f in j["inputs"].items(): t.add(f, arcname=n, filter=mode)
+    c, _, e = ssh(h, f"umask 022; mkdir -p {shlex.quote(d)} && tar -xf - -C {shlex.quote(d)} --no-same-owner", b.getvalue(), timeout=300)
+    return (d, "") if c == 0 else (None, e or "its files could not be laid there")
+
+
 def written(j, folder):
     """does the job's own result (its -RD...Out=@JOB@/<file>) hold a line? A game whose map is not in the package ends at once and says 0"""
     want = [os.path.basename(a.split("=", 1)[1]) for a in j.get("args", []) if a.startswith("-RD") and "Out=@JOB@/" in a]
@@ -101,12 +112,24 @@ ROUNDS = os.path.join(os.path.dirname(os.path.abspath(HOSTS)), "rounds")
 
 
 def run(hosts, jobs, out):
+    stamp = time.strftime("%m%d%H%M%S"); laid = {}
+    try: return play(hosts, jobs, out, stamp, laid)
+    finally:          # (the files laid for its jobs, also when it is broken off)
+        for h in hosts:
+            if any(ip == h["ip"] for ip, _ in laid): ssh(h, f"rm -rf --one-file-system -- {shlex.quote(h['root'] + '/inputs/' + stamp)}")
+
+
+def play(hosts, jobs, out, stamp, laid):
     ids = [j["id"] for j in jobs]; assert len(set(ids)) == len(ids), "two jobs of one id"
+    # (uejob.sh's names: 64 of these letters, 13 of them the round's stamp and the try)
+    odd = [i for i in ids if not re.fullmatch(r"[A-Za-z0-9._-]{1,50}", i)]; assert not odd, f"no names for jobs: {odd[:3]}"
     # (the game drops the end of a long command line without a word: 12,900 letters lost the -RDSimOut at their end, 22,500 too; 4,500 went whole)
     long = [j["id"] for j in jobs if sum(len(a) + 1 for a in j.get("args", [])) > 10000]; assert not long, f"command lines too long for the game: {long[:5]}: fewer fights a job"
-    stamp = time.strftime("%m%d%H%M%S"); todo = [(j, 1) for j in jobs]; live = {}; done = {}; miss = {}; said = {}
+    todo = [(j, 1) for j in jobs]; live = {}; done = {}; miss = {}; said = {}; bad = {}
+    takes = lambda h, s, j: j["build"] in s["builds"] and j["mem_gb"] <= h["mem_gb"] and bad.get((h["ip"], j["id"]), 0) < 5          # (bad: her files could not be laid there)
+    gone = [f for j in jobs for f in j.get("inputs", {}).values() if not os.path.isfile(f)]; assert not gone, f"no such file: {gone[:3]}"
     # (the round's name (its results folder's), its jobs and where they come back to: what dashboard.py shows)
-    os.makedirs(ROUNDS, exist_ok=True); json.dump({"name": os.path.basename(os.path.abspath(out)), "stamp": stamp, "began": time.time(), "jobs": ids, "out": os.path.abspath(out)}, open(os.path.join(ROUNDS, stamp + ".json"), "w"), indent=1)
+    os.makedirs(ROUNDS, exist_ok=True); json.dump({"name": os.path.basename(os.path.abspath(out)), "stamp": stamp, "began": time.time(), "jobs": ids, "counts": {j["id"]: j["count"] for j in jobs if "count" in j}, "out": os.path.abspath(out)}, open(os.path.join(ROUNDS, stamp + ".json"), "w"), indent=1)
     arch = next((h for h in hosts if h.get("archive")), None); runs = [h for h in hosts if h["runs"]]
     while todo or live:
         with ThreadPoolExecutor(8) as ex: st = dict(zip([h["ip"] for h in runs], ex.map(state, runs)))
@@ -127,13 +150,24 @@ def run(hosts, jobs, out):
         for h in runs:
             s = st[h["ip"]]
             if not s or sum(1 for x in live.values() if x[0] is h) >= h["slots"]: continue
-            k = next((i for i, (j, n) in enumerate(todo) if j["build"] in s["builds"] and j["mem_gb"] <= h["mem_gb"]), None)
+            k = next((i for i, (j, n) in enumerate(todo) if takes(h, s, j)), None)
             if k is None: continue
             j, n = todo[k]; rid = f"{j['id']}.{stamp}.{n}"
-            c, o, e = job(h, "start", rid, j["build"], j["timeout"], j["mem_gb"], j["exe"], *j.get("args", []))
+            args = j.get("args", [])
+            if j.get("inputs"):          # (once a server and job: a start refused is asked again every few seconds)
+                at = laid.get((h["ip"], j["id"]))
+                if not at:
+                    at, e = put(h, j, stamp)
+                    if not at:
+                        bad[(h["ip"], j["id"])] = bad.get((h["ip"], j["id"]), 0) + 1
+                        if said.get(h["ip"]) != e: said[h["ip"]] = e; print(f"  {h['ip']}: {e}")
+                        continue
+                    laid[(h["ip"], j["id"])] = at
+                args = [a.replace("@IN@", at) for a in args]
+            c, o, e = job(h, "start", rid, j["build"], j["timeout"], j["mem_gb"], j["exe"], *args)
             if c == 0 or c == 255: todo.pop(k); live[rid] = (h, j, n)   # (255: the line broke; the next status tells whether it started)
             elif said.get(h["ip"]) != e: said[h["ip"]] = e; print(f"  {h['ip']}: {e}")
-        if todo and not live and all(not s or not any(j["build"] in s["builds"] and j["mem_gb"] <= h["mem_gb"] for j, _ in todo) for h, s in ((h, st[h["ip"]]) for h in runs)):
+        if todo and not live and all(not s or not any(takes(h, s, j) for j, _ in todo) for h, s in ((h, st[h["ip"]]) for h in runs)):
             for j, n in todo: done[j["id"]] = {"status": "no_server", "tries": n}
             print("no server can take what is left"); break
         time.sleep(3)

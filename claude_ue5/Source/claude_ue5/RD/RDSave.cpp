@@ -41,6 +41,9 @@ namespace
 	}
 }
 
+/** the game instance as a save holds it, for a long run's own files (the list of 2026-12-31, PR 7: RDRunCampaign35.cpp) */
+void RDGameBytes35(URDGameInstance* GI, TArray<uint8>& Bytes, bool bLoad) { RDSerializeGame(GI, Bytes, bLoad); }
+
 bool ARDDungeonGenerator::SaveGameNow(const FString& Slot, const FString& Why, const FString& Name)
 {
 	URDGameInstance* GI = URDGameInstance::Of(this);

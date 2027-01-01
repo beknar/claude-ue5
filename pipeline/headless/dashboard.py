@@ -6,7 +6,9 @@ answered to this machine only, or with lan= to the machines of that network too 
 The maps: a dungeon's rooms are the same for every hero of one seed. They are kept in claude_ue5/Saved/headless/maps, written from the runs' own "map" lines
 (a set of rooms as she comes to it) or, the whole dungeon at once, from a run of run_jobs.py's mode=map; the way she went is their "trail" lines'. A run of a build
 before 2026-12-28 22:00 has neither: its map shows the rooms she entered and the shortest walk between them. Out of doors (run_jobs.py's mode=wild) there are no
-rooms: the map is the ground within 25 m of her way, with what she found, where she fell and the land's names; the land itself is not written by a run"""
+rooms: the map is the ground within 25 m of her way, with what she found, where she fell and the land's names; the land itself is not written by a run
+A long run (mode=campaign) goes through several levels: its "world" line begins a new map, its "leg" lines are the strip of legs over it. Of a job that tries
+things (mode=trial, mode=craft) or plays single fights (fight_jobs.py) the page shows what is being tried and how many are done"""
 import re, collections, glob, http.server, ipaddress, json, os, socket, subprocess, sys, threading, time, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import ue_headless
@@ -37,30 +39,52 @@ def counters():
 class Run:          # (what a job's run.jsonl has said so far: read on from where the last look ended)
     def __init__(s, i): s.i, s.at, s.rest, s.n, s.d, s.done, s.since, s.heard = i, 0, b"", collections.Counter(), {"id": i}, None, 0, None; s.sent, s.maps, s.path, s.rooms, s.in_, s.marks = 0, [], [], [], None, []
     def look(s):
-        try:
-            with open("jobs/%s/run.jsonl" % s.i, "rb") as f: f.seek(s.at); b = f.read(8 << 20)
-        except OSError: return s.d
+        b = None
+        for n in ("run", "fights"):
+            try:
+                with open("jobs/%s/%s.jsonl" % (s.i, n), "rb") as f: f.seek(s.at); b = f.read(8 << 20)
+                break
+            except OSError: pass
+        if b is None: return s.d
         s.at += len(b); L = (s.rest + b).split(b"\n"); s.rest = L.pop(); d = s.d
         for l in L:
             try: e = json.loads(l)
             except ValueError: continue
+            if "ev" not in e:          # (a single fight of fight_jobs.py's: a line each, written when it is over)
+                if "id" in e: s.n["tried"] += 1; d.update(mode="fight", hero=e.get("hero"), tier=e.get("tier"), tried=s.n["tried"], trying=e["id"], failed=d.get("failed", 0) + ("error" in e), won=d.get("won", 0) + bool(e.get("won"))); s.heard = time.monotonic()
+                continue
             k = e.get("ev"); s.n[k] += 1; d["t"], d["tier"] = e.get("t"), e.get("tier")
-            if d.get("mode") == "wild": s.wild(k, e)
-            if k == "start": d.update({q: e.get(q) for q in ("hero", "seed", "mode", "map", "difficulty", "tiers", "tier_share", "wall_minutes", "open_tiers", "deaths_cap", "land", "biome", "minutes")})
+            if "gtier" in e: d["gtier"] = e["gtier"]
+            if s.land(): s.wild(k, e)
+            if k == "start": d.update({q: e.get(q) for q in ("hero", "seed", "mode", "map", "difficulty", "tiers", "tier_share", "wall_minutes", "open_tiers", "deaths_cap", "land", "biome", "minutes")}); d["legs"] = [{"name": n} for n in e.get("legs") or []]; d["layout"] = "%s_s%s" % (e.get("map"), e.get("seed"))
+            elif k == "world": s.world(e)
+            elif k == "leg":
+                for g in d.get("legs") or []:
+                    if g["name"] == e.get("name"): g.update({q: e.get(q) for q in ("what", "outcome", "minutes", "deaths", "gtier", "how", "given") if q in e}); g["at"] = e.get("t")
+            elif k == "way": d["way"] = {q: e.get(q) for q in ("to", "how", "why")}
+            elif k == "trials": d["of"] = e.get("trials"); d["foe"] = e.get("foe")
+            elif k in ("trial", "recipe"): s.n["tried"] += 1; d["tried"] = s.n["tried"]; d["trying"] = ("%s (%s)" % (e.get("name"), e.get("group"))) if k == "trial" else e.get("item"); s.heard = time.monotonic()
             elif k == "at":
                 d.update({q: e.get(q) for q in ("hp", "deaths", "done", "goal", "doing", "wall_s")})
-                if d.get("mode") == "wild": d.update({q: e.get(q) for q in ("biome", "finds", "materials", "walked_m")})          # (out of doors: no rooms; a find is what goes on)
+                if s.land(): d.update({q: e.get(q) for q in ("biome", "finds", "materials", "walked_m")})          # (out of doors: no rooms; a find is what goes on)
                 went = e.get("done") or e.get("finds")
                 if went != s.done: s.done, s.since = went, e.get("wall_s") or 0
                 d["still_s"] = (e.get("wall_s") or 0) - s.since; s.heard = time.monotonic()
             elif k == "room": d["room"] = e.get("kind"); s.go(e)
-            elif k == "map": s.maps.append({q: e.get(q) for q in ("set", "ring", "tile", "tile0", "rects", "doors")})
+            elif k == "map": s.maps.append(dict({q: e.get(q) for q in ("set", "ring", "tile", "tile0", "rects", "doors")}, **({"of": d["layout"]} if d.get("layout") else {})))
             elif k == "trail": s.path += e.get("p") or []; d["to"] = e.get("to")
             elif k == "boss": d.setdefault("bosses", []).append(e.get("name"))
             elif k == "craft" and e.get("made"): s.n["made"] += 1
             elif k == "fight": s.n["kills"] += e.get("kills") or 0; s.go(e)
             elif k == "end": d["end"] = e.get("reason")
         d["quiet_s"] = time.monotonic() - s.heard if s.heard else 0; d.update(rescues=s.n["rescue"], crafts=s.n["made"], kills=s.n["kills"]); return d
+    def land(s): return s.d.get("mode") == "wild" or s.d.get("kind") == "land"
+    def world(s, e):          # (a long run on another map, or at another leg of the same: her way, rooms and finds begin anew there; the rooms read so far are kept for whom they belong to)
+        d = s.d
+        for q in ("room", "done", "goal", "doing", "to", "finds", "materials", "walked_m", "biome", "tiers", "title", "gfirst", "gtop", "bosses"): d.pop(q, None)
+        d.update({q: e.get(q) for q in ("map", "kind", "tiers", "title", "biome", "gfirst", "gtop") if q in e}); d["places"] = d.get("places", 0) + 1
+        w = "_" + "".join(c if c.isalnum() else "n" if c == "-" else "_" for c in e["key"]) if e.get("key") and e.get("map") in ("caves", "bunkers") else ""
+        d["layout"] = "%s%s_s%s" % (e.get("map"), w, e.get("seed", d.get("seed"))); s.path, s.rooms, s.marks, s.in_, s.sent, s.done = [], [], [], None, 0, None; s.here = [None, None]
     def wild(s, k, e):          # (what the map of the wilds shows beside her way: [kind, seconds, x, y in metres, words]; a death is where her way had come to)
         t = round(e.get("t") or 0)
         if k in ("item", "at") and e.get("biome"): s.marks.append(["found" if k == "item" else "land", t, e.get("x"), e.get("y"), [e.get("got"), e.get("from")] if k == "item" else e["biome"]])
@@ -109,11 +133,14 @@ def learn(key, maps):          # (under LOCK: sets of rooms not known yet, kept)
 
 
 def take(j):          # (under LOCK: a job's news put with what is known of it)
-    n = j.pop("news", None); key = f"{j.get('map')}_s{j.get('seed')}"; j["layout"] = key
+    n = j.pop("news", None); key = j.get("layout") or f"{j.get('map')}_s{j.get('seed')}"; j["layout"] = key
     if n is None: return
     if n["part"] == 0 or j["id"] not in TRACKS: TRACKS[j["id"]] = {"born": time.time(), "path": [], "rooms": [], "marks": []}
     t = TRACKS[j["id"]]; t["path"] += n["path"]; t["rooms"] += n["rooms"]; t["marks"] += n["marks"]
-    if j.get("seed") is not None and j.get("mode") != "wild": learn(key, n["maps"])
+    if j.get("seed") is None or j.get("mode") == "wild": return
+    of = {}
+    for m in n["maps"]: of.setdefault(m.pop("of", key), []).append(m)
+    for k, v in of.items(): learn(k, v)
 
 
 def ended(folder):          # (what a finished run says at its end: the last lines of its run.jsonl, read once; of a run that only wrote the dungeon's map, all of it)
@@ -129,18 +156,29 @@ def ended(folder):          # (what a finished run says at its end: the last lin
                     if e.get("ev") == "map": ms.append({q: e.get(q) for q in ("set", "ring", "tile", "tile0", "rects", "doors")})
         if key:
             with LOCK: learn(key, ms)
-    d = {}; last = None
+    d = {}; last = None; legs = {}
+    if os.path.basename(folder).startswith("campaign_"):          # (its legs: the lines of their ends, all through the file)
+        for p in glob.glob(os.path.join(folder, "*", "run.jsonl"))[:1]:
+            with open(p, encoding="utf-8", errors="replace") as f:
+                for l in f:
+                    if '"leg"' not in l or '"what"' not in l: continue
+                    try: e = json.loads(l)
+                    except ValueError: continue
+                    if e.get("ev") == "leg":
+                        for n in e.get("legs") or []: legs.setdefault(n, {"name": n})
+                        legs.setdefault(e.get("name"), {"name": e.get("name")}).update({q: e.get(q) for q in ("what", "outcome", "minutes", "deaths", "gtier", "how", "given") if q in e})
+    if legs: d["legs"] = list(legs.values())
     for p in glob.glob(os.path.join(folder, "*", "run.jsonl"))[:1]:
         with open(p, "rb") as f:
             f.seek(max(0, os.path.getsize(p) - 200000)); d["over"] = os.path.getmtime(p)
             for l in f.read().decode("utf-8", "replace").splitlines():
                 try: e = json.loads(l)
                 except ValueError: continue
-                if e.get("ev") == "at": d.update({k: e[k] for k in ("done", "finds", "materials", "walked_m") if k in e}); last = e
+                if e.get("ev") == "at": d.update({k: e[k] for k in ("done", "finds", "materials", "walked_m") if k in e}); last = e; d.update({"gtier": e["gtier"]} if "gtier" in e else {})
                 if e.get("ev") == "end": d.update({k: e.get(k) for k in ("hero", "seed", "tier", "reason", "deaths", "rescues")}, bosses=len(e.get("bosses") or []))
                 if e.get("ev") == "done": d.update(wall_s=e.get("wall_s"), t=e.get("t"), why=e.get("why"))
     if "wall_s" not in d and last:          # (stopped by hand: it wrote no end; its last line says how far she was)
-        m = re.match(r"run_(.+)_s(\d+)$", os.path.basename(folder))
+        m = re.match(r"(?:run|campaign)_([A-Za-z]+)(?:_.+)?_s(\d+)$", os.path.basename(folder))
         d.update(hero=m and m[1], seed=m and int(m[2]), tier=last.get("tier"), deaths=last.get("deaths"), wall_s=last.get("wall_s"), t=last.get("t"), reason="stopped by hand", why="stopped by hand")
     if "wall_s" in d: ENDED[folder] = d
     return d

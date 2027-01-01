@@ -71,7 +71,7 @@ int32 RDRunWildSeed()
 {
 	static int32 Seed = -1; if (Seed >= 0) return Seed;
 	Seed = 0; FString Text; TSharedPtr<FJsonObject> O; FString Mode;
-	if (RDRunText(Text) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), O) && O.IsValid() && O->TryGetStringField(TEXT("mode"), Mode) && Mode == TEXT("wild"))
+	if (RDRunText(Text) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), O) && O.IsValid() && O->TryGetStringField(TEXT("mode"), Mode) && (Mode == TEXT("wild") || Mode == TEXT("campaign")))
 	{ Seed = 1; O->TryGetNumberField(TEXT("seed"), Seed); Seed = FMath::Max(1, Seed); }
 	return Seed;
 }
@@ -191,8 +191,9 @@ void URDRunSim::WildStart(const TSharedRef<FJsonObject>& O) const
 bool URDRunSim::WildMove(double Now, const FString& Why, const FVector2D* To)
 {
 	ARDDungeonGenerator* G = Gen.Get(); FVector2D At; const FVector Was = Her->GetActorLocation();
-	if (To) At = *To; else if (!WildSeek(At)) return false;
+	if (To) At = *To; else if (CampWalks35()) At = CampRoadOn35(500.0); else if (!WildSeek(At)) return false;          // (on the way along a road: farther on it)
 	Cb->BreakOffMoves(); if (!G->WildPutDownNear(At)) return false;
+	CampKm35(FVector::Dist2D(Was, Her->GetActorLocation()) / 100000.0);
 	const TSharedRef<FJsonObject> O = RDWildRunLine(); O->SetStringField(TEXT("why"), Why); O->SetNumberField(TEXT("km"), RDWildRunRnd(FVector::Dist2D(Was, Her->GetActorLocation()) / 100000.0, 100.0)); WildWhere(O, Her->GetActorLocation());
 	Emit(TEXT("travel"), O, true); ++WildMoves; WildLanded(Now);
 	return true;
@@ -305,7 +306,7 @@ void URDRunSim::WildPlay(double Now, float Dt)
 	WildWatch(Now);
 	C->bInventoryPausesGame = false;
 	if (G->IsTownPanelOpen()) G->CloseTownPanel();          // (an open panel stops the generator's own step)
-	if (AllDeaths >= DeathCap) { EndRun(TEXT("not reached: deaths")); return; }
+	if ((IsCampaign35() ? TierDeaths : AllDeaths) >= DeathCap) { EndRun(TEXT("not reached: deaths")); return; }          // (in a long run: the leg's)
 	// (the end: the last visit to a town's stations has eight minutes of its own)
 	if (Now - WildT0 > WildMinutes * 60.0 + 480.0) { EndRun(TEXT("time")); return; }
 	if (C->IsDead()) { bCrafting = false; G->bAutoplay = true; HoldUntil = 0.0; return; }
@@ -593,9 +594,22 @@ void URDRunSim::WildPick(double Now, const FVector& L)
 		TArray<FRDWildPlace> Fs; W.FarmsteadsIn(Lm.X - 1000.0, Lm.Y - 1000.0, Lm.X + 1000.0, Lm.Y + 1000.0, Fs);
 		for (const FRDWildPlace& P : Fs) { FString Src; if (WildWorth(P, Src) > 0.f && WildInLand(P.At) && Try(RDWgPlace, FString::Printf(TEXT("place:%d"), P.Id), Src, FVector(P.At.X * 100.0, P.At.Y * 100.0, W.ToZ(P.H)), 1.2f)) { Best.Place = P.Name; Best.Near = 1500.f; } }
 	}
+	// (on the way along a road: what lies within 200 m of her, three things between two points of the road)
+	if (CampWalks35() && Best.Kind != RDWgHers)
+	{
+		FVector At; FString Key;
+		if (CampRoad35(Now, L, Best.Kind != RDWgNone && FVector::Dist2D(Best.At, L) < 20000.f, At, Key)) { Best = FWildGoal(); Best.Kind = RDWgPlace; Best.Key = Key; Best.Src = TEXT("the road"); Best.At = At; Best.Near = 700.f; }
+	}
 	if (Best.Kind == RDWgNone) return;
 	WGoal = Best; const double D = FVector::Dist2D(WGoal.At, L); WGoal.Left = WGoal.Kind == RDWgAnimal ? 40.0 : 35.0 + D / 170.0; bRepath = true;
 	if (WGoal.Kind == RDWgPlace) { WildPlace = WGoal.Place.IsEmpty() ? WGoal.Src : WGoal.Place; WildPlaceAt = WGoal.At; }
+}
+
+/** a place the long run sends her to (RDRunCampaign35.cpp) */
+void URDRunSim::CampGoal35(const FString& Key, const FString& Src, const FVector& At, float Near)
+{
+	WGoal = FWildGoal(); WGoal.Kind = RDWgPlace; WGoal.Key = Key; WGoal.Src = Src; WGoal.At = At; WGoal.Near = Near; WGoal.Left = 60.0 + FVector::Dist2D(At, Her->GetActorLocation()) / 120.0; bRepath = true;
+	WildPlace = Src; WildPlaceAt = At;
 }
 
 /** F, when what it names is not one of the things a gatherer leaves alone; what came of it ("" nothing to press at) */

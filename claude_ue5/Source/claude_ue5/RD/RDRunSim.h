@@ -193,7 +193,7 @@ private:
 	TMap<FString, double> TrialTypes;
 
 	// ---- PR 10b: gathering out in the wilds ("mode": "wild", RDRunWild.cpp)
-	bool IsWildRun() const { return Mode == TEXT("wild"); }
+	bool IsWildRun() const { return Mode == TEXT("wild") || bCampWild35; }
 	/** a thing or a place she goes to (ERDWildGoal); Src: its name in the tallies; Left: the seconds it may still take, not counted in a fight */
 	struct FWildGoal
 	{
@@ -247,9 +247,56 @@ private:
 	double WildT0 = 0.0, WildSrcT = -1e9, WildGainT = 0.0, WildWalked = 0.0, WildLowT = 0.0, WildNoneT = 0.0, WildDetour = 0.0, WildHold = 0.0, WildNextLook = 0.0, WildDoorT = 0.0, WildWait = 0.0, WildNextTown = 1e18, WildTownT = 0.0, WildStT = 0.0;
 	int32 WildFinds = 0, WildF = 0, WildMoves = 0, WildDry = 0, WildOpened = 0, WildKnown = 0, WildBack = 0, WildTown = 0; float WildSide = 1.f;
 	TArray<TPair<FName, FVector>> WildSt;          // (the town's stations still to be used)
+
+	// ---- the list of 2026-12-31, PR 7: one game through several levels ("mode": "campaign", RDRunCampaign35.cpp)
+	bool IsCampaign35() const { return Mode == TEXT("campaign"); }
+	struct FCamp35;
+	static FCamp35& Camp35();          // (kept while the levels change: this subsystem is a world's)
+	bool ReadCampaign35(const TSharedRef<FJsonObject>& O);
+	bool CampFrom35(FString& Why);
+	// (from one level to the next)
+	bool CampArrives35(const FString& InMap);
+	void CampTake35();
+	void CampLeaves35(const FString& Level);
+	bool CampLeft35(double Wall);
+	bool CampWildReady35() const;
+	bool CampStart35(const TSharedRef<FJsonObject>& O);
+	void CampWorld35(double Now);
+	// (a leg: its beginning, the way to it, its end)
+	bool CampTick35(double Now);
+	void CampBegin35(double Now);
+	bool CampAlive35(double Now);
+	bool CampWay35(double Now);
+	bool CampWayCave35(double Now);
+	bool CampWayBunker35(double Now);
+	bool CampWayCity35(double Now);
+	int32 CampToCity35(double Now);
+	void CampWentDown35(const FString& Level, const FString& How, const TSharedRef<FJsonObject>& O);
+	void CampEnds35(double Now);
+	bool CampLegEnd35(const FString& Reason);
+	void CampOver35(double Now);
+	void CampClose35(double Now);
+	// (what is written)
+	void CampMark35(const TSharedRef<FJsonObject>& L) const;
+	void CampState35(const TSharedRef<FJsonObject>& O) const;
+	void CampLegs35(const TSharedRef<FJsonObject>& O) const;
+	void CampSayWorld35();
+	void CampPack35() const;
+	FString CampSave35(const FString& Leg);
+	// (out of doors)
+	void CampWildAnew35(double Now, double Minutes, bool bTowns);
+	bool CampTravelTown35(double Now, const FString& Town, const FString& Why);
+	void CampKm35(double Km);
+	bool CampWalks35() const;
+	FVector2D CampRoadOn35(double M);
+	bool CampRoad35(double Now, const FVector& L, bool bSomething, FVector& At, FString& Key);
+	void CampGoal35(const FString& Key, const FString& Src, const FVector& At, float Near);          // (RDRunWild.cpp: the goals' kinds are its own)
+	bool bCampWild35 = false, bCampLater35 = false, bCampGone35 = false, bCampFinal35 = false;
 };
 
 /** the run's json as the command line gives it (-RDRunB64= or -RDRun=<file>); false: none */
 bool RDRunText(FString& Text);
 /** the world's seed of a wild run (0: this game is none) */
 int32 RDRunWildSeed();
+/** the seed a dungeon a long run comes to is laid by (0: this game is none, or the level begins its own) */
+int32 RDRunCampSeed35();

@@ -76,7 +76,9 @@ int32 ARDDungeonGenerator::SearchPlace33(const FString& Words, const FVector2D& 
 		for (const int32 I : Ks) if (WildSceneryKinds[I].Biomes.Contains(Wild->BiomeName(B))) { Lands.Add(B); break; }
 	const double Cm = FRDWildWorld::SceneryCellM;
 	const FIntPoint C = Wild->SceneryCellOf(HerM.X, HerM.Y);
-	const int32 Rm = FMath::CeilToInt(MaxM / Cm) + 1;
+	// (no farther than the world's far side: with fewer places in the world than were asked for, the rings went on for ever; the list of 2026-12-31)
+	const double Far = FMath::Max(FMath::Max(FMath::Abs(HerM.X - Wild->Xs), FMath::Abs(Wild->Xn - HerM.X)), FMath::Max(FMath::Abs(HerM.Y - Wild->Yw), FMath::Abs(Wild->Ye - HerM.Y)));
+	const int32 Rm = FMath::CeilToInt(FMath::Min(MaxM, Far) / Cm) + 1;
 	int32 Cells = 0, Seen = 0; TArray<TPair<double, FRDWildPlace>> Got; TArray<FRDWildPlace> Ps;
 	auto Cell = [&](int32 I, int32 J)
 	{
