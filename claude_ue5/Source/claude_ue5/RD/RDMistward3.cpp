@@ -124,11 +124,13 @@ FString ARDDungeonGenerator::RecipeRefusal(const FRDRecipe& Rc) const
 	// (the list of 2026-11-16's sixth phase: an advanced recipe she has not found)
 	if (bRecipes14 && IsLockedRecipe14(Rc.Item) && !KnowsRecipe14(Rc.Item))
 		return FString::Printf(TEXT("You have not learned to make the %s: find its recipe"), *Rc.Item.ToString().ToLower());
+	if (Ix >= 0 && !Items[Ix].Make35.IsNone()) if (const FString Mk35 = MakeRefusal35(Items[Ix]); !Mk35.IsEmpty()) return Mk35;          // (the list of 2026-12-31, PRs 4 and 5)
+	if (Ix >= 0) if (const FString Ru35 = RogueThingRefusal35(Items[Ix]); !Ru35.IsEmpty()) return Ru35;          // (the list of 2026-12-31: the Rogue's poisons and traps)
 	// (the list of 2026-11-10: the forge's recipes, the Warrior's alone and only for what she has looted)
 	if (Rc.Station == TEXT("Forge"))
 	{
 		if (const FString Fr = ForgeRefusal(); !Fr.IsEmpty()) return Fr;
-		if (!HasLooted(Rc.Item)) return FString::Printf(TEXT("You have not found a %s to forge one after"), *Rc.Item.ToString().ToLower());
+		if (!(Ix >= 0 && Items[Ix].Make35 == TEXT("Forged")) && !HasLooted(Rc.Item)) return FString::Printf(TEXT("You have not found a %s to forge one after"), *Rc.Item.ToString().ToLower());
 	}
 	// (the list of 2026-12-17, PR 22: the wards' recipes refused with rd.Potions29 0)
 	if (const FString Pr29 = PotionRefusal29(Rc.Item); !Pr29.IsEmpty()) return Pr29;

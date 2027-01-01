@@ -1,0 +1,329 @@
+{
+ "_note": "The list of 2026-12-31: the pictures of the Rogue's poisons and traps (poisons35.json, traps35.json), one a family; rdm4_ui_gen.py / rdm4_ui_cut.py as art29_potions.json.",
+ "invoke": {
+  "host": "http://192.168.1.35:9090",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "t5_encoder": "t5_bnb_int8_quantized_encoder",
+  "clip_embed": "clip-vit-large-patch14",
+  "vae": "FLUX.1-schnell_ae",
+  "steps": 30,
+  "guidance": 3.5,
+  "board": "claude-ue5 level4 UI",
+  "seeds": 3
+ },
+ "style": "hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline",
+ "styles": {
+  "icon": "a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it"
+ },
+ "backdrop": "alone on a plain pure white background, soft even light from the front",
+ "elements": [
+  {
+   "name": "poison35_adder",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a tiny slim glass phial with a silver snake coiled round it, filled with bright yellow green liquid, stopped with a cork, slight three-quarter view"
+  },
+  {
+   "name": "poison35_nightshade",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small round dark glass jar filled with thick black purple tar, two dark purple berries tied to its neck with twine, slight three-quarter view"
+  },
+  {
+   "name": "poison35_wither",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small clay phial sealed with grey wax, a withered grey root tied round it, dull ash grey liquid dripping from its lip, slight three-quarter view"
+  },
+  {
+   "name": "poison35_cold",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small crystal phial filled with pale blue sap, frost creeping over the glass and a tiny icicle hanging from it, slight three-quarter view",
+   "backdrop": "alone on a plain flat dark charcoal grey background, soft even light from the front",
+   "style": "a single object floating in the air in the middle of the picture, seen whole, the plain flat dark charcoal grey background filling the whole picture out to its edges, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline"
+  },
+  {
+   "name": "poison35_madcap",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small glass jar full of orange red spotted mushroom caps in cloudy oil, a cloth cover tied with string, slight three-quarter view"
+  },
+  {
+   "name": "poison35_poppy",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small milky white glass phial with one red poppy flower tied to its neck, slight three-quarter view",
+   "backdrop": "alone on a plain flat dark charcoal grey background, soft even light from the front",
+   "style": "a single object floating in the air in the middle of the picture, seen whole, the plain flat dark charcoal grey background filling the whole picture out to its edges, hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline"
+  },
+  {
+   "name": "poison35_basilisk",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small green bronze flask shaped like a lizard's head with a yellow glass eye, stopped with a cork, slight three-quarter view"
+  },
+  {
+   "name": "poison35_widow",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small heart shaped red glass phial with a black spider sitting on it, stopped with a black cork, slight three-quarter view"
+  },
+  {
+   "name": "poison35_nightmare",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small twisted violet glass phial with violet smoke curling out of its open neck, slight three-quarter view"
+  },
+  {
+   "name": "poison35_last",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small square bottle of black glass with a pale bone stopper, a thin red glow inside, slight three-quarter view"
+  },
+  {
+   "name": "trap35_spike",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one sharp iron caltrop trap made of four long iron spikes, dark forged metal, slight three-quarter view",
+   "enclosed": true
+  },
+  {
+   "name": "trap35_snare",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one open iron bear trap with jagged teeth and a short chain, slight three-quarter view",
+   "enclosed": true
+  },
+  {
+   "name": "trap35_fire",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a round clay pot sealed with cloth, a burning fuse sparking on its top, slight three-quarter view"
+  },
+  {
+   "name": "trap35_mist",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a round thin glass bulb filled with swirling green gas, held in an iron ring, slight three-quarter view"
+  },
+  {
+   "name": "trap35_ram",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a square iron plate standing on one thick coiled steel spring, slight three-quarter view",
+   "enclosed": true
+  },
+  {
+   "name": "trap35_deadfall",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a rope net bundle full of heavy grey stones, hanging from one knotted rope, slight three-quarter view",
+   "enclosed": true
+  },
+  {
+   "name": "trap35_displacer",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a flat round grey stone disc carved with one glowing violet spiral, slight three-quarter view"
+  },
+  {
+   "name": "trap35_pit",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of an open iron bear trap with one heavy grey boulder above it, slight three-quarter view"
+  },
+  {
+   "name": "trap35_web",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a folded net of black tarred cord with iron hooks on its edges, small flames at its corners, slight three-quarter view",
+   "enclosed": true
+  },
+  {
+   "name": "wraps35_pilgrim",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a folded set of undyed linen hand wraps, shoulder wraps and shin wraps, neatly rolled and tied with cord, slight three-quarter view"
+  },
+  {
+   "name": "wraps35_tiger",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a folded rust red martial arts jacket with a black belt and black leather bracers lying on it, slight three-quarter view"
+  },
+  {
+   "name": "wraps35_crane",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a folded white silk martial arts robe with a pale blue sash and fine crane feather embroidery, slight three-quarter view",
+   "backdrop": "alone on a plain flat deep teal background, soft even light from the front",
+   "style": "hand-painted dark fantasy video game art, painterly brush texture, crisp clean silhouette with a thin dark outline, a single object floating in the middle of the picture, seen whole, with a wide empty teal margin all around it"
+  },
+  {
+   "name": "wraps35_lotus",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a martial arts shoulder guard and vest of overlapping blued iron petals shaped as a lotus over dark cloth, slight three-quarter view"
+  },
+  {
+   "name": "wraps35_dragon",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a sleeveless martial arts vest covered in small overlapping green gold dragon scales with a silk sash, slight three-quarter view"
+  },
+  {
+   "name": "wrapmat35_linen",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a rolled bolt of cream coloured woven linen cloth tied with a cord, slight three-quarter view",
+   "enclosed": true
+  },
+  {
+   "name": "wrapmat35_tiger",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a rolled orange and black striped tiger hide tied with a leather strap, slight three-quarter view"
+  },
+  {
+   "name": "wrapmat35_silk",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a twisted skein of shining white silk thread, slight three-quarter view",
+   "backdrop": "alone on a plain flat deep teal background, soft even light from the front",
+   "style": "hand-painted dark fantasy video game art, painterly brush texture, crisp clean silhouette with a thin dark outline, a single object floating in the middle of the picture, seen whole, with a wide empty teal margin all around it"
+  },
+  {
+   "name": "wrapmat35_lotus",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a stack of thin blue iron plates each hammered to the shape of a lotus petal, slight three-quarter view"
+  },
+  {
+   "name": "wrapmat35_scale",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small heap of five shining green gold dragon scales, slight three-quarter view"
+  }
+ ],
+ "icons": {},
+ "picks": {
+  "_note": "chosen on the contact sheets (2026-12-31): no backdrop, plate, shadow, lettering or maker's mark; the two white ones painted on teal, their torn ground made flat by hand before the cut",
+  "poison35_adder": 27866006,
+  "poison35_nightshade": 597056962,
+  "poison35_wither": 1416037807,
+  "poison35_cold": 32163154,
+  "poison35_madcap": 276075188,
+  "poison35_poppy": 811612307,
+  "poison35_basilisk": 217393613,
+  "poison35_widow": 384233531,
+  "poison35_nightmare": 1773118833,
+  "poison35_last": 66773680,
+  "trap35_spike": 285913747,
+  "trap35_snare": 887064974,
+  "trap35_fire": 1047364934,
+  "trap35_mist": 449318868,
+  "trap35_ram": 1384492755,
+  "trap35_deadfall": 1296408870,
+  "trap35_displacer": 994340507,
+  "trap35_pit": 2108925250,
+  "trap35_web": 547195258,
+  "wraps35_pilgrim": 1408098514,
+  "wraps35_tiger": 52172475,
+  "wraps35_lotus": 1430626954,
+  "wraps35_dragon": 1292661940,
+  "wrapmat35_linen": 1483642132,
+  "wrapmat35_tiger": 321842325,
+  "wrapmat35_lotus": 1164997079,
+  "wrapmat35_scale": 405795276,
+  "wraps35_crane": 845775454,
+  "wrapmat35_silk": 1420061480
+ }
+}

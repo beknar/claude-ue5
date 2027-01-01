@@ -905,6 +905,51 @@ public:
 	// ---- the list of 2026-12-28, PR 13 (RDGuns34.cpp): her guns
 	/** what each gun holds, by its item (none: full, as it is found); carried and saved (FRDCarry::GunMags34) */
 	UPROPERTY() TMap<FName, int32> GunMags34;
+	// ---- the list of 2026-12-31, PRs 2 and 3 (RDList35a.cpp, RDList35b.cpp): the Rogue's poisons and traps
+	/** the vial on each weapon, and the blows it has left (by the weapon's item, else its name); carried and saved (FRDCarry) */
+	UPROPERTY() TMap<FName, FName> Coats35;
+	UPROPERTY() TMap<FName, int32> CoatLeft35;
+	/** coat weapon Index (-1: the one in her hand) with a vial she carries */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List35") bool CoatWeapon35(FName Item, int32 Index = -1);
+	/** lay a trap she carries before her feet */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List35") bool LayTrap35(FName Item);
+	/** "<vial>|<blows left>|<of>|<coatings>|<poisoned blows>|<damage poison has done>|<her weapon's damage a second>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List35") FString GetCoatLine35() const;
+	/** a weapon's damage a second (its mean swing; no ambush in it); the best of hers (a trap's measure) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List35") float WeaponDps35(int32 Index) const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List35") float TrapDps35() const;
+	const FRDItemDef* CoatOf35(int32 Index, int32* Left = nullptr) const;
+	int32 SpendCoat35(int32 Index, int32 N);
+	/** a blow or bolt of weapon Index landed on Mo: its coat's dose (false: no coat) */
+	bool PoisonHit35(int32 Index, ARDMonster* Mo);
+	/** how much harder her poisons and traps work (1) */
+	float PoisonMul35() const;
+	// ---- PRs 5 and 6 (RDList35c.cpp): the Dexterity Ring's other uses, the wraps' gifts
+	float DexRank35() const;
+	float DexHaste35() const;
+	float DexEnergy35() const;
+	float DexDagger35(const FRDWeaponDef& W) const;
+	/** the share of the blows on her that miss by her ring and her armour */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List35") float Evade35() const;
+	FString DexWords35(const FRDItemDef& It) const;
+	FString ArmourWords35(const FRDItemDef& It) const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List35") FString GetDexLine35() const;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List35") int32 Evaded35 = 0;
+	FString PoisonWords35(const FRDPoison35& P, float Dps) const;
+	/** what a poison or a trap does, in her numbers */
+	FString ThingWords35(const FRDItemDef& It) const;
+	/** the autoplay's: a vial on weapon Index, a trap before Foes coming at Gap */
+	FName BestThing35(ERDItemKind Kind, bool bBoss) const;
+	bool AutoCoat35(int32 Index, bool bBoss);
+	bool AutoTrap35(int32 Foes, float Gap, bool bBoss);
+	TMap<FName, int32> AutoUsed35;
+	float TrapReady35 = -100.f, AutoTrapNext35 = -100.f;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List35") int32 Coatings35 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List35") int32 PoisonBlows35 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List35") float PoisonDealt35 = 0.f;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List35") int32 TrapsLaid35 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List35") int32 TrapsSprung35 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List35") float TrapDealt35 = 0.f;
 	/** weapon Index is a gun with something to shoot (not one that is a club now) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") bool IsGun34(int32 Index) const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") int32 GetGunRounds34(int32 Index) const;

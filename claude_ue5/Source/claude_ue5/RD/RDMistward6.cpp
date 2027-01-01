@@ -177,7 +177,7 @@ void URDCombatComponent::TickStealth(float Dt, float Now)
 	if (MaxDexEnergy <= 0.f) return;
 	if (StealthUntil > -50.f && Now >= StealthUntil) EndStealth(TEXT("time"));
 	const FRDHeroDef* H = Generator ? Generator->FindHero(Generator->CurrentHero) : nullptr;
-	if (H && DexEnergy < MaxDexEnergy && !IsStealthed()) DexEnergy = FMath::Min(MaxDexEnergy, DexEnergy + H->DexPerSecond * Dt);      // (none back while in it)
+	if (H && DexEnergy < MaxDexEnergy && !IsStealthed()) DexEnergy = FMath::Min(MaxDexEnergy, DexEnergy + H->DexPerSecond * DexEnergy35() * Dt);      // (none back while in it)
 }
 
 void URDCombatComponent::ResetStealth(bool bFill)

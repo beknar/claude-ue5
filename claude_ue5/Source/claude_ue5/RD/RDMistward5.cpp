@@ -849,6 +849,15 @@ void ARDDungeonGenerator::TickAutoplay(float Dt)
 				if (Pc->StartAttackWith(BestSummon->Index)) { bDid = true; AutoplayStats.FindOrAdd(TEXT("summons"))++; }
 				if (Ks15.Num() > 1) { if (bHadPick15) Pc->SetSummonKind15(BestSummon->Spell, Was15); else Pc->SummonPick15.Remove(BestSummon->Spell); }
 			}
+			// (the list of 2026-12-31: the Rogue: a vial on the weapon she is about to use; a trap before several that come at her, or a boss)
+			if (!bDid && UsesPoisons35())
+			{
+				const int32 Use35 = bHid && AmbushArm >= 0 ? AmbushArm : BestNear >= 0 && Gap < 260.f ? BestNear : BestFar >= 0 ? BestFar : BestNear;
+				if (Gap < 1900.f && Pc->AutoCoat35(Use35, Foe->IsBoss35())) AutoplayStats.FindOrAdd(TEXT("coats"))++;
+				int32 Near35 = 0;
+				for (const ARDMonster* M : GetMonsters()) if (IsValid(M) && !M->IsDead() && !M->IsAlly() && M->IsAggro() && FVector::Dist2D(M->GetActorLocation(), L) < 1300.f) ++Near35;
+				if (!bHid && Pc->AutoTrap35(Near35, Gap, Foe->IsBoss35())) { bDid = true; AutoplayStats.FindOrAdd(TEXT("traps laid"))++; }
+			}
 			for (int32 K = 0; K < Arms.Num() && !bDid; ++K)
 			{
 				const FRD5Arm& A = Arms[(K + AutoplayWeaponTurn) % Arms.Num()];

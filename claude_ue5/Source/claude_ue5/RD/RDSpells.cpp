@@ -132,6 +132,8 @@ TArray<FString> URDCombatComponent::GetBuffLines() const
 	if (PoisonDps > 0.f) Add(FString::Printf(TEXT("POISON %.1f/s"), PoisonDps), PoisonUntil, false);
 	Add(FString::Printf(TEXT("WEAKENED -%.0f%%"), WeakShare * 100.f), WeakUntil, false);
 	Add(FString::Printf(TEXT("SLOWED -%.0f%%"), SlowMeShare * 100.f), SlowMeUntil, false);
+	// (the list of 2026-12-31: the poison on the weapon in her hand, its blows left)
+	if (int32 Cl35 = 0; const FRDItemDef* C35 = CoatOf35(WeaponIndex, &Cl35)) Out.Add(FString::Printf(TEXT("%s x%d|0.0|1"), *C35->Name.ToString().ToUpper(), Cl35));
 	// (the third list: the block, a shrine's blessing, the slashes' holds on her)
 	// (the list of 2026-12-05: the two-handed guard's own share)
 	if (bBlocking && Generator) Out.Add(IsGuard2H24() ? FString::Printf(TEXT("GUARD +%.0f%%|0.0|1"), Generator->BlockShare2H * 100.f)
@@ -367,7 +369,18 @@ void URDCombatComponent::SpellPierce(FBolt& B, ARDMonster* Mo, const FVector& At
 	if (!PayFreeBolt(B, At, Mo, 0.f)) return;          // (the list of 2026-11-11: a free chi pays when it meets one)
 	CurrentSpellElement = S->Element; CurrentSpellType29 = SpellType29(S);
 	const float Dmg = B.Dmg >= 0.f ? B.Dmg : (Generator->Weapons.IsValidIndex(B.Weapon) ? GetDamageOf(B.Weapon) : S->Damage);
-	SpellHurt(Mo, Dmg, At, true);
+	// (the list of 2026-12-31: with a group strength the first one it goes through spreads half of it to those close by, and each after is hit
+	// the harder the further along the row it stands)
+	float G35 = ARDDungeonGenerator::Group35(*S, B.Done.Num() + 1, true);
+	if (const float Near35 = ARDDungeonGenerator::Near35(*S); B.Done.Num() == 0 && Near35 > 0.f)
+	{
+		TArray<ARDMonster*> By;
+		for (ARDMonster* Ot : Generator->GetMonsters())
+			if (Ot && Ot != Mo && !Ot->IsDead() && Ot->Gap2D32(At) <= Near35 && FMath::Abs(Ot->GetActorLocation().Z - At.Z) < 200.f) By.Add(Ot);
+		G35 = ARDDungeonGenerator::Group35(*S, 1 + By.Num());
+		for (ARDMonster* Ot : By) SpellHurt(Ot, Dmg * 0.5f * G35, Ot->GetActorLocation(), true);
+	}
+	SpellHurt(Mo, Dmg * G35, At, true);
 	if (S->Slow > 0.f) Mo->SlowFor(S->Slow, S->Duration > 0.f ? S->Duration : 2.f);
 	FireSpellFx31(S->ImpactFx, At, B.Vel.Rotation(), S->ImpactFxScale * 0.7f, S);
 	Generator->PlaySoundAt(FName(*FString::Printf(TEXT("Player.Hit.%s"), *S->SoundKey.ToString())), At);
@@ -379,7 +392,8 @@ void URDCombatComponent::SpellBurst(FBolt& B, const FVector& At, ARDMonster* Dir
 	const FRDSpellDef* S = Generator && Generator->Spells.IsValidIndex(B.Spell) ? &Generator->Spells[B.Spell] : nullptr;
 	EndBoltFx(B);
 	if (!S) { if (UPointLightComponent* L = B.Light.Get()) L->DestroyComponent(); return; }
-	const float Dmg = B.Dmg >= 0.f ? B.Dmg : (Generator->Weapons.IsValidIndex(B.Weapon) ? GetDamageOf(B.Weapon) : S->Damage);
+	const float Base35 = B.Dmg >= 0.f ? B.Dmg : (Generator->Weapons.IsValidIndex(B.Weapon) ? GetDamageOf(B.Weapon) : S->Damage);
+	float Dmg = Base35;          // (the list of 2026-12-31: with its strength by the foes it reaches, below)
 	UFXSystemComponent* HitFx = SpawnSpellFx(S->ImpactFx, At, B.Vel.IsNearlyZero() ? FRotator::ZeroRotator : B.Vel.Rotation(), S->ImpactFxScale, S);
 	// (a chi bolt's hit (the Martial Artist's: a range of its own) gone for good after its BurstLife (2 s when none); the Mage's
 	// are left as they were)
@@ -408,6 +422,16 @@ void URDCombatComponent::SpellBurst(FBolt& B, const FVector& At, ARDMonster* Dir
 			Do(Mo);
 		}
 	};
+	const float Splash35 = FMath::Max(S->Splash, Direct ? ARDDungeonGenerator::Near35(*S) : 0.f);          // (round the first foe it strikes: not round a wall)
+	if (S->Group35 > 0.f)
+	{
+		int32 N = Direct && !Direct->IsDead() ? 1 : 0;
+		auto One = [&N](ARDMonster*) { ++N; };
+		const bool bChain = S->Count > 0 && S->Radius > 0.f && !B.bGoal;
+		if (B.bGoal) Near(At, S->Splash, One);
+		else if (S->Count <= 0 && FMath::Max(S->Radius, Splash35) > 0.f) Near(At, S->Radius > 0.f ? S->Radius : Splash35, One);
+		Dmg = Base35 * (bChain ? ARDDungeonGenerator::Group35(*S, B.Done.Num() + 1, true) : ARDDungeonGenerator::Group35(*S, N));
+	}
 	if (B.bGoal)
 	{
 		// (a meteor lands: everyone within its splash)
@@ -418,8 +442,8 @@ void URDCombatComponent::SpellBurst(FBolt& B, const FVector& At, ARDMonster* Dir
 		if (Direct && !Direct->IsDead()) { SpellHurt(Direct, Dmg, At, true); Hold(Direct); }
 		if (S->Radius > 0.f && S->Count <= 0)
 			Near(At, S->Radius, [&](ARDMonster* Mo) { SpellHurt(Mo, Dmg, Mo->GetActorLocation(), true); Hold(Mo); });     // (a fireball: all of it)
-		else if (S->Splash > 0.f && S->Count <= 0)
-			Near(At, S->Splash, [&](ARDMonster* Mo) { SpellHurt(Mo, Dmg * 0.5f, Mo->GetActorLocation(), true); });
+		else if (Splash35 > 0.f && S->Count <= 0)
+			Near(At, Splash35, [&](ARDMonster* Mo) { SpellHurt(Mo, Dmg * 0.5f, Mo->GetActorLocation(), true); });
 		// (chain lightning: on to the nearest one it has not struck yet, if she could see it)
 		if (B.ChainLeft > 0 && Direct)
 		{
@@ -431,7 +455,7 @@ void URDCombatComponent::SpellBurst(FBolt& B, const FVector& At, ARDMonster* Dir
 				const float D = FVector::Dist(Mo->GetActorLocation(), Direct->GetActorLocation());
 				if (D < Best && CanSee(At, Mo)) { Best = D; Next = Mo; }
 			}
-			if (Next) LaunchSpellBolt(B.Spell, At, Next, Dmg * 0.85f, B.ChainLeft - 1, Done);
+			if (Next) LaunchSpellBolt(B.Spell, At, Next, Base35 * 0.85f, B.ChainLeft - 1, Done);
 		}
 	}
 	(Direct ? BoltsOnMonsters : BoltsElsewhere)++;
@@ -482,6 +506,8 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 			Do(Mo);
 		}
 	};
+	// (the list of 2026-12-31: its strength by how many it reaches)
+	auto Group = [&](const FVector& C, float R) { int32 N = 0; if (S->Group35 > 0.f) Around(C, R, [&N](ARDMonster*) { ++N; }); return ARDDungeonGenerator::Group35(*S, N); };
 	auto AddArea = [&](ERDSpellKind Kind, const FVector& At, float Seconds, float Dps, float Slow, int32 Strikes, bool bLoopFx)
 	{
 		FArea Ar;
@@ -497,11 +523,15 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 		// (an arc in front of her: hurt and pushed away)
 		FireSpellFx31(S->ImpactFx, L + Fw * 90.f + FVector(0, 0, 20.f), Fw.Rotation(), S->ImpactFxScale, S);
 		const float MinCos = FMath::Cos(FMath::DegreesToRadians(FMath::Max(S->Radius, 30.f) * 0.5f));
+		auto InArc = [&](const ARDMonster* Mo) { const FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0); return D.Size() <= 60.f || FVector::DotProduct(D.GetSafeNormal(), Fw) >= MinCos; };
+		int32 In35 = 0;
+		Around(L, S->Reach, [&](ARDMonster* Mo) { In35 += InArc(Mo) ? 1 : 0; });
+		const float G35 = ARDDungeonGenerator::Group35(*S, In35);
 		Around(L, S->Reach, [&](ARDMonster* Mo)
 		{
 			const FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
-			if (D.Size() > 60.f && FVector::DotProduct(D.GetSafeNormal(), Fw) < MinCos) return;
-			SpellHurt(Mo, Dmg, Mo->GetActorLocation(), true);
+			if (!InArc(Mo)) return;
+			SpellHurt(Mo, Dmg * G35, Mo->GetActorLocation(), true);
 			if (!Mo->IsDead()) Mo->Knock(D.GetSafeNormal() * S->Amount);
 		});
 		break;
@@ -584,7 +614,8 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 		if (Price > 0.f) { Health -= Price; DamageTaken += Price; Generator->AddHitText(L + FVector(0, 0, 90.f), Price, true); }
 		FireSpellFx31(S->ImpactFx, L, FRotator::ZeroRotator, S->ImpactFxScale, S);
 		if (S->ShieldFx) if (UFXSystemComponent* Dome = SpawnSpellFx(S->ShieldFx, L, FRotator::ZeroRotator, S->ShieldFxScale, S)) TimedFx.Add({ Dome, 2.f, true });          // (the nova's dome: it had stayed for ever)
-		Around(L, S->Radius, [&](ARDMonster* Mo) { SpellHurt(Mo, Dmg, Mo->GetActorLocation(), true); });
+		const float G35 = Group(L, S->Radius);
+		Around(L, S->Radius, [&](ARDMonster* Mo) { SpellHurt(Mo, Dmg * G35, Mo->GetActorLocation(), true); });
 		break;
 	}
 	case ERDSpellKind::Mirror:
@@ -611,7 +642,8 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 			const FVector P = C->GetActorLocation();
 			FireSpellFx31(S->ImpactFx, P, FRotator::ZeroRotator, S->ImpactFxScale, S);
 			if (URDBloodComponent* Bl = Generator->GetBlood()) Bl->Burst(P + FVector(0, 0, 30.f), FVector(0, 0, 1.f), 1.f);
-			Around(P, S->Radius, [&](ARDMonster* Mo) { SpellHurt(Mo, Dmg, Mo->GetActorLocation(), true); });
+			const float G35 = Group(P, S->Radius);
+			Around(P, S->Radius, [&](ARDMonster* Mo) { SpellHurt(Mo, Dmg * G35, Mo->GetActorLocation(), true); });
 			Generator->ConsumeCorpse(C);
 			++N;
 		}
@@ -622,7 +654,8 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 	{
 		const FVector At = SpellTargetPoint(S->Reach);
 		FireSpellFx31(S->ImpactFx, At, FRotator::ZeroRotator, S->ImpactFxScale, S);
-		Around(At, S->Radius * 0.6f, [&](ARDMonster* Mo) { SpellHurt(Mo, Dmg, Mo->GetActorLocation(), true); });
+		const float G35 = Group(At, S->Radius * 0.6f);
+		Around(At, S->Radius * 0.6f, [&](ARDMonster* Mo) { SpellHurt(Mo, Dmg * G35, Mo->GetActorLocation(), true); });
 		AddArea(ERDSpellKind::Pillar, At, S->Duration, Dmg * FMath::Max(S->Burn, 0.1f), 0.f, 0, false);
 		break;
 	}
@@ -729,11 +762,14 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 		FireSpellFx31(S->CastFx, L, FRotator::ZeroRotator, S->CastFxScale, S);
 		FireSpellFx31(S->ImpactFx, Feet, FRotator::ZeroRotator, S->ImpactFxScale, S);
 		const FVector Eye = L + FVector(0, 0, 50.f);
+		int32 Seen35 = 0;
+		if (S->Group35 > 0.f) Around(L, S->Reach, [&](ARDMonster* Mo) { Seen35 += CanSee(Eye, Mo) ? 1 : 0; });
+		const float G35 = ARDDungeonGenerator::Group35(*S, Seen35);
 		Around(L, S->Reach, [&](ARDMonster* Mo)
 		{
 			if (!CanSee(Eye, Mo)) return;
 			FireSpellFx31(S->AreaFx, Mo->GetActorLocation(), FRotator::ZeroRotator, S->AreaFxScale, S);
-			SpellHurt(Mo, Dmg, Mo->GetActorLocation(), true);
+			SpellHurt(Mo, Dmg * G35, Mo->GetActorLocation(), true);
 		});
 		break;
 	}
@@ -776,6 +812,14 @@ void URDCombatComponent::TickSpells(float Dt, float Now)
 				CurrentSpellElement = S->Element; CurrentSpellType29 = SpellType29(S);
 				SpellHurt(T, D, T->GetActorLocation(), false);
 				HealBy(D * DrainShare);
+				// (the list of 2026-12-31: the others close to it give a share too)
+				if (const float G35 = ARDDungeonGenerator::Group35(*S, 2) - 1.f; G35 > 0.f)
+				{
+					int32 N = 0;
+					for (ARDMonster* Mo : Generator->GetMonsters())
+						if (Mo && Mo != T && !Mo->IsDead() && N < 7 && Mo->Gap2D32(T->GetActorLocation()) < 350.f && FMath::Abs(Mo->GetActorLocation().Z - T->GetActorLocation().Z) < 250.f)
+						{ ++N; SpellHurt(Mo, D * G35, Mo->GetActorLocation(), false); HealBy(D * G35 * DrainShare); }
+				}
 			}
 			if ((DrainWisp -= Dt) <= 0.f)
 			{
@@ -808,12 +852,14 @@ void URDCombatComponent::TickSpells(float Dt, float Now)
 		{
 			Ar.HurtTimer = 0.5f;
 			CurrentSpellElement = S->Element; CurrentSpellType29 = SpellType29(S);
+			auto InIt = [&Ar](const ARDMonster* Mo) { return Mo && !Mo->IsDead() && Mo->Gap2D32(Ar.At) <= Ar.Radius && FMath::Abs(Mo->GetActorLocation().Z - Ar.At.Z) <= 350.f; };
+			int32 In35 = 0;
+			if (S->Group35 > 0.f) for (const ARDMonster* Mo : Generator->GetMonsters()) In35 += InIt(Mo) ? 1 : 0;
+			const float G35 = ARDDungeonGenerator::Group35(*S, In35);
 			for (ARDMonster* Mo : Generator->GetMonsters())
 			{
-				if (!Mo || Mo->IsDead()) continue;
-				if (Mo->Gap2D32(Ar.At) > Ar.Radius) continue;
-				if (FMath::Abs(Mo->GetActorLocation().Z - Ar.At.Z) > 350.f) continue;
-				SpellHurt(Mo, Ar.Dps * 0.5f, Mo->GetActorLocation(), false);
+				if (!InIt(Mo)) continue;
+				SpellHurt(Mo, Ar.Dps * 0.5f * G35, Mo->GetActorLocation(), false);
 				if (Ar.Slow > 0.f) Mo->SlowFor(Ar.Slow, 1.f);
 			}
 		}

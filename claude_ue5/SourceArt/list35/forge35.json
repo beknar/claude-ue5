@@ -1,0 +1,8 @@
+{
+ "_note": "The list of 2026-12-31, PR 4: the Warrior's forge to tier 5 and on (C++ RD/RDList35c.cpp, rd.Forge35; 989 forge). 'works' are the found things a forged one is made after, by tier: the same fit, its blows, its guard and its wear better by 'better'. Tiers 6 and on: the 'deep' works of each tier of five in the tier's quality (910's names and numbers). A work costs what breaking its like down gives at tier 1 times 'cost' by its tier, and the tier's 'heart' from what she kills there.",
+ "better": {"damage": 1.12, "armour": 0.04, "armour_most": 0.85, "durability": 1.6},
+ "cost": [1.5, 2.0, 2.5, 3.0, 3.5], "quality_cost": 0.25,
+ "essence": ["Faint Essence", "Dim Essence", "Bright Essence", "Brilliant Essence", "Radiant Essence"], "essence_count": [1, 1, 2, 2, 3],
+ "most": {"weapon": 5, "shield": 2, "armour": 3}, "deep_most": {"weapon": 2, "shield": 1, "armour": 1},
+ "skip_types": ["short blades", "staff"]
+}

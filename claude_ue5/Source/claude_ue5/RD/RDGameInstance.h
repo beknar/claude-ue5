@@ -66,6 +66,9 @@ struct FRDCarry
 	UPROPERTY(SaveGame, BlueprintReadOnly) TMap<FName, FName> SpellWards29;
 	/** the list of 2026-12-28, PR 13: what each of her guns holds, by its item (none: full) */
 	UPROPERTY(SaveGame, BlueprintReadOnly) TMap<FName, int32> GunMags34;
+	/** the list of 2026-12-31: the poison on each of her weapons, and the blows it has left */
+	UPROPERTY(SaveGame, BlueprintReadOnly) TMap<FName, FName> Coats35;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TMap<FName, int32> CoatLeft35;
 	/** the slashes on her found weapons, each with its weapon's item: Things carries a slash as a thing of its own beside the
 	 *  weapon (as it drops at a death), so it goes back on a weapon of that item (by name: a weapon the level cannot give back
 	 *  must not move the others' slashes) */

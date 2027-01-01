@@ -1384,8 +1384,10 @@ def step_tables14():
     if str(g.get_editor_property("current_hero")) != "Mage": g.switch_hero("Mage"); yield from wait(0.8); refresh(); g = G["gen"]
     c = cb(); S = section()
     kinds = {str(i.name): str(i.kind) for i in g.get_editor_property("items")}
-    def is_pot(n): return any(k in kinds.get(n, "") for k in ("HEALING", "MANA", "SPEED"))
-    def is_scr(n): return "SCROLL" in kinds.get(n, "")
+    # (the caves' linings are worked at the anvil whatever their kind, and a recipe may name its station itself: the inks and socket stones)
+    made = {str(x) for x in g.get_editor_property("anvil_made16")}; own = {str(r.item): str(r.station) for r in g.get_editor_property("recipes") if str(r.station) not in ("None", "")}
+    def is_pot(n): return own.get(n) == "Alchemist" or (n not in made and n not in own and any(k in kinds.get(n, "") for k in ("HEALING", "MANA", "SPEED")))
+    def is_scr(n): return own.get(n) == "Librarian" or (n not in own and "SCROLL" in kinds.get(n, ""))
     B = {b["i"]: b for b in blds()}
     OWN = {"Alchemist": ("HEALER", "LABORA", "WITCH"), "Librarian": ("TEMPLE", "LIBRARY", "STUDY")}
     res["buildings"] = {k: sum(1 for b in B.values() if b["state"] == 0 and any(b["kind"].upper().startswith(o) or o in b["label"].upper() for o in OWN[k])) for k in OWN}

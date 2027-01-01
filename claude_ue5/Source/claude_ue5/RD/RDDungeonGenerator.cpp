@@ -631,6 +631,7 @@ TArray<FName> ARDDungeonGenerator::LootListOf(FIntPoint Section, int32 Index) co
 		if (bCave16)
 			if (const FName Lk = CaveLinkThing16(Section, Index); !Lk.IsNone()) Out.Add(Lk);
 		CaveBesidesOf16(Section, Index, Out);          // (phase 17: raw gems, old coins, dragonglass, blackstone, each on a stream of its own)
+		WrapsOf35(Section, Index, Out);          // (the list of 2026-12-31, PR 5: a wrap's material besides, on a stream of its own)
 		if (bBunker34) BunkerLootOf34(Section, Index, Fixed34, Out);          // (the list of 2026-12-28, PR 13: a bunker's own things in their place)
 	return Out;
 		}
@@ -1611,6 +1612,7 @@ void ARDDungeonGenerator::RestartPlay(int32 Seed)
 {
 	if (Seed != 0) SessionSeed = Seed;
 	ClearArtProps();          // (the list of 2026-11-12: the Rogue's caltrops, pools, decoys go with the run)
+	ClearTraps35();
 	for (auto It = Sections.CreateIterator(); It; ++It)
 	{
 		if (IsStartSection(It->Key) && It->Value) continue;

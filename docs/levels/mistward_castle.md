@@ -776,3 +776,17 @@ Found by the headless dungeon runs (`docs/dungeon_runs.md`, "Ways she could not 
 - **Vaults** (`rd.WayOut34` 1; 0: as before): a teleport trap no longer carries her into a locked one, and from the inside F opens it, no key taken. From the outside it still wants its key.
 - **The crusher** (`rd.WayOut34`): in a hallway its fallen block stands 40 cm high, so that she steps over it; in a room 90 cm, as before.
 - **Test:** `868 wayout34`: every doorway of nine sets, up to the last tier, swept with a body of her size (`GetDoorways34`), and a vault opened from the inside. `868 crusher26` runs with `rd.WayOut34 0`.
+
+## The list of 2026-12-31: poisons, traps, the forge, the wraps, later spells and the Dexterity Rings
+
+The numbers of every one are in [crafts35.md](../crafts35.md) (written by `blender_numpy/crafts35_doc.py` from `SourceArt/list35/`). All of it is on every map of the game, by stage `989`.
+
+- **Poisons** (`rd.Poisons35`; `RD/RDList35a.cpp`, `989 poisons`): the Rogue brews them at the alchemist's table and coats the weapon in her hand. So many of its blows or bolts that land carry the poison.
+- **Traps** (`rd.Traps35`; `RD/RDList35b.cpp`, `RDTrap35.h`, `989 traps`): the Rogue makes them at the anvil and lays them before her feet, four at a time. A coated weapon puts three of its blows into the trap.
+- **Holds:** a boss is asleep, paralysed, confused or held for a third of the time, and each hold within 20 s of the last is half as long.
+- **The forge** (`rd.Forge35`; `RD/RDList35c.cpp`, `989 forge`): the Warrior's works for tiers 2 to 5 and each quality after. They need not have been found first.
+- **The wraps** (`rd.Wraps35`; `989 wraps`): the Martial Artist's five sets and their materials, which only she finds. Every other draw is as it was.
+- **Group strength** (`rd.Group35`; `989 spells`): the later damage spells deal more for every further foe they reach, up to eight. Against one foe nothing changes.
+- **Dexterity Rings** (`rd.DexRings35`): beside ranged damage, faster blows, blows that miss her, and for the Rogue her energy, poisons, traps and daggers.
+- **Order:** `989` runs after every other stage that writes items, recipes or spells (`910`, `905`, `918`, `979`, `935`, `945`, `988`).
+- **Tests:** `868 poison35,traps35,forge35,wraps35,group35,dexring35`.

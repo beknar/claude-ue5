@@ -119,8 +119,9 @@ void URDCombatComponent::GunDrawn34(int32 Index)
 void URDCombatComponent::GunGone34(FName Item)
 {
 	// (the last of a gun gone: the next one found comes loaded)
-	if (Item.IsNone() || !GunMags34.Contains(Item) || !Generator) return;
-	if (!Generator->Weapons.ContainsByPredicate([Item](const FRDWeaponDef& W) { return RDG34Key(W) == Item; })) GunMags34.Remove(Item);
+	// (the list of 2026-12-31: nor is it poisoned: the coat goes with the blade)
+	if (Item.IsNone() || !(GunMags34.Contains(Item) || Coats35.Contains(Item)) || !Generator) return;
+	if (!Generator->Weapons.ContainsByPredicate([Item](const FRDWeaponDef& W) { return RDG34Key(W) == Item; })) { GunMags34.Remove(Item); Coats35.Remove(Item); CoatLeft35.Remove(Item); }
 }
 
 // ================================================================================================ the reload

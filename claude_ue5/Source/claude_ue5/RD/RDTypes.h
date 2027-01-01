@@ -989,6 +989,11 @@ struct FRDSpellDef
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Element = NAME_None;
 	/** the list of 2026-12-17, PR 14 (979 types): what its hurt deals (None: a spell that hurts nothing, a protection or a summoning) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) ERDDamageType DamageType = ERDDamageType::None;
+	/** the list of 2026-12-31, PR 6 (989 spells): the share more it deals for every further foe it reaches, up to eight (0: none) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Group35 = 0.f;
+	/** with it: half of a piercing or a single spell's blow to those within so many cm of the first it strikes (0: none); more leaps of a chain */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Near35 = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Leaps35 = 0;
 };
 
 /** the list of 2026-11-11: a spell's own cast clip on a hero (Starfall, Singularity, Soul Rend): the clip, its release (s), its end */
@@ -1158,7 +1163,11 @@ enum class ERDItemKind : uint8
 	/** the list of 2026-12-24, PRs 12 and 13 (RDList31e.cpp): buffs' kinds among her effects only: the breath draught (her breath under
 	 *  water 1 + Amount times as long), the fog-cough's tonic (no fog-cough takes hold while it lasts) */
 	Breath31 UMETA(Hidden),
-	Lungs31 UMETA(Hidden)
+	Lungs31 UMETA(Hidden),
+	/** the list of 2026-12-31, PRs 2 and 3: the Rogue's own: a vial that coats the weapon in her hand (RDList35a.cpp), a trap laid before
+	 *  her feet (RDList35b.cpp) */
+	Poison35,
+	Trap35
 };
 
 /** the list of 2026-11-08b's eighth phase (913): the ridable horse: its meshes (her bay, the stable's grey), its clips (made in
@@ -1813,6 +1822,77 @@ struct FRDArmourFit
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<TObjectPtr<USkeletalMesh>> Meshes;
 };
 
+/** the list of 2026-12-31, PR 2: what one of the Rogue's poisons does to whom its coated weapon strikes. Now and Over are in seconds of her
+ *  weapon's own damage (0.5: half a second's worth), so a poison grows with her weapons; the rest are shares and seconds. */
+USTRUCT(BlueprintType)
+struct FRDPoison35
+{
+	GENERATED_BODY()
+	/** blows or bolts that land a coat lasts */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Hits = 8;
+	/** damage at once; damage a second for Seconds, up to Stack times over */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Now = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Over = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Stack = 1;
+	/** how long its working lasts: Over, Slow, Weaken, Expose */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Seconds = 6.f;
+	/** slower of step and blow; its blows weaker; it takes more from everyone */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Slow = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Weaken = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Expose = 0.f;
+	/** seconds it turns on its own; sleeps (until struck: that blow WakeMul times as hard); cannot move */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Confuse = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Sleep = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float WakeMul = 2.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Paralyse = 0.f;
+};
+
+/** the list of 2026-12-31, PR 3: one of the Rogue's traps, by what it does (several at once: the combined ones). Now, Burn and Wall are in
+ *  seconds of her best weapon's damage, as it was when she laid it. */
+USTRUCT(BlueprintType)
+struct FRDTrap35
+{
+	GENERATED_BODY()
+	/** how near a foe springs it; how far it reaches */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Step = 90.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Radius = 200.f;
+	/** a blow on everyone within Radius, Delay seconds after it is sprung, and what stun it leaves */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Now = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) ERDDamageType Type = ERDDamageType::Pierce;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Delay = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Stun = 0.f;
+	/** holds who stepped in it (or everyone within Radius) for so long */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Hold = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bHoldAll = false;
+	/** the ground burns for Ground seconds: Burn a second to who stands in it, and 2 s after */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Burn = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Ground = 0.f;
+	/** a mist for so long: her weapon's poison, else Own, a dose a second */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Mist = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FRDPoison35 Own;
+	/** thrown so far (cm) the way she faced; a wall on the way: Wall's damage and WallStun seconds */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Push = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Wall = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float WallStun = 0.f;
+	/** set down elsewhere, having lost her for Lost seconds */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bDisplace = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Lost = 0.f;
+	/** how it looks and sounds */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UStaticMesh> Mesh = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FTransform MeshAt;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UStaticMesh> Drop = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FTransform DropAt;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UFXSystemAsset> TriggerFx = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float TriggerFxScale = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UFXSystemAsset> HitFx = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float HitFxScale = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UFXSystemAsset> GroundFx = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float GroundFxScale = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UFXSystemAsset> MistFx = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float MistFxScale = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Sound = NAME_None;
+};
+
 /** random_dungeonmagic_level4: a potion or a food found in a container. Amount is a share: of her hit points at once
  *  (Healing), of her mana at once (Mana), of her speed for Seconds (Speed), of her hit points every second for Seconds
  *  (Food), of each blow she takes that it takes off while she wears it (Armour: worn, not used up; one set at a time).
@@ -1875,6 +1955,14 @@ struct FRDItemDef
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bBunker34 = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float BunkerWeight34 = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bGun34 = false;
+	/** the list of 2026-12-31: a poison's or a trap's family (its five grades are items of their own) and grade, and what it does */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Family35 = NAME_None;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Grade35 = 0;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FRDPoison35 Poison35;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FRDTrap35 Trap35;
+	/** PRs 4 and 5: "Forged" (the Warrior's works), "Wraps" (the Martial Artist's sets), "WrapMat" (what those are made of): in no draw or store of
+	 *  the others' (RDList35c.cpp) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Make35 = NAME_None;
 };
 
 /** mistward_castle: the kinds of trap */
@@ -2589,6 +2677,9 @@ struct FRDArmourPerk16
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float PoisonGuard = 0.f;
 	/** her breath under water this many times as long */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Breath = 1.f;
+	/** the list of 2026-12-31, PR 5: the share of blows on her that miss; her mana (the Martial Artist's chi) back this share sooner */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Evade35 = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Mana35 = 0.f;
 };
 
 /** the list of 2026-11-22's caves, phase 14: a charm's good and, for a cursed relic, its cost (a stat and its share each: "damage",
