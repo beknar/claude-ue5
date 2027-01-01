@@ -896,7 +896,7 @@ def step_repair():
     yield from press("BackSpace"); back = {"picking": c.is_picking_repair(), "inventory_open": c.is_inventory_open()}
     yield from press("I"); g.switch_hero("Summoner"); yield from wait(0.6); refresh(); quiet(False)
     want_arm = min(210.0, 0.0 + 210 * 0.75)
-    ok = (ok_sw and picking and abs(worn_share - 0.1) < 1e-4 and len(rl) == 2 and abs(arm["wear"] - want_arm) < 1e-3 and abs(arm["share"] - 0.2) < 1e-4 and arm["kits"] == 1 and still
+    ok = (ok_sw and picking and abs(worn_share - 0.1) < 1e-4 and len([l for l in rl if l.startswith(("armour|" + t + "|", "weapon|%d|" % wi))]) == 2 and abs(arm["wear"] - want_arm) < 1e-3 and abs(arm["share"] - 0.2) < 1e-4 and arm["kits"] == 1 and still
           and abs(wp["wear"] - min(wfull, 10 + wfull * 0.75)) < 1e-3 and wp["kits"] == 0 and not wp["picking_after_last_kit"]
           and whole["strips"] == 1 and "whole already" in whole["message"] and not back["picking"] and back["inventory_open"])
     step_result("repair", ok, switched=ok_sw, worn_out_share=round(worn_share, 4), lines=rl, armour=arm, armour_want=want_arm, weapon=wp, whole=whole, back=back)
