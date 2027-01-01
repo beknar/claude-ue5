@@ -836,6 +836,7 @@ def step_armourtable():
         rows.append(e)
     # her speed: none, a set that does not slow her (speed 10), the heaviest (speed 1)
     p = G["pawn"]; start = p.get_actor_location(); cm = p.get_component_by_class(unreal.CharacterMovementComponent)
+    unreal.SystemLibrary.execute_console_command(p, "rd.ArmourCost35 0")          # (since 2027-01-01 no armour slows her: 868 armour35; the rule before it)
     yaw = clear_run(p); speeds = {}
     for t in (None, "Orc Warrior\u2019s Armour", "Epic Plate (Female)"):
         if t: c.add_item(t, 1); c.wear_armour(t) if str(c.get_worn_armour()) != t else None
@@ -847,6 +848,7 @@ def step_armourtable():
     s0_, s1_, s2_ = speeds["none"], speeds["Orc Warrior\u2019s Armour"], speeds["Epic Plate (Female)"]
     speed_ok = (yaw is not None and abs(s1_["top"] - s0_["top"]) < 0.5 and abs(s2_["top"] / s0_["top"] - 0.73) < 0.005
                 and abs(s1_["ran"] / max(s0_["ran"], 1) - 1.0) < 0.05 and abs(s2_["ran"] / max(s0_["ran"], 1) - 0.73) < 0.05)
+    unreal.SystemLibrary.execute_console_command(p, "rd.ArmourCost35 1")
     # durability: three blows that reach her take 3 off; at 0 half its share
     t = "Epic Plate (Female)"; full = c.get_armour_durability(t); c.set_health(c.get_max_health())
     w0 = c.get_armour_wear(t)

@@ -8,6 +8,7 @@
 //     wreck, solid; some of its crew may climb out and fight;
 //   - rd.JunkCars32 0: none are laid (RDList32c.cpp, which draws the groups).
 #include "RD/RDJunkCar32.h"
+#include "RD/RDArmour35.h"
 #include "RD/RDCombat.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDHorseAnim.h"
@@ -132,7 +133,7 @@ void ARDJunkCar32::Think(float Dt)
 	if (P && (LookT -= Dt) <= 0.f) { LookT = 0.4f; bSaw = Dist < K.SightCm * 1.8f && Sees(P); }
 	if (!P) bSaw = false;
 	SeenT = bSaw ? 0.f : SeenT + Dt;
-	if (!bAggro && bSaw && Dist < K.SightCm * G->WildQuietScale * (bHer && Pc ? Pc->GetNoticeMul16() : 1.f)) { bAggro = true; G->PlaySoundAt(TEXT("Car.Horn"), L); }
+	if (!bAggro && bSaw && Dist < K.SightCm * G->WildQuietScale * (bHer && Pc ? Pc->GetNoticeMul16() * RDArmourNotice35(G, Pc->GetWornArmour()) : 1.f)) { bAggro = true; G->PlaySoundAt(TEXT("Car.Horn"), L); }
 	if (bAggro && (!P || Dist > K.SightCm * 1.8f || SeenT > 12.f)) { bAggro = false; State = 0; }
 	CurrentFoe = bAggro ? P : nullptr;
 	if (State == 3)

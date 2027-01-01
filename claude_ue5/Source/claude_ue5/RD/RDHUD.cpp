@@ -1,6 +1,7 @@
 #include "RD/RDHUD.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDMonster.h"
+#include "RD/RDArmour35.h"
 #include "RD/RDCombat.h"
 #include "RD/RDSection.h"
 #include "RD/RDMistward.h"
@@ -1899,9 +1900,11 @@ FString ARDHUD::DescribeItem(const FRDItemDef& It) const
 		if (!It.ArmourType.IsEmpty()) S += FString::Printf(TEXT(" (%s)"), *It.ArmourType);
 		S += TEXT(".  ");
 		if (!It.Looks.IsEmpty()) S += It.Looks.Left(1).ToUpper() + It.Looks.Mid(1) + TEXT(".  ");
-		if (It.DamageRating > 0) S += FString::Printf(TEXT("Damage reduction %d / 10, speed %d / 10.  "), It.DamageRating, It.SpeedRating);
+		const bool bSlows = !RDArmourCost35On();          // (the user's of 2027-01-01: armour slows nobody; its cost is said instead (RDList35d.cpp))
+		if (It.DamageRating > 0) S += bSlows ? FString::Printf(TEXT("Damage reduction %d / 10, speed %d / 10.  "), It.DamageRating, It.SpeedRating) : FString::Printf(TEXT("Damage reduction %d / 10.  "), It.DamageRating);
 		S += FString::Printf(TEXT("Worn, each blow on you takes %.0f%% less"), It.Amount * 100.f);
-		S += It.Slower > 0.f ? FString::Printf(TEXT(" and you move %.0f%% slower."), It.Slower * 100.f) : FString(TEXT("."));
+		S += It.Slower > 0.f && bSlows ? FString::Printf(TEXT(" and you move %.0f%% slower."), It.Slower * 100.f) : FString(TEXT("."));
+		S += RDArmourCostWords35(It, false);
 		if (Cb) S += Cb->ArmourWords35(It);          // (the list of 2026-12-31: a wrap's own gifts)
 		if (Gen) S += Gen->ArmourResistWords29(It.Name);          // (the list of 2026-12-17, PR 15: its resistances by type)
 		if (It.Durability > 0.f)
@@ -2723,6 +2726,7 @@ void ARDHUD::DrawInventory(float Sc)
 		const FName Wa = Cb->GetWornArmour();
 		FString S = FString::Printf(TEXT("Armour  %s,  blows %.0f%% less"), *Wa.ToString(), Cb->GetArmour() * 100.f);
 		if (Cb->GetArmourSlow() > 0.f) S += FString::Printf(TEXT(",  %.0f%% slower"), Cb->GetArmourSlow() * 100.f);
+		if (Gen) if (const int32 WaIx = Gen->FindItem(Wa); WaIx >= 0) S += RDArmourCostWords35(Gen->Items[WaIx], true);
 		if (Cb->GetArmourDurability(Wa) > 0.f) S += FString::Printf(TEXT(",  durability %.0f / %.0f"), Cb->GetArmourWear(Wa), Cb->GetArmourDurability(Wa));
 		Para(S, RDCyan, Sc * 1.05f);
 	}

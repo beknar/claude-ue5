@@ -15558,7 +15558,63 @@ def step_dexring35():
     res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("dexring35", not res["failed"], **res)
 
 
-STEPS.update({"forge35": step_forge35, "wraps35": step_wraps35, "group35": step_group35, "dexring35": step_dexring35})
+def step_armour35():
+    """the user's of 2027-01-01 (rd.ArmourCost35, RD/RDList35d.cpp): no armour slows her; medium and heavy armour take 10 / 20 % more fire, cold and lightning and are heard from 15 / 35 % farther, on the
+    Warrior and the Warlock; light armour (the Rogue's) costs nothing; with the switch off as before; the game's Summoner and Mage wear none"""
+    res = {"heroes": {}, "notice": {}}; ms = []
+    try:
+        for hero in ("Warrior", "Warlock", "Rogue"):
+            c, spot, yw, runs = yield from l35_room(hero); g = G["gen"]; cm = G["pawn"].get_component_by_class(unreal.CharacterMovementComponent); R_ = res["heroes"][hero] = {}; best = {}
+            for it in g.get_editor_property("items"):
+                w = str(it.armour_weight).split(".")[-1].split(":")[0].strip("<> ").upper() if it.kind == unreal.RDItemKind.ARMOUR else None
+                if w and it.durability > 0 and hero in [str(f.hero) for f in it.fits] and it.slower > (best[w][1] if w in best else 0.0): best[w] = (str(it.name), it.slower, it.amount)
+            def read():
+                o = {"top": round(cm.get_editor_property("max_walk_speed"), 2), "slow": round(c.get_armour_slow(), 3)}
+                for ty in ("COLD", "FIRE", "LIGHTNING", "SHADOW", "SLASH"): c.set_health(c.get_max_health()); o[ty] = round(g.test_hurt_her29(10.0, None, getattr(unreal.RDDamageType, ty)), 3)
+                c.set_health(c.get_max_health()); return o
+            c.take_off_armour(); yield from wait(0.4); R_["none"] = read()
+            for w, (n, sl, am) in best.items():
+                if (hero == "Warlock" and w == "HEAVY") or (hero == "Rogue" and w != "LIGHT"): continue
+                c.add_item(n, 1); worn = bool(c.wear_armour(n)); says = str(c.message); yield from wait(0.4); R_[w] = {"item": n, "slower": round(sl, 3), "amount": round(am, 3), "worn": worn, "says": says, **read()}
+                cvar27("rd.ArmourCost35", 0); c.take_off_armour(); c.wear_armour(n); yield from wait(0.4); R_[w]["off"] = read(); cvar27("rd.ArmourCost35", 1)
+            if hero != "Warrior": continue
+            # ---- how far she is heard from: a foe set down either side of each distance, nobody else about
+            kind = l35_kind(g); far = max(r[0] for r in runs); res["notice"]["run"] = round(far); quiet(False); aggro = g.get_editor_property("aggro_distance"); quiet(True)
+            for w, k in (("none", 1.0), ("LIGHT", 1.0), ("MEDIUM", 1.15), ("HEAVY", 1.35), ("HEAVY off", 1.0)):
+                n = w.split(" ")[0]; cvar27("rd.ArmourCost35", 0 if "off" in w else 1); c.take_off_armour()
+                if n in best: c.wear_armour(best[n][0])
+                for side, d in (("in", aggro * k * 0.95), ("out", aggro * k * 1.05)):
+                    if d > far - 60: res["notice"][f"{w} {side}"] = None; continue
+                    yield from l35_clear(ms); quiet(False); put(spot(0), yw); yield from wait(0.2); m = l35_foe(ms, kind, spot(d), 60.0, 0.0); t0 = now(); seen = None; near = 1e9
+                    while now() - t0 < 1.2 and seen is None:
+                        dd = dist2(m.get_actor_location(), G["pawn"].get_actor_location()); near = min(near, dd)
+                        if m.is_aggro(): seen = dd
+                        yield
+                    quiet(True); res["notice"][f"{w} {side}"] = {"at": round(d), "limit": round(aggro * k), "seen": seen and round(seen), "near": round(near)}
+            cvar27("rd.ArmourCost35", 1)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-1500:]
+    finally:
+        cvar27("rd.ArmourCost35", 1)
+        try: drop(ms); quiet(False)
+        except Exception: pass
+    conds = {"no_error": "error" not in res}; want = {"LIGHT": 1.0, "MEDIUM": 1.1, "HEAVY": 1.2}
+    def ck(f):
+        try: return bool(f())
+        except Exception: return False
+    for h in ("Warrior", "Warlock", "Rogue"):
+        r = res["heroes"].get(h, {}); W_ = [w for w in want if w in r]; z = r.get("none", {})
+        conds[h + "_weights"] = len(W_) == {"Warrior": 3, "Warlock": 2, "Rogue": 1}[h] and all(r[w]["worn"] for w in W_)
+        conds[h + "_as_fast"] = ck(lambda: all(r[w]["slow"] == 0 and abs(r[w]["top"] - z["top"]) < 0.5 for w in W_)); conds[h + "_off_slower"] = ck(lambda: all(abs(r[w]["off"]["top"] / z["top"] - (1 - r[w]["slower"])) < 0.01 for w in W_))
+        conds[h + "_magic"] = ck(lambda: all(abs(r[w][t] / r[w]["off"][t] - want[w]) < 0.01 for w in W_ for t in ("COLD", "FIRE", "LIGHTNING"))); conds[h + "_others_same"] = ck(lambda: all(abs(r[w][t] - r[w]["off"][t]) < 0.01 for w in W_ for t in ("SHADOW", "SLASH")))
+        conds[h + "_words"] = ck(lambda: all(("heard" in r[w]["says"]) == (w != "LIGHT") and "slower" not in r[w]["says"] for w in W_))
+    N_ = {k: v for k, v in res["notice"].items() if k != "run"}
+    conds["noticed_from"] = len(N_) == 10 and all(v is not None and ((v["seen"] is not None and v["seen"] <= v["limit"] * 1.01) if k.endswith("in") else (v["seen"] is None or v["near"] < v["limit"])) for k, v in N_.items())
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("armour35", not res["failed"], **res)
+
+
+STEPS.update({"armour35": step_armour35, "forge35": step_forge35, "wraps35": step_wraps35, "group35": step_group35, "dexring35": step_dexring35})
 def run():
     G["saves"] = saves_snapshot()
     # (the editor's windows over the game's view (a floating Message Log covered it) hidden while input is sent to it; shown

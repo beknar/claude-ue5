@@ -1308,44 +1308,44 @@ In the Rogue's hands a club or the Footman's Flail reaches 1.65 m.
 
 ### Armour
 
-Every set is also of a kind (plate, chain, scale, leather or padded) that resists slash, pierce and blunt by its tier (the list of 2026-12-17: [her armour's resistance](#damage-types-and-resistances)). "Blows taken off" is the share of each blow that reaches her that the set takes off; "speed lost" is the share of her speed she loses wearing it. A hero wears only the weights she can: light for the Rogue and the Martial Artist, light and medium for the Warlock, all three for the Warrior; the Mage and the Summoner wear none.
+Every set is also of a kind (plate, chain, scale, leather or padded) that resists slash, pierce and blunt by its tier (the list of 2026-12-17: [her armour's resistance](#damage-types-and-resistances)). "Blows taken off" is the share of each blow that reaches her that the set takes off; no set slows her (since 2027-01-01; a shield on her arm still does). In place of that, medium and heavy armour carry the magic to her and are heard: fire, cold and lightning do 10 % more to her in medium and 20 % more in heavy, and monsters notice her from 15 % and 35 % farther. Light armour and the Martial Artist's wraps cost nothing. `rd.ArmourCost35 0` is the rule before it: 3 % of her speed for each point of the speed rating under 10. A hero wears only the weights she can: light for the Rogue and the Martial Artist, light and medium for the Warlock, all three for the Warrior; the Mage and the Summoner wear none.
 
-| Armour | Weight | Type | First tier | Blows taken off | Speed lost | Durability | Damage / speed rating | Divine copy (tier, blows off, durability) |
+| Armour | Weight | Type | First tier | Blows taken off | Its cost: fire, cold and lightning more, heard from | Durability | Damage / speed rating | Divine copy (tier, blows off, durability) |
 |---|---|---|---|---|---|---|---|---|
-| Plate Armour | Heavy | full plate | 4 | 40 % | 21 % | 510 | 8 / 3 | 29, 60 %, 1147.5 |
-| Lady Knight’s Armour | Heavy | full plate | 4 | 40 % | 21 % | 525 | 8 / 3 | 29, 60 %, 1181.25 |
-| Paladin’s Armour | Heavy | full plate | 4 | 40 % | 21 % | 525 | 8 / 3 | 29, 60 %, 1181.25 |
-| Dark Knight’s Armour | Heavy | full plate | 4 | 45 % | 24 % | 550 | 9 / 2 | 29, 65 %, 1237.5 |
-| Broddi’s Dwarf Armour | Heavy | full plate | 4 | 45 % | 24 % | 575 | 9 / 2 | 29, 65 %, 1293.75 |
-| Epic Plate (Male) | Heavy | full plate | 5 | 50 % | 27 % | 600 | 10 / 1 | 30, 70 %, 1350 |
-| Epic Plate (Female) | Heavy | full plate | 5 | 50 % | 27 % | 600 | 10 / 1 | 30, 70 %, 1350 |
-| Bear Warrior’s Armour | Heavy | heavy | 3 | 35 % | 12 % | 475 | 7 / 6 | 28, 55 %, 1068.75 |
-| Elephant Warrior’s Armour | Heavy | heavy | 3 | 35 % | 9 % | 500 | 7 / 7 | 28, 55 %, 1125 |
-| Crocodile Warrior’s Armour | Medium | medium | 2 | 30 % | 15 % | 400 | 6 / 5 | 27, 50 %, 900 |
-| Split Armour | Medium | medium | 2 | 25 % | 12 % | 375 | 5 / 6 | 27, 45 %, 843.75 |
-| Desert Hero’s Armour | Light | light | 1 | 20 % | 12 % | 200 | 4 / 6 | 26, 40 %, 450 |
-| Tiefling’s Armour | Light | light | 1 | 15 % | 9 % | 175 | 3 / 7 | 26, 35 %, 393.75 |
-| Orme’s Armour | Light | light | 1 | 10 % | 6 % | 150 | 2 / 8 | 26, 30 %, 337.5 |
-| Templar’s Armour | Medium | partial | 1 | 20 % | 12 % | 210 | 4 / 6 | 26, 40 %, 472.5 |
-| Eastern Knight’s Armour | Medium | partial | 1 | 20 % | 12 % | 225 | 4 / 6 | 26, 40 %, 506.25 |
-| Demonic Armour | Medium | partial | 2 | 25 % | 15 % | 250 | 5 / 5 | 27, 45 %, 562.5 |
-| Bedvar’s Armour | Medium | partial | 2 | 25 % | 15 % | 275 | 5 / 5 | 27, 45 %, 618.75 |
-| Executioner’s Armour | Medium | partial | 3 | 30 % | 18 % | 300 | 6 / 4 | 28, 50 %, 675 |
-| Orc Warrior’s Armour | Light | orc | 1 | 5 % | 0 % | 125 | 1 / 10 | 26, 25 %, 281.25 |
-| Orc Veteran’s Armour | Light | orc | 1 | 10 % | 3 % | 150 | 2 / 9 | 26, 30 %, 337.5 |
-| Orc Skirmisher’s Armour | Light | orc | 1 | 15 % | 6 % | 175 | 3 / 8 | 26, 35 %, 393.75 |
-| Orc Bruiser’s Armour | Light | orc | 2 | 20 % | 9 % | 200 | 4 / 7 | 27, 40 %, 450 |
-| Orc Raider’s Armour | Medium | orc | 2 | 25 % | 12 % | 375 | 5 / 6 | 27, 45 %, 843.75 |
-| Gnur’s Armour | Medium | orc | 3 | 30 % | 15 % | 400 | 6 / 5 | 28, 50 %, 900 |
-| Dardan’s Armour | Medium | orc | 4 | 35 % | 18 % | 475 | 7 / 4 | 29, 55 %, 1068.75 |
-| Costalmed’s Armour | Heavy | orc | 5 | 40 % | 21 % | 510 | 8 / 3 | 30, 60 %, 1147.5 |
-| Spelunker's Armour | Light | light | 1 | 20 % | 12 % | 200 | 4 / 6 | 26, 40 %, 450 |
-| Chitin Plate | Heavy | full plate | 4 | 40 % | 21 % | 510 | 8 / 3 | 29, 60 %, 1147.5 |
-| Drowned Knight's Armour | Medium | partial | 1 | 20 % | 12 % | 231 | 4 / 6 | 26, 40 %, 519.75 |
-| Deepiron Mail | Light | orc | 2 | 24 % | 9 % | 230 | 4 / 7 | 27, 44 %, 517.5 |
-| Deepiron Scale | Medium | medium | 2 | 29 % | 12 % | 431.25 | 5 / 6 | 27, 49 %, 970.312 |
-| Deepiron Plate | Heavy | full plate | 4 | 49 % | 24 % | 632.5 | 9 / 2 | 29, 69 %, 1423.12 |
-| Blackstone Plate | Heavy | full plate | 4 | 49 % | 24 % | 770 | 9 / 2 | 29, 69 %, 1732.5 |
+| Plate Armour | Heavy | full plate | 4 | 40 % | 20 %, 35 % farther | 510 | 8 / 3 | 29, 60 %, 1147.5 |
+| Lady Knight’s Armour | Heavy | full plate | 4 | 40 % | 20 %, 35 % farther | 525 | 8 / 3 | 29, 60 %, 1181.25 |
+| Paladin’s Armour | Heavy | full plate | 4 | 40 % | 20 %, 35 % farther | 525 | 8 / 3 | 29, 60 %, 1181.25 |
+| Dark Knight’s Armour | Heavy | full plate | 4 | 45 % | 20 %, 35 % farther | 550 | 9 / 2 | 29, 65 %, 1237.5 |
+| Broddi’s Dwarf Armour | Heavy | full plate | 4 | 45 % | 20 %, 35 % farther | 575 | 9 / 2 | 29, 65 %, 1293.75 |
+| Epic Plate (Male) | Heavy | full plate | 5 | 50 % | 20 %, 35 % farther | 600 | 10 / 1 | 30, 70 %, 1350 |
+| Epic Plate (Female) | Heavy | full plate | 5 | 50 % | 20 %, 35 % farther | 600 | 10 / 1 | 30, 70 %, 1350 |
+| Bear Warrior’s Armour | Heavy | heavy | 3 | 35 % | 20 %, 35 % farther | 475 | 7 / 6 | 28, 55 %, 1068.75 |
+| Elephant Warrior’s Armour | Heavy | heavy | 3 | 35 % | 20 %, 35 % farther | 500 | 7 / 7 | 28, 55 %, 1125 |
+| Crocodile Warrior’s Armour | Medium | medium | 2 | 30 % | 10 %, 15 % farther | 400 | 6 / 5 | 27, 50 %, 900 |
+| Split Armour | Medium | medium | 2 | 25 % | 10 %, 15 % farther | 375 | 5 / 6 | 27, 45 %, 843.75 |
+| Desert Hero’s Armour | Light | light | 1 | 20 % | none | 200 | 4 / 6 | 26, 40 %, 450 |
+| Tiefling’s Armour | Light | light | 1 | 15 % | none | 175 | 3 / 7 | 26, 35 %, 393.75 |
+| Orme’s Armour | Light | light | 1 | 10 % | none | 150 | 2 / 8 | 26, 30 %, 337.5 |
+| Templar’s Armour | Medium | partial | 1 | 20 % | 10 %, 15 % farther | 210 | 4 / 6 | 26, 40 %, 472.5 |
+| Eastern Knight’s Armour | Medium | partial | 1 | 20 % | 10 %, 15 % farther | 225 | 4 / 6 | 26, 40 %, 506.25 |
+| Demonic Armour | Medium | partial | 2 | 25 % | 10 %, 15 % farther | 250 | 5 / 5 | 27, 45 %, 562.5 |
+| Bedvar’s Armour | Medium | partial | 2 | 25 % | 10 %, 15 % farther | 275 | 5 / 5 | 27, 45 %, 618.75 |
+| Executioner’s Armour | Medium | partial | 3 | 30 % | 10 %, 15 % farther | 300 | 6 / 4 | 28, 50 %, 675 |
+| Orc Warrior’s Armour | Light | orc | 1 | 5 % | none | 125 | 1 / 10 | 26, 25 %, 281.25 |
+| Orc Veteran’s Armour | Light | orc | 1 | 10 % | none | 150 | 2 / 9 | 26, 30 %, 337.5 |
+| Orc Skirmisher’s Armour | Light | orc | 1 | 15 % | none | 175 | 3 / 8 | 26, 35 %, 393.75 |
+| Orc Bruiser’s Armour | Light | orc | 2 | 20 % | none | 200 | 4 / 7 | 27, 40 %, 450 |
+| Orc Raider’s Armour | Medium | orc | 2 | 25 % | 10 %, 15 % farther | 375 | 5 / 6 | 27, 45 %, 843.75 |
+| Gnur’s Armour | Medium | orc | 3 | 30 % | 10 %, 15 % farther | 400 | 6 / 5 | 28, 50 %, 900 |
+| Dardan’s Armour | Medium | orc | 4 | 35 % | 10 %, 15 % farther | 475 | 7 / 4 | 29, 55 %, 1068.75 |
+| Costalmed’s Armour | Heavy | orc | 5 | 40 % | 20 %, 35 % farther | 510 | 8 / 3 | 30, 60 %, 1147.5 |
+| Spelunker's Armour | Light | light | 1 | 20 % | none | 200 | 4 / 6 | 26, 40 %, 450 |
+| Chitin Plate | Heavy | full plate | 4 | 40 % | 20 %, 35 % farther | 510 | 8 / 3 | 29, 60 %, 1147.5 |
+| Drowned Knight's Armour | Medium | partial | 1 | 20 % | 10 %, 15 % farther | 231 | 4 / 6 | 26, 40 %, 519.75 |
+| Deepiron Mail | Light | orc | 2 | 24 % | none | 230 | 4 / 7 | 27, 44 %, 517.5 |
+| Deepiron Scale | Medium | medium | 2 | 29 % | 10 %, 15 % farther | 431.25 | 5 / 6 | 27, 49 %, 970.312 |
+| Deepiron Plate | Heavy | full plate | 4 | 49 % | 20 %, 35 % farther | 632.5 | 9 / 2 | 29, 69 %, 1423.12 |
+| Blackstone Plate | Heavy | full plate | 4 | 49 % | 20 %, 35 % farther | 770 | 9 / 2 | 29, 69 %, 1732.5 |
 
 The cave sets carry perks besides (`ArmourPerks16`): Spelunker's Armour, monsters notice her at 0.8 of their distance and a 6 m light round her; Chitin Plate, poison hurts half as much; the Drowned Knight's Armour, breath three times as long. The wilds' cold and heat are eased by some sets ([climate](#the-climate)).
 

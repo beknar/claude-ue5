@@ -1,4 +1,5 @@
 #include "RD/RDCombat.h"
+#include "RD/RDArmour35.h"
 #include "RD/RDTown.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDMonster.h"
@@ -1400,7 +1401,7 @@ float URDCombatComponent::GetArmourSlow() const
 {
 	if (WornArmour.IsNone() || !Generator) return 0.f;
 	const int32 Ix = Generator->FindItem(WornArmour);
-	return Ix >= 0 ? Generator->Items[Ix].Slower : 0.f;
+	return Ix >= 0 && !RDArmourCost35On() ? Generator->Items[Ix].Slower : 0.f;          // (the user's of 2027-01-01: no armour slows her; its cost is RDList35d.cpp's)
 }
 
 float URDCombatComponent::GetArmourDurability(FName Item) const
@@ -2094,8 +2095,8 @@ bool URDCombatComponent::WearArmour(FName Item)
 	WornArmour = Item; ++ArmourChanges;
 	UpdateHelmet();             // (the third list: a helmet she hid stays hidden on the next set)
 	UpdateWalkSpeed();
-	SetMessage(It.Slower > 0.f ? FString::Printf(TEXT("You put on the %s:  blows take %.0f%% less,  you move %.0f%% slower"), *Lb, GetArmour() * 100.f, It.Slower * 100.f)
-	                           : FString::Printf(TEXT("You put on the %s:  blows take %.0f%% less"), *Lb, GetArmour() * 100.f));
+	SetMessage(GetArmourSlow() > 0.f ? FString::Printf(TEXT("You put on the %s:  blows take %.0f%% less,  you move %.0f%% slower"), *Lb, GetArmour() * 100.f, GetArmourSlow() * 100.f)
+	                                 : FString::Printf(TEXT("You put on the %s:  blows take %.0f%% less%s"), *Lb, GetArmour() * 100.f, *RDArmourCostWords35(It, true)));
 	if (O) Generator->PlaySoundAt(TEXT("Player.Inventory"), O->GetActorLocation());
 	return true;
 }

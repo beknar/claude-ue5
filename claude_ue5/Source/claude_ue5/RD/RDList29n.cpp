@@ -24,6 +24,7 @@
 #include "RD/RDDamage29.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDCombat.h"
+#include "RD/RDArmour35.h"
 #include "RD/RDMonster.h"
 #include "RD/RDSection.h"
 #include "HAL/IConsoleManager.h"
@@ -229,6 +230,7 @@ void URDCombatComponent::ResistSum29(ERDDamageType InType, float& OutArmour, flo
 	if (InType == ERDDamageType::None || !RDResist29On()) return;
 	OutArmour = ArmourResist29(InType);
 	if (OutArmour >= 0.f) OutPos += OutArmour; else OutNeg -= OutArmour;
+	OutNeg += RDArmourWeak35(Generator, WornArmour, InType);          // (the user's of 2027-01-01: medium and heavy armour carry fire, cold and lightning to her (RDList35d.cpp))
 	// (PR 22's potions and PR 23's wards: their terms of this type, while they last)
 	const float NowT = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
 	for (const FResistTerm29& Tm : ResistTerms29)

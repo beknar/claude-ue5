@@ -52,13 +52,13 @@ def heroes_table():
 
 TYPES = ["full plate", "heavy", "medium", "light", "partial", "orc"]
 def armour_table():
-    out = ["| Set | Type | Damage reduction (1-10) | Speed (1-10) | Durability | Tier | Weight | A blow takes off | She moves | Worn by |",
+    out = ["| Set | Type | Damage reduction (1-10) | Speed (1-10) | Durability | Tier | Weight | A blow takes off | It costs her | Worn by |",
            "|---|---|---|---|---|---|---|---|---|---|"]
     for s in sorted(AJ["sets"], key=lambda s: (TYPES.index(s["type"]), -s["damage_rating"], s["durability"])):
         by = [h["name"] for h in HEROES if s["weight"] in h.get("wears", [])]
         out.append("| %s | %s | %d | %d | %d | %s | %s | %d %% (%s %% worn out) | %s | %s |" % (
             s["title"], s["type"], s["damage_rating"], s["speed_rating"], s["durability"], ", ".join(str(t) for t in s["tiers"]), s["weight"],
-            round(s["armour"] * 100), "%g" % round(s["armour"] * 50, 1), ("%d %% slower" % round(s["slower"] * 100)) if s["slower"] > 0 else "as fast", ", ".join(by) or "nobody"))
+            round(s["armour"] * 100), "%g" % round(s["armour"] * 50, 1), {"light": "nothing", "medium": "fire, cold, lightning 10 % more; heard 15 % farther", "heavy": "fire, cold, lightning 20 % more; heard 35 % farther"}[s["weight"]], ", ".join(by) or "nobody"))
     return out
 
 

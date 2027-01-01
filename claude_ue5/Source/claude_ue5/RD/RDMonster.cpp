@@ -2,6 +2,7 @@
 #include "RD/RDRogue12.h"
 #include "RD/RDSection.h"
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDArmour35.h"
 #include "RD/RDCombat.h"
 #include "RD/RDBlood.h"
 #include "RD/RDTown.h"
@@ -1060,6 +1061,10 @@ bool ARDMonster::TickCombat(float Dt)
 		if (bOpenGround) Aggro *= G->WildQuietScale;
 		// (the list of 2026-11-22's caves: the spelunker's armour's quiet steps: she is noticed from a share of the distance)
 		if (G->GetPlayerCombat() && P == G->GetPlayerCombat()->GetOwner()) Aggro *= G->GetPlayerCombat()->GetNoticeMul16();
+		// (the user's of 2027-01-01: her medium or heavy armour is heard from farther; one with a gun, which sees already nearly as far as it shoots, never
+		// from where it would lose her again at once)
+		const float HeardK = G->GetPlayerCombat() && P == G->GetPlayerCombat()->GetOwner() ? RDArmourNotice35(G, G->GetPlayerCombat()->GetWornArmour()) : 1.f;
+		if (HeardK > 1.f) Aggro = bOpenGround && HasGun32() ? FMath::Max(Aggro, FMath::Min(Aggro * HeardK, RangedRange * 1.1f)) : Aggro * HeardK;
 		if (PreyT && G->AggroDistance > 0.f) Aggro = G->WildFolkPreyCm14;
 		if (FoeMo && !FoeMo->IsAlly() && G->AggroDistance > 0.f) Aggro = SideSight32;          // (the list of 2026-12-25, PR 6: one of another side)
 		if (NoticeCap >= 0.f) Aggro = FMath::Min(Aggro, NoticeCap);          // (lying low in an ambush, the list of 2026-11-14)
@@ -1071,7 +1076,7 @@ bool ARDMonster::TickCombat(float Dt)
 		TArray<FIntPoint> Tiles;
 		const FIntPoint From = WalkableTileAt(L), To = WalkableTileAt(Pl);
 		if (!bOpenGround && bSameSection && From != To && (!Section->FindPath(From, To, Tiles) || Tiles.Num() * G->TileSize > Dist * 2.f + 1200.f)) return false;
-		if (!bSameSection && Dist > G->AggroDistance * 0.6f) return false;
+		if (!bSameSection && Dist > G->AggroDistance * 0.6f * HeardK) return false;
 		bAggro = true; Path.Reset(); WaitTime = 0.f; ChaseTimer = 0.f; StuckTime = 0.f;
 		Roar();
 	}
