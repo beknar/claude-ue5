@@ -136,6 +136,7 @@ Works of her own ("Forged ...") for tiers 2 to 5. They are made at the forge, an
 - **Each is made after a found thing** she can wield or wear: blows x {F_['better']['damage']:g}, {F_['better']['armour'] * 100:.0f} points more off a blow (at most {F_['better']['armour_most'] * 100:.0f} %), and it lasts {F_['better']['durability']:g} times as long.
 - **Master-Forged:** tier 5 has one found weapon of hers, so the best of each other kind of tier 4 weapon is forged again there, at tier 5's strength.
 - **Never found or sold.** No other hero makes them.
+- **Broken down** at the anvil a work gives back half of what it took, and not its essence.
 - **Parts:** what breaking its like down gives at tier 1, times {' / '.join(num(x) for x in F_['cost'])} for tiers 1 to 5, and the tier's essence ({', '.join(f'{n} {e}' for n, e in zip(F_['essence_count'][1:], F_['essence'][1:]))}).
 - **From tier 6 on** the best works of each tier come again in the tier's quality (Fine, Masterwork, Exalted, Celestial, Divine): up to {F_['deep_most']['weapon']} weapons, {F_['deep_most']['shield']} shield and {F_['deep_most']['armour']} armour a tier.
 - **The forge's list** leaves out the works more than four tiers under the tier she has reached.

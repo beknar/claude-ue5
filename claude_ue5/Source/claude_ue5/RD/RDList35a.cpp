@@ -144,7 +144,7 @@ AActor* ARDMonster::ConfusedFoe35() const
 	ARDMonster* Best = nullptr; float Bd = 1400.f;
 	for (ARDMonster* M : G->GetMonsters())
 	{
-		if (M == this || !IsValid(M) || M->IsDead() || M->IsAlly() || M->bCaged || M->IsBuried29() || M->SpanZ18(L.Z) > 260.f || (!bOpenGround && M->Section != Section)) continue;
+		if (M == this || !IsValid(M) || M->IsDead() || M->IsAlly() || M->bCaged || M->IsBuried29() || M->IsPeaceful18() || M->SpanZ18(L.Z) > 260.f || (!bOpenGround && M->Section != Section)) continue;
 		const float D = FVector::Dist2D(M->GetActorLocation(), L);
 		if (D < Bd) { Bd = D; Best = M; }
 	}

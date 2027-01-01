@@ -591,7 +591,8 @@ void URDCombatComponent::ApplyDamage(float Amount, AActor* From)
 	if (Now < VeilUntil && SpellR.FRand() < VeilEvade) { ++Evaded; return; }
 	// (the third list's slashes on her: a petal slash's evasion, a crystal slash's shield, a pulse slash's deflection)
 	if (Now < SlashEvadeUntil && SpellR.FRand() < SlashEvadeShare) { ++Evaded; SlashProcs.FindOrAdd(TEXT("evaded"))++; return; }
-	if (const float Ev35 = Evade35(); Ev35 > 0.f && SpellR.FRand() < Ev35) { ++Evaded; ++Evaded35; return; }          // (the list of 2026-12-31: a Dexterity Ring's, the wraps')
+	// (the list of 2026-12-31: a Dexterity Ring's, the wraps': a blow or a shot of somebody's, not a trap or a gas; and nothing comes with it)
+	if (const float Ev35 = From ? Evade35() : 0.f; Ev35 > 0.f && SpellR.FRand() < Ev35) { ++Evaded; ++Evaded35; bLastBlowAbsorbed = true; return; }
 	if (bSlashShieldUp) { bSlashShieldUp = false; ++WardBlocks; SlashProcs.FindOrAdd(TEXT("shield_took"))++; return; }
 	if (Now < DeflectUntil && DeflectShare > 0.f && SpellR.FRand() < DeflectShare)
 		if (ARDMonster* Mo = Cast<ARDMonster>(From); Mo && !Mo->IsDead())
@@ -1750,6 +1751,12 @@ FString URDCombatComponent::BreakdownText(FName Item, const FString& Type) const
 	if (Ix >= 0 && Generator->Items[Ix].Tiers.Num() > 0) { Tier = Generator->Items[Ix].Tiers[0]; for (const int32 Ti : Generator->Items[Ix].Tiers) Tier = FMath::Min(Tier, Ti); }
 	TArray<FName> Gives; TArray<int32> Counts;
 	if (T.IsEmpty() || !Generator->BreakdownOf(T, Tier, Gives, Counts)) return FString();
+	// (the list of 2026-12-31: what she made at the forge or sewed gives back half of what it took, never more: a found thing's yield by its tier
+	// was more than a work's cost, ingots without end)
+	if (Ix >= 0 && !Generator->Items[Ix].Make35.IsNone())
+		if (const FRDRecipe* Rc = Generator->Recipes.FindByPredicate([Item](const FRDRecipe& X) { return X.Item == Item; }))
+			for (int32 K = 0; K < Gives.Num(); ++K)
+				if (const FRDRecipePart* Pt = Rc->Parts.FindByPredicate([&](const FRDRecipePart& X) { return X.AnyOf.Contains(Gives[K]); })) Counts[K] = FMath::Clamp(Pt->Count / 2, 1, Counts[K]);
 	TArray<FString> Ps;
 	for (int32 K = 0; K < Gives.Num(); ++K) Ps.Add(FString::Printf(TEXT("%s:%d"), *Gives[K].ToString(), Counts[K]));
 	return FString::Join(Ps, TEXT(";"));

@@ -70,6 +70,7 @@ Works of her own ("Forged ...") for tiers 2 to 5. They are made at the forge, an
 - **Each is made after a found thing** she can wield or wear: blows x 1.12, 4 points more off a blow (at most 85 %), and it lasts 1.6 times as long.
 - **Master-Forged:** tier 5 has one found weapon of hers, so the best of each other kind of tier 4 weapon is forged again there, at tier 5's strength.
 - **Never found or sold.** No other hero makes them.
+- **Broken down** at the anvil a work gives back half of what it took, and not its essence.
 - **Parts:** what breaking its like down gives at tier 1, times 1.5 / 2 / 2.5 / 3 / 3.5 for tiers 1 to 5, and the tier's essence (1 Dim Essence, 2 Bright Essence, 2 Brilliant Essence, 3 Radiant Essence).
 - **From tier 6 on** the best works of each tier come again in the tier's quality (Fine, Masterwork, Exalted, Celestial, Divine): up to 2 weapons, 1 shield and 1 armour a tier.
 - **The forge's list** leaves out the works more than four tiers under the tier she has reached.

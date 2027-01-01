@@ -218,6 +218,13 @@ def forge(g):
                     ps.append((J["essence"][t - 1].lower(), [J["essence"][t - 1]], J["essence_count"][t - 1])); rs.append(parts_recipe(nn, gt, "Forge", ps, have)); out.append(c); n_q += q > 0
                     if q == 0: lines.append(f"{t}:{nm}"); WORKS.append({"tier": t, "name": nn, "like": nm, "kind": kd, "damage_or_armour": round(max([w.get_editor_property("weapon").get_editor_property("damage") for w in c.get_editor_property("weapon_fits")] or [0]) if kd == "weapon" else c.get_editor_property("amount"), 3), "durability": round(c.get_editor_property("amount") if kd == "weapon" else c.get_editor_property("durability"))})
     if g.get_world().get_name() == "mistward_castle": json.dump({"_note": "written by 989 forge on mistward_castle: read by blender_numpy/crafts35_doc.py", "works": WORKS}, open(os.path.join(SA, "list35", "forge35_works.json"), "w", encoding="utf-8", newline="\n"), indent=1, ensure_ascii=False)
+    # (a worked set resists as its like does: by its type's words alone plate became leather)
+    ak = g.get_editor_property("armour_kinds29"); ak = {str(k): str(v) for k, v in ak.items()} if ak else {}
+    for k in [k for k in ak if "Forged " in k]: ak.pop(k)
+    for c in out:
+        nn = str(c.get_editor_property("name")); nm = nn.split("Forged ", 1)[1]
+        if c.get_editor_property("kind") == IK.ARMOUR and nm in ak: ak[nn] = ak[nm]
+    if ak: g.set_editor_property("armour_kinds29", {unreal.Name(k): unreal.Name(v) for k, v in ak.items()})
     g.set_editor_property("items", its + out); g.set_editor_property("recipes", rs); return f"{len(out)} works ({n_q} of them in a quality): " + ", ".join(lines)
 
 

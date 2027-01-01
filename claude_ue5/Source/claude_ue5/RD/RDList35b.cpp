@@ -32,6 +32,13 @@ bool ARDDungeonGenerator::Traps35On() { return CVarRDTraps35.GetValueOnGameThrea
 static constexpr float RD35ArmSeconds = 0.8f, RD35TrapLife = 240.f, RD35ThrowSpeed = 1300.f;
 static constexpr int32 RD35MaxTraps = 4, RD35CoatBlows = 3;
 
+// (what stops a body: walls, and shut doors, which are movable things; not pawns, not what a body passes through)
+static FCollisionResponseParams RD35Solid()
+{
+	FCollisionResponseContainer C(ECR_Ignore); C.SetResponse(ECC_WorldStatic, ECR_Block); C.SetResponse(ECC_WorldDynamic, ECR_Block);
+	return FCollisionResponseParams(C);
+}
+
 ARDTrapLaid35::ARDTrapLaid35()
 {
 	PrimaryActorTick.bCanEverTick = true;
@@ -75,7 +82,7 @@ TArray<ARDMonster*> ARDTrapLaid35::Within(float Radius) const
 	const FVector L = GetActorLocation();
 	for (ARDMonster* Mo : G->GetMonsters())
 	{
-		if (!IsValid(Mo) || Mo->IsDead() || Mo->IsAlly() || Mo->bCaged || Mo->IsBuried29()) continue;
+		if (!IsValid(Mo) || Mo->IsDead() || Mo->IsAlly() || Mo->bCaged || Mo->IsBuried29() || Mo->IsPeaceful18()) continue;          // (a grazing herd walks over it)
 		const FVector Ml = Mo->GetActorLocation();
 		const float Feet = Ml.Z - Mo->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 		if (Mo->Gap2D32(L) <= Radius && Feet < L.Z + 180.f && Feet > L.Z - 120.f) Out.Add(Mo);
@@ -212,7 +219,7 @@ void ARDTrapLaid35::TickThrown(float Dt)
 		const float Rb = FMath::Clamp(Cap->GetScaledCapsuleRadius() * 0.8f, 15.f, 80.f);
 		const FVector L = Mo->GetActorLocation();
 		FHitResult Hit; FCollisionQueryParams Q(SCENE_QUERY_STAT(RD35Throw), false, Mo);
-		const bool bWall = GetWorld()->SweepSingleByObjectType(Hit, L, L + Th.Dir * (Step + Cap->GetScaledCapsuleRadius() - Rb + 4.f), FQuat::Identity, FCollisionObjectQueryParams(ECC_WorldStatic), FCollisionShape::MakeSphere(Rb), Q) && Hit.ImpactNormal.Z < 0.6f;
+		const bool bWall = GetWorld()->SweepSingleByChannel(Hit, L, L + Th.Dir * (Step + Cap->GetScaledCapsuleRadius() - Rb + 4.f), FQuat::Identity, ECC_Pawn, FCollisionShape::MakeSphere(Rb), Q, RD35Solid()) && Hit.ImpactNormal.Z < 0.6f;
 		if (bWall)
 		{
 			Note(Mo, TEXT("wall"), FVector::Dist2D(Th.From, L));
@@ -315,7 +322,7 @@ bool URDCombatComponent::LayTrap35(FName Item)
 	const float Hh = C->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(RD35Lay), false, C);
 	FHitResult H; FVector At = L + Fw * 130.f;
-	if (W->SweepTestByObjectType(L, At, FQuat::Identity, FCollisionObjectQueryParams(ECC_WorldStatic), FCollisionShape::MakeSphere(25.f), Q)) At = L;
+	if (W->SweepTestByChannel(L, At, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeSphere(25.f), Q, RD35Solid())) At = L;
 	if (!W->LineTraceSingleByObjectType(H, At + FVector(0, 0, 40.f), At - FVector(0, 0, Hh + 150.f), FCollisionObjectQueryParams(ECC_WorldStatic), Q)) { SetMessage(TEXT("No floor to lay it on")); return false; }
 	FActorSpawnParameters Sp; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	ARDTrapLaid35* Tr = W->SpawnActor<ARDTrapLaid35>(ARDTrapLaid35::StaticClass(), FTransform(FRotator(0.f, Fw.Rotation().Yaw, 0.f), H.ImpactPoint + FVector(0, 0, 1.f)), Sp);

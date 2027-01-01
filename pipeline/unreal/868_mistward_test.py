@@ -15423,6 +15423,12 @@ def step_forge35():
                     if j >= 0: c.select_weapon(j); yield from wait(0.4); o["on"] = c.get_editor_property("weapon_index") == j if prop(c, "weapon_index", None) is not None else True
                 else: c.add_item(n, 1); o["on"] = True
                 res["worn"].append(o)
+        # ---- (PR #378's review) broken down it gives back at most half of what it took; a worked set resists as its like does; the final boss's reward is a found thing
+        rc = {str(r.item): {str(x): p_.count for p_ in r.parts for x in p_.any_of} for r in g.get_editor_property("recipes") if str(r.item) in W}; res["broken"] = []; ak = {str(k): str(v) for k, v in g.get_editor_property("armour_kinds29").items()}
+        for l in c.get_craft_lines():
+            q = str(l).split("|")
+            if q[0] == "breakdown" and q[1] in rc: got = {y.rsplit(":", 1)[0]: int(y.rsplit(":", 1)[1]) for y in q[4].split(";")}; res["broken"].append({"work": q[1], "got": got, "cost": {k: rc[q[1]].get(k) for k in got}})
+        res["kinds"] = [[n, ak.get(n), ak.get(n.split("Forged ", 1)[1])] for n in W if its[n].kind == unreal.RDItemKind.ARMOUR]
         # ---- in no draw: every list of 6 games' containers of the start hall's set
         seen = 0; lists = 0
         for sd in range(6):
@@ -15441,6 +15447,7 @@ def step_forge35():
     w = [o for o in res["worn"] if not o.get("none")]
     conds = {"no_error": "error" not in res, "enough": ck(lambda: all(res["tiers"].get(t, 0) >= 8 for t in (2, 3, 4, 5)) and all(res["tiers"].get(t, 0) >= 3 for t in range(6, 31))), "made": ck(lambda: res["made"]["made"] and res["made"]["got"] == 1 and len(res["offered"]) >= 8),
         "not_early": ck(lambda: not res["early"]["made"]), "better": ck(lambda: len(w) >= 11 and all(o["on"] and o["amount"][1] > o["amount"][0] for o in w) and all(1.05 < o["damage"][1] / o["damage"][0] < (1.5 if "Master-Forged" in o["work"] else 1.2) for o in w if "damage" in o)), "no_draw": ck(lambda: res["draws"]["works"] == 0 and res["draws"]["lists"] > 500),
+        "broken": ck(lambda: len(res["broken"]) >= 5 and all(v <= max(1, o["cost"][k] // 2) for o in res["broken"] for k, v in o["got"].items() if o["cost"][k])), "kinds": ck(lambda: len(res["kinds"]) > 20 and all(a == b for _, a, b in res["kinds"])),
         "switch_off": ck(lambda: not res["off"]["made"]), "warriors_alone": ck(lambda: not res["warlock"]["made"] and res["warlock"]["offered"] == 0)}
     res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("forge35", not res["failed"], **res)
 
@@ -15456,7 +15463,7 @@ def step_wraps35():
             n = s["name"]; c.add_item(n, 1); o = {"set": n, "on": bool(c.wear_armour(n))}; yield from wait(0.5); cs = [x for x in G["pawn"].get_components_by_class(unreal.SkeletalMeshComponent) if prop(x, "skeletal_mesh_asset", None) and s["like"][:4] and any(k_ in x.get_editor_property("skeletal_mesh_asset").get_name() for k_ in ("MartialArtist_", "MA_Wraps35_"))]
             o["cloth"] = sorted({x.get_material(0).get_name() for x in cs if x.get_material(0)}); ev0 = c.evaded35; lost = []; N = 400
             for _ in range(N):
-                c.set_health(c.get_max_health()); h0 = c.get_health(); c.apply_damage(20.0, None); d = h0 - c.get_health(); lost += [d] if d > 0 and len(lost) < 40 else []          # (the first blows: it wears, and worn out takes half)
+                c.set_health(c.get_max_health()); h0 = c.get_health(); c.apply_damage(20.0, g); d = h0 - c.get_health(); lost += [d] if d > 0 and len(lost) < 40 else []          # (the first blows: it wears, and worn out takes half)
             c.set_health(c.get_max_health()); o.update(missed=round((c.evaded35 - ev0) / N, 3), took=round(sum(lost) / max(len(lost), 1) / 20.0, 3), armour=s["armour"], evade=s["evade"]); c.set_mana(0.0); t0 = now(); yield from wait(1.5); o["chi_s"] = round(c.get_mana() / (now() - t0), 3); o["chi_factor"] = float(c.get_dex_line35().split("|")[6])
             c.mend_armour() if hasattr(c, "mend_armour") else None; G["pawn"].set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=155.0), True); yield from wait(0.3); nm = f"wraps35_{k + 1}"; shot(nm, "1920x1080"); res["pictures"].append(nm); yield from rwait(0.8); res["sets"].append(o)
         n = {t: [str(g.wrap_thing35(t, k * 7919 + 13)) for k in range(3000)] for t in (1, 3, 5, 7, 30)}; res["share"] = {t: {x: round(L.count(x) / len(L), 4) for x in sorted(set(L)) if x != "None"} for t, L in n.items()}
@@ -15527,7 +15534,7 @@ def step_dexring35():
                     while c.is_attacking() and now() - t0 < 5: yield
                     T.append(now() - t0)
                 o["blow_s"] = round(sum(T) / 3, 3); e0 = c.evaded35
-                for _ in range(600): c.set_health(c.get_max_health()); c.apply_damage(5.0, None)
+                for _ in range(600): c.set_health(c.get_max_health()); c.apply_damage(5.0, g)
                 o["missed"] = round((c.evaded35 - e0) / 600, 3); c.set_health(c.get_max_health())
                 if hero == "Rogue": c.set_dex_energy(0.0); t0 = now(); yield from wait(2.0); o["energy_s"] = round(c.get_dex_energy() / (now() - t0), 3)
             yield from read("none")

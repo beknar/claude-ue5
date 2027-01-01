@@ -422,7 +422,7 @@ void URDCombatComponent::SpellBurst(FBolt& B, const FVector& At, ARDMonster* Dir
 			Do(Mo);
 		}
 	};
-	const float Splash35 = FMath::Max(S->Splash, ARDDungeonGenerator::Near35(*S));
+	const float Splash35 = FMath::Max(S->Splash, Direct ? ARDDungeonGenerator::Near35(*S) : 0.f);          // (round the first foe it strikes: not round a wall)
 	if (S->Group35 > 0.f)
 	{
 		int32 N = Direct && !Direct->IsDead() ? 1 : 0;

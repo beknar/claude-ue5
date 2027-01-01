@@ -14,6 +14,7 @@
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDMonster.h"
 #include "RD/RDSection.h"
+#include "RD/RDWild.h"
 #include "HAL/IConsoleManager.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDList35c, Log, All);
 
@@ -67,7 +68,8 @@ float URDCombatComponent::PoisonMul35() const { return 1.f + DexRank35() * RD35D
 float URDCombatComponent::DexDagger35(const FRDWeaponDef& W) const
 {
 	// (a hero of bolts and daggers whose ring did nothing for her blades: the Rogue; the Martial Artist's fists and knives have all of it already)
-	return W.bSpell || DexRank35() <= 0.f || !Generator || Generator->DexterityBoosts(W.WeaponType) ? 0.f : GetRingBonus(ERDRingKind::Dexterity) * RD35DexDagger;
+	const bool bBlade = W.WeaponType.IsEmpty() ? W.Name.ToString().Contains(TEXT("Dagger")) : W.WeaponType.Equals(TEXT("short blades"), ESearchCase::IgnoreCase);          // (her own pair has no type)
+	return W.bSpell || !bBlade || DexRank35() <= 0.f || !Generator || Generator->DexterityBoosts(W.WeaponType) ? 0.f : GetRingBonus(ERDRingKind::Dexterity) * RD35DexDagger;
 }
 float URDCombatComponent::Evade35() const { return FMath::Min(DexRank35() * RD35DexEvade + ArmourPerk16().Evade35, RD35EvadeMost); }
 
@@ -145,5 +147,5 @@ void ARDDungeonGenerator::WrapsOf35(FIntPoint Section, int32 Index, TArray<FName
 void ARDDungeonGenerator::AddWraps35(const FVector& At, int64 Key, TArray<FName>& Got) const
 {
 	if (!WearsWraps35()) return;
-	if (const FName N = WrapThing35(FMath::Max(GetWildTierAt(At.X / 100.f, At.Y / 100.f), 1), (int32)HashCombine(GetTypeHash(Key), 0x3535u)); !N.IsNone()) Got.Add(N);
+	if (const FName N = WrapThing35(FMath::Max(GetWildTierAt(At.X / 100.f, At.Y / 100.f), 1), (int32)HashCombine(GetTypeHash(Key), 0x3535u ^ (Wild ? (uint32)Wild->Seed : 0u))); !N.IsNone()) Got.Add(N);
 }
