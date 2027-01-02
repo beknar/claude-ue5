@@ -60,6 +60,7 @@ Two more were the computer player's alone: it was carried out of Vel Morrath's f
 | `steppes`, `wasteland` | passed |
 | `pause`: Heaven before and after the Escape menu | passed, 68.9 frames a second before and 72.6 after. Three tries before it failed while another program filled the processor; the last list's build was as slow beside it |
 | `display20b`, `console` | passed |
+| The other 42 runs, off screen (2027-01-02): the cities by day and night, every dungeon, the wilds' lands, forts and villages, the horse, the recorder, the towers, Closed Structures, the hero menu, the long walk | all passed the first time, no crash. The walk: 20 minutes, 3.86 km, memory in use 13,583 MB at its start and 13,580 at its end, 13,684 at most |
 | `display`, `display20f` | failed first, passed when repeated with the game's window in front. Windows changes the monitor's resolution only for a window in front; the first test read the window before it had taken its new size |
 
 ## For the user to decide
@@ -70,7 +71,6 @@ Two more were the computer player's alone: it was carried out of Vel Morrath's f
 
 ## Failed or not checked
 
-- **About 40 of the package's off-screen tests** passed on the program before the last small change (the same cook) and have not been repeated on the final one: the machine was not free for it.
 - **Starfall and Singularity in the Mage's hands**: with eight foes round her she fell during the cast in eight tries of nine.
 - **The Rogue's flame thrower** points 11 to 16 degrees over a near foe in four runs (the limit is 15). The flames go where she aims.
 - **Two places in the caves' large room** still hold her: the room's own rock.
