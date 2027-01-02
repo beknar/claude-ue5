@@ -412,6 +412,7 @@ void URDRunSim::Tick(float Dt)
 		{
 			// (another level of a long run: she stands where the game put her with what she carried; the chance, the building and the settings as at the start)
 			FMath::RandInit(RDRunCampSeed35()); FMath::SRandInit(RDRunCampSeed35()); R.Initialize(RDRunCampSeed35()); C->SeedSpells(RDRunCampSeed35());
+			if (!ARDMonster::NextSimId) ARDMonster::NextSimId = 1;          // (begun from a save: nobody had started the count)
 			G->SetFrameBudget(1e9f); if (IsWildRun()) G->WildBuildBudgetMs = 1e9f;
 			G->Difficulty = FMath::Clamp(Difficulty, 0, 3); G->bKeepItemsOnDeath = bKeep; GRDRunBegun = true;
 			Next(RDRunSettle, 0.5f); break;
@@ -1036,10 +1037,12 @@ bool URDRunSim::LocalGoals(double Now, ARDSection* S, bool bWork, const FIntVect
 	// ---- her pile first of all
 	for (const ARDLootPile* P : G->LootPiles) if (IsValid(P) && P->bHers && G->WorldToSection(P->GetActorLocation()) == Sc) Add(RDGoPile, 0, P->GetActorLocation(), 0.1f, 1e9f, TEXT("pile"));
 	// ---- the arena shut round her: what is left of its wave
+	//      (each by a name of its own: they have no number of a set's monster, and one she gave up under "m:0" was all of them given up; she stood 36 minutes behind the barred doors)
 	if (G->IsArenaHolding() && G->ArenaSection == Sc)
 	{
 		Cs.Reset();
-		for (ARDMonster* M : G->GetMonsters()) if (IsValid(M) && !M->IsDead() && !M->IsAlly() && !M->bCaged && S->RoomAt(M->GetActorLocation()) == G->ArenaRoom) Add(RDGoKill, -1, M->GetActorLocation(), 1.f, 1e9f, FString::Printf(TEXT("m:%u"), M->SimId), M);
+		for (ARDMonster* M : G->GetMonsters()) if (IsValid(M) && !M->IsDead() && !M->IsAlly() && !M->bCaged && S->RoomAt(M->GetActorLocation()) == G->ArenaRoom)
+			Add(RDGoKill, -1, M->GetActorLocation(), 1.f, 1e9f, FString::Printf(TEXT("arena:%u"), M->GetUniqueID()), M);
 	}
 	else
 	{
@@ -1067,7 +1070,7 @@ bool URDRunSim::LocalGoals(double Now, ARDSection* S, bool bWork, const FIntVect
 				Add(RDGoChest, I, S->GetContainerLocation(I), bWork && Need.Z > 0 ? 0.9f : 1.5f, bWork && Need.Z > 0 ? 1e9f : 1500.f, Name(TEXT("chest"), I));
 		if (bWork && Need.Y > 0)
 			for (ARDMonster* M : S->SpawnedMonsters)
-				if (IsValid(M) && !M->IsDead() && !M->IsAlly() && !M->bCaged && M->SpawnIndex >= 0 && !Shut(M->GetActorLocation())) Add(RDGoKill, -1, M->GetActorLocation(), 1.f, 1e9f, FString::Printf(TEXT("m:%u"), M->SimId), M);
+				if (IsValid(M) && !M->IsDead() && !M->IsAlly() && !M->bCaged && M->SpawnIndex >= 0 && !Shut(M->GetActorLocation())) Add(RDGoKill, -1, M->GetActorLocation(), 1.f, 1e9f, Name(TEXT("m"), M->SpawnIndex), M);          // (by its place in its set: a run gone on from a save had no number for any, and one given up was all of them)
 		// ---- what lies by the way: an armory's table, a shrine, a fountain she needs, the vault, a shelf, a tier's ring
 		for (int32 I = 0; I < S->Pickups.Num(); ++I) if (!G->PickupTaken27(S, I) && S->Pickups[I].Mesh.IsValid()) Add(RDGoPickup, I, S->Pickups[I].At, 1.2f, 3000.f, Name(TEXT("pickup"), I));
 		for (int32 I = 0; I < S->Fixtures.Num(); ++I)
