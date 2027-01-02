@@ -12437,10 +12437,11 @@ STEPS.update({"save27": step_save27, "cards27": step_cards27})
 # ======================================================================================== the list of 2026-12-17, PR 14: damage types
 def t29_from():
     """the log's place now (its bytes): the lines after it are read by t29_lines"""
+    unreal.log_flush()          # (written late, a line was read in the next window: a shot without a type, the next with two)
     p = os.path.join(unreal.Paths.project_log_dir(), "claude_ue5.log"); return (p, os.path.getsize(p))
 def t29_lines(lp):
     """the RDTYPE29 lines written since lp, as (who, type, amount)"""
-    p, n0 = lp; out = []
+    unreal.log_flush(); p, n0 = lp; out = []
     try:
         with open(p, "rb") as f: f.seek(n0); tail = f.read().decode("utf-8", errors="replace")
     except Exception: return out
@@ -14737,10 +14738,10 @@ def step_guns34():
                 c.add_item(x["shell"], x["magazine"]); r0 = time.time()
                 while g34_state(c, i)["mag"] < 1 and time.time() - r0 < 12: yield
                 q = g34_state(c, i); e["again"] = {"club": q["club"], "mag": q["mag"]}
-                # ---- empty, with shells, another weapon in her hand, and asked to fire (the pilot strikes so; the list of 2026-12-31): drawn and loaded
-                j = 0 if i != 0 else 1; c.select_weapon(j); yield from rwait(0.6); c.remove_item(x["shell"], 999); c.set_gun_rounds34(i, 0); c.add_item(x["shell"], x["magazine"]); yield from rwait(0.3); w0 = c.get_weapon_index(); r0 = time.time()
-                while g34_state(c, i)["mag"] < 1 and time.time() - r0 < 12: c.start_attack_with(i); yield from rwait(0.2)
-                e["undrawn"] = {"other_first": w0 == j, "drawn": c.get_weapon_index() == i, "mag": g34_state(c, i)["mag"]}; yield from wait(1.2); c.remove_item(x["shell"], 999); c.remove_item(n, 1); yield from rwait(0.3)
+                # ---- empty, with shells, another weapon in her hand, and asked to fire (the pilot strikes so; the list of 2026-12-31): drawn and loaded, then the other one is in her hand again
+                j = 0 if i != 0 else 1; c.select_weapon(j); yield from rwait(0.6); c.remove_item(x["shell"], 999); c.set_gun_rounds34(i, 0); c.add_item(x["shell"], x["magazine"]); yield from rwait(0.3); w0 = c.get_weapon_index(); r0 = time.time(); dr = False
+                while g34_state(c, i)["mag"] < 1 and time.time() - r0 < 12: c.start_attack_with(i); dr = dr or c.get_weapon_index() == i; yield from rwait(0.1)
+                e["undrawn"] = {"other_first": w0 == j, "drawn": dr, "back": c.get_weapon_index() == j, "mag": g34_state(c, i)["mag"]}; yield from wait(1.2); c.remove_item(x["shell"], 999); c.remove_item(n, 1); yield from rwait(0.3)
             drop(ms); ms.clear()
         # ---- kept by a save
         c = cb(); g = G["gen"]; c.add_item("Bolt Pistol", 1); c.add_item("Pistol Bolts", 7); yield from rwait(0.3); i = g34_find(g, "Bolt Pistol"); c.select_weapon(i); c.set_gun_rounds34(i, 3); yield from wait(0.5); b = g34_state(c, i)
@@ -14770,7 +14771,7 @@ def step_guns34():
                   "pellets": bad(lambda h, n, e, x: x.get("flame") or e["shot"]["pellets"] == x["pellets"]), "damage": bad(lambda h, n, e, x: e["shot"]["want"] * (0.3 if x.get("pellets", 1) > 1 else 0.7) <= e["shot"]["lost"] <= e["shot"]["want"] * 1.35), "type": bad(lambda h, n, e, x: e["types"] == [TYPE.get(n, "Pierce")]),
                   "comes_loaded": bad(lambda h, n, e, x: e["start"]["mag"] == x["magazine"] and e["after_shot"] == x["magazine"] - 1), "reloads_by_itself": bad(lambda h, n, e, x: e["by_itself"]["mag"] == x["magazine"] and e["by_itself"]["used"] == x["magazine"] and e["by_itself"]["reloads"] == 1),
                   "x_reloads": bad(lambda h, n, e, x: e["x_starts"] and e["x_mag"] == x["magazine"]), "club": bad(lambda h, n, e, x: e["club"]["is"] and e["club"]["line"] == "club" and e["club"]["lost"] > 0 and e["club"]["types"] == ["Blunt"] and e["club"]["fired"] == 0),
-                  "a_gun_again": bad(lambda h, n, e, x: not e["again"]["club"] and e["again"]["mag"] == x["magazine"]), "undrawn_it_is_drawn_and_loaded": bad(lambda h, n, e, x: e["undrawn"]["other_first"] and e["undrawn"]["drawn"] and e["undrawn"]["mag"] >= 1), "heard": bad(lambda h, n, e, x: e["heard"] >= 1), "as_strong_as_its_like": bad(lambda h, n, e, x: 0.65 <= ratio(h, n, e, x) <= 1.45)}
+                  "a_gun_again": bad(lambda h, n, e, x: not e["again"]["club"] and e["again"]["mag"] == x["magazine"]), "undrawn_it_is_drawn_and_loaded": bad(lambda h, n, e, x: e["undrawn"]["other_first"] and e["undrawn"]["drawn"] and e["undrawn"]["back"] and e["undrawn"]["mag"] >= 1), "heard": bad(lambda h, n, e, x: e["heard"] >= 1), "as_strong_as_its_like": bad(lambda h, n, e, x: 0.65 <= ratio(h, n, e, x) <= 1.45)}
     sv = res.get("save", {}); sw = res.get("switch", {}); conds = {"no_error": "error" not in res, "all_there": len(there) == 3 * len(guns), **{k: bool(there) and not v for k, v in res["bad"].items()},
              "kept_by_a_save": bool(sv.get("reopened")) and sv.get("after", {}).get("mag") == 3 and sv.get("after", {}).get("carried") == 7, "switch_off_none_drawn": bool(sw.get("on")) and sw.get("off") == [], "hers_still_shoots": bool(sw.get("hers_shoots"))}
     res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("guns34", not res["failed"], **res)

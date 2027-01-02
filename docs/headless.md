@@ -140,7 +140,7 @@ The package must hold `mistward_castle`, `brokenspire`, `caves`, `bunkers` and `
 | `cave` | put down by the map 70 m from a Broken Tower in the land of the tier nearest `cave_tier`, walks to its mouth, goes in | its last boss slain and that tier's share done (or `after_minutes` (20) after only one of the two: its outcome says which), `cave_minutes` (60) inside, deaths |
 | `bunker` | put down 90 m before a bunker's door, fights its guards, goes in | the same, `bunker_minutes` (60) |
 | `walk` | from outside Brokenspire's gate along the road toward Vel Morrath, what lies within 200 m taken on the way | `walk_minutes` (45) or the city reached; the map takes her the rest |
-| `morrath` | the city's stations, then down with her key | as the cave, without a limit in minutes but `tier_minutes` |
+| `morrath` | the city's stations, then down with her key | as the cave, without a limit in minutes but `tier_minutes`, and that only until its last boss is slain or its share done: then `after_minutes` |
 
 `legs=` picks some of them, in any order, the castle only first. Each dungeon is left by the game's own way back, which is shut until its leg is over.
 

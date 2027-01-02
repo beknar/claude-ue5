@@ -75,4 +75,5 @@ One level, `bunkers`, for every bunker: a Save As copy of the castle with `bBunk
 ## An empty gun out of her hand (the list of 2026-12-31: `GunReady34`, `868 guns34`'s `undrawn`)
 
 - **"Not ready" must have a way to become ready**: an empty gun with shells was reloaded only while it was the drawn weapon, and autoplay drew only a weapon that was ready. Counted as her best far weapon all the same, it kept her at a distance from foes she never struck. When a rule refuses a thing, ask what in the game will ever make it true.
+- **What is drawn for a moment is put back**: loaded, the gun stayed in her hand, the pilot went on striking with her other weapons undrawn, and a shield goes with no gun that can still shoot (beside one with no shells left, a club, it does): for as long as she had shells, blows took their whole share. The weapon she held is in her hand again once the gun is loaded (`ReloadBack34`; the review of PR #382).
 - **The tests passed because they drew the gun first.** Try a weapon from the state autoplay meets it in: in her pack, empty, another one in her hand.

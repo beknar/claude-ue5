@@ -988,6 +988,7 @@ private:
 	bool GunReady34(int32 Index);
 	void StopReload34();
 	void FinishReload34();
+	FName ReloadBack34;          // (the weapon she held before an empty gun was drawn to be loaded: taken up again once it is)
 	void TickGun34(float Dt);
 	void TickGunInput34(const APlayerController* PC);
 	void ShootGun34();

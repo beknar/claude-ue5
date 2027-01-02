@@ -27,6 +27,7 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/Crc.h"
+#include "Misc/ScopeExit.h"
 #include "InputCoreTypes.h"
 #include "NiagaraComponent.h"
 #include "Particles/ParticleSystemComponent.h"
@@ -127,6 +128,7 @@ void URDCombatComponent::GunGone34(FName Item)
 // ================================================================================================ the reload
 void URDCombatComponent::StopReload34()
 {
+	ReloadBack34 = NAME_None;
 	if (ReloadLeft34 < 0.f) return;
 	ReloadLeft34 = -1.f;
 	if (bReloadClip34) if (USkeletalMeshComponent* M = Body()) if (UAnimInstance* Ai = M->GetAnimInstance()) Ai->StopSlotAnimation(0.15f, RDG34Slot);
@@ -157,6 +159,12 @@ bool URDCombatComponent::Reload34()
 void URDCombatComponent::FinishReload34()
 {
 	ReloadLeft34 = -1.f; bReloadClip34 = false;
+	// (drawn only to be loaded: what she held before is in her hand again, and with it the shield, which goes with no gun)
+	ON_SCOPE_EXIT
+	{
+		const FName Back = ReloadBack34; ReloadBack34 = NAME_None;
+		if (!Back.IsNone()) if (const int32 I = Generator->Weapons.IndexOfByPredicate([Back](const FRDWeaponDef& W) { return W.Name == Back; }); I >= 0) SelectWeapon(I);
+	};
 	if (!IsGun34(WeaponIndex)) return;
 	const FRDWeaponDef& W = Generator->Weapons[WeaponIndex];
 	const FName Shell = W.Gun34.Shell;
@@ -183,8 +191,9 @@ bool URDCombatComponent::GunReady34(int32 Index)
 	{
 		// (the list of 2026-12-31: one not in her hand is drawn to be loaded. Left where it was it was never ready: the pilot, which strikes with any of her
 		// weapons undrawn, stood off from a leech for 29 minutes with an empty pistol as her best shot)
+		const FName Held = Index != WeaponIndex && Generator->Weapons.IsValidIndex(WeaponIndex) ? Generator->Weapons[WeaponIndex].Name : NAME_None;
 		if (Index != WeaponIndex) SelectWeapon(Index);
-		if (Index == WeaponIndex) Reload34();
+		if (Index == WeaponIndex && Reload34()) ReloadBack34 = Held;
 		return false;
 	}
 	// (none left: its last shot may still be flying: a club once it has landed)

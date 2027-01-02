@@ -68,6 +68,7 @@ Built and compiled, but no test has run it yet:
 ## The list of 2026-12-31 ([docs/improvements35.txt](docs/improvements35.txt), its plan [docs/improvements35_plan.md](docs/improvements35_plan.md))
 
 - [ ] **Two places of the caves' large room where its own rock holds her** (`SM_Room_Large`; cave 13422, set (0,1), near (3855, 23289) and (1978, 21086)): met by the servers' runs, which were set free there; the bent tunnels are mended, this is the room's own mesh.
+- [ ] **The Rogue's flame thrower points over a near foe** (`868 guns34`): she holds it level and aims down at a foe a few metres off, 11.2, 11.3, 13.0 and 15.8 degrees apart in four runs (limit 15). The flames themselves go where she aims.
 - [ ] **A run that stands still with nothing to walk to** (the Mage in Vel Morrath's tier 7, set (-1,1), 2027-01-01): for some 35 minutes of play no goal was found from where she stood, until the run's twenty-minute rule had carried her on. Only the runs' autoplay; why no goal was reachable is not known.
 - [ ] **Kethrys Spire's mosaic tile open at its corners to the eye**.
 

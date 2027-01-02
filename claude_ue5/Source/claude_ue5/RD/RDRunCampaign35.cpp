@@ -525,7 +525,8 @@ void URDRunSim::CampEnds35(double Now)
 		if (const double Most = L == TEXT("cave") ? K.CaveMin : L == TEXT("bunker") ? K.BunkerMin : 0.0; Most > 0.0 && In > Most * 60.0) { EndRun(TEXT("time")); return; }
 	}
 	if (TierDeaths >= DeathCap) EndRun(TEXT("not reached: deaths"));
-	else if (TierMinutes > 0.0 && Now - TierT0 > TierMinutes * 60.0) EndRun(TEXT("not reached: tier time"));
+	// (its last boss slain or its share done: after_minutes says how long it goes on, not the tier's time)
+	else if (K.BossT < 0.0 && K.ShareT < 0.0 && TierMinutes > 0.0 && Now - TierT0 > TierMinutes * 60.0) EndRun(TEXT("not reached: tier time"));
 }
 
 /** EndRun asks: true: only a leg is over; false: the run is */

@@ -472,8 +472,11 @@ Build `l35f`, from the first room with nothing, Fair, things dropped on death, a
 | Martial Artist 1 | **won** | 16.7 | 0.2 / 1.8 / 4.6 / 9.3 | **0** | 2 | 381 | 39.8 s |
 | Martial Artist 2 | **won** | 17.0 | 0.2 / 1.7 / 4.9 / 9.9 | **1** | 5 | 368 | 39.0 s |
 | Martial Artist 3 (`l35i`) | **won** | 18.4 | 0.2 / 1.7 / 5.1 / 10.7 | 0 | 6 | 347 | 46.6 s |
+| Summoner 2 (`l35i`) | **won** | 17.0 | 0.1 / 1.8 / 5.1 / 9.8 | 0 | 23 | 77 | 47.8 s |
+| Warlock 2 (`l35i`) | **won** | 17.7 | 0.2 / 1.8 / 5.3 / 10.5 | 0 | 13 | 180 | 60.4 s |
 | Mage 3 (`l35i`) | two hours without any gain, in tier 5 | 13.3 | 0.2 / 1.5 / 4.4 / 8.9 | 29, 27 of them in one set of rooms | 15 | 213 | not met |
 
+- **Twelve of the fourteen are won, and every hero has won at least one.** The two lost are the Mage's.
 - **The Martial Artist gets through now.** Dungeon 1, which she had lost with 40 deaths, she won without one. She takes 368 to 381 a minute in tier 5 where she took 516 to 869, and wears the Dragonscale Gi she made herself (42 % off every blow).
 - **Nobody who won fell more than once**, where before the winners fell up to 29 times.
 - **Armour that does not slow**: the Warrior opens tier 5 after 12.5 hours instead of 15.7 to 17.3, and ends after 22 instead of 28 to 29.
@@ -492,6 +495,8 @@ Builds `l35i` and `l35j`. Each hero goes on from the save of a castle she won, w
 |---|---|---|---|---|---|
 | Warlock 1 | **won** | 11.4 | 0.3 / 2.2 / 6.2 / 11.0 | 0, 0, 0, 0, **0** | 7 |
 | Martial Artist 2 | **won** | 11.7 | 0.2 / 1.8 / 5.7 / 11.4 | 4, 4, 1, 0, **0** | 8 |
+| Rogue 1 (`l35j`) | **won** | 9.9 | 0.2 / 1.7 / 4.8 / 9.3 | 0, 0, 0, 0, **0** | 12 |
+| Warrior 1 (`l35j`) | **won** | 14.1 | 0.3 / 2.8 / 7.6 / 13.6 | 0, 0, 0, 0, **0** | 14 |
 
 Damage a minute of fight in the catacombs, dealt / taken:
 
@@ -499,8 +504,11 @@ Damage a minute of fight in the catacombs, dealt / taken:
 |---|---|---|---|---|---|
 | Warlock 1 | 2,727 / 69 | 4,119 / 70 | 4,293 / 432 | 4,989 / 356 | 5,406 / 350 |
 | Martial Artist 2 | 4,459 / 88 | 5,129 / 234 | 5,399 / 414 | 6,219 / 437 | 7,075 / 225 |
+| Rogue 1 | 3,610 / 49 | 6,534 / 16 | 9,900 / 50 | 13,510 / 100 | 14,740 / 154 |
+| Warrior 1 | 3,086 / 197 | 3,816 / 266 | 4,368 / 356 | 4,616 / 304 | 5,846 / 532 |
 
-- **Tier 10 itself was hardly met**: its boss fell 2 to 6 minutes after the tier opened, met by her one floor above his own, and the leg ended 20 minutes later. In those minutes the run itself carried her back to the start hall each time she set foot in the tier (3 times the Warlock, 2 the Martial Artist): it took whoever stood 15 m under the start hall for fallen out of the dungeon, and the fifth ring lies 18 m down. The player has no such rule. Of its ordinary monsters the Martial Artist had killed 0 of 403, the Warlock 1 of 393. The figures under tier 10 are fights on the floors above, once she had grown to it. So these two runs say that they beat the dungeon, not yet that they hold in its last tier: for that they go on from their saves, with the rule mended (`after_minutes`).
+- **Tier 10 itself was hardly met**: its boss fell 2 to 6 minutes after the tier opened, met by her one floor above his own, and the leg ended 20 minutes later. In those minutes the run itself carried her back to the start hall each time she set foot in the tier (3 times the Warlock, 2 the Martial Artist, 5 the Rogue, 13 the Warrior): it took whoever stood 15 m under the start hall for fallen out of the dungeon, and the fifth ring lies 18 m down. The player has no such rule. Of its ordinary monsters the Martial Artist had killed 0 of 403, the Warlock 1 of 393, the Rogue 1 of 393, the Warrior none. The figures under tier 10 are fights on the floors above, once she had grown to it. So these four runs say that they beat the dungeon, not yet that they hold in its last tier: for that they go on from their saves, with the rule mended (`after_minutes`).
 - **The Martial Artist's own blows keep up, what she finds does not**: the Shock Wraps of a bunker were her strongest weapon to tier 7; from tier 8 on it was her fists, which grow with her (65 a blow without her things, 264 at the end). She wore the Dragonscale Gi she had made in the castle (42 %) to the last room.
 - **She died nine times before the catacombs and never in them.** After her deaths in the wilds she went into the cave with no armour and half her hit points (252 of 504), and died four times there.
 - **The Warlock** won with Fire, Frost Shard and Bone Spear, the spells she had from the castle; of the high ones she cast Chain Lightning, Soul Rend and Blizzard a little.
+- **The Rogue** deals the most by far, and nearly all of it with one weapon, the crossbow of the tier; **the Warrior** the least at the upper tiers, and takes the most, behind 852 hit points and armour that takes off 54 %.
