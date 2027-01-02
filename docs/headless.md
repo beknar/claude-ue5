@@ -125,7 +125,7 @@ The land is made on other threads by the real clock, so two runs of one seed wal
 
 ## The long run
 
-`mode=campaign` (C++ `RD/RDRunCampaign35.cpp`) takes one hero through several levels of one game, with what she wins on the way: can she do Vel Morrath's tiers 6 to 10 with what Brokenspire's dungeon, the wilds, a cave and a bunker gave her? Every leg has been played on the servers (2027-01-01); the heroes' own whole runs are still to come.
+`mode=campaign` (C++ `RD/RDRunCampaign35.cpp`) takes one hero through several levels of one game, with what she wins on the way: can she do Vel Morrath's tiers 6 to 10 with what Brokenspire's dungeon, the wilds, a cave and a bunker gave her? What the heroes' runs came to is in [dungeon_runs.md](dungeon_runs.md#after-the-list-of-2026-12-31). A leg on `brokenspire` needs 10 GB, and `morrath` too, for the way into it leads through that map; a castle leg needs 3, a long one 4 (one of ten ran out of 3 after 18 hours of play).
 
     python pipeline\headless\run_jobs.py make <jobs.json> <build> mode=campaign heroes=Warrior+Mage seeds=1+2
     python pipeline\headless\run_jobs.py make <jobs.json> <build> mode=campaign heroes=Warrior seeds=1 from=castle@<results folder>        # on from where her castle leg ended
@@ -137,7 +137,7 @@ The package must hold `mistward_castle`, `brokenspire`, `caves`, `bunkers` and `
 |---|---|---|
 | `castle` | the dungeon's pilot, as `mode=run` | the final boss slain (and 90 s), `castle_hours` (30), 40 deaths in a tier, or `tier_minutes` in one |
 | `wild` | the gathering pilot in the land asked for (`land=5`, `biomes=`), a town's stations half way and at the end | `wild_minutes` (90), 40 deaths, or nothing more found |
-| `cave` | put down by the map 70 m from a Broken Tower in the land of the tier nearest `cave_tier`, walks to its mouth, goes in | its last boss slain and that tier's share done (or 20 minutes after only one of the two: its outcome says which), `cave_minutes` (60) inside, deaths |
+| `cave` | put down by the map 70 m from a Broken Tower in the land of the tier nearest `cave_tier`, walks to its mouth, goes in | its last boss slain and that tier's share done (or `after_minutes` (20) after only one of the two: its outcome says which), `cave_minutes` (60) inside, deaths |
 | `bunker` | put down 90 m before a bunker's door, fights its guards, goes in | the same, `bunker_minutes` (60) |
 | `walk` | from outside Brokenspire's gate along the road toward Vel Morrath, what lies within 200 m taken on the way | `walk_minutes` (45) or the city reached; the map takes her the rest |
 | `morrath` | the city's stations, then down with her key | as the cave, without a limit in minutes but `tier_minutes` |
@@ -156,7 +156,7 @@ The package must hold `mistward_castle`, `brokenspire`, `caves`, `bunkers` and `
 | `cavefloor` | a cave's first rooms as she comes in: the points of its ground asked and those without a floor (`probe`), its `rooms` and those its tiles lead to (`rooms_by_tiles`) |
 | `end` | `legs`: a line a leg |
 
-**A leg's file.** At the end of each leg her game is written beside the output as `leg_<name>.sav` and comes back with the job: everything a save of the game holds, and the place where she comes out. `from=` begins a run with the leg after it (`ue_headless.py` lays the file on the server with the job, under `inputs/`). It must be the same hero's. With another seed she wakes in Brokenspire with her things, what the wilds knew of her gone. It is no save for the Load page.
+**A leg's file.** At the end of each leg her game is written beside the output as `leg_<name>.sav` and comes back with the job: everything a save of the game holds, and the place where she comes out. `from=` begins a run with the leg after it, or goes on with the file's own leg when that is the only one asked for (`legs=morrath from=morrath@<results folder> after_minutes=600`: the last tier played to its share after its boss) (`ue_headless.py` lays the file on the server with the job, under `inputs/`). It must be the same hero's. With another seed she wakes in Brokenspire with her things, what the wilds knew of her gone. It is no save for the Load page.
 
 `run_jobs.py collect` writes the long runs as markdown tables: a line a run with each leg's end, what she had after each, Vel Morrath's tiers, crafts by leg, how she got to each place.
 

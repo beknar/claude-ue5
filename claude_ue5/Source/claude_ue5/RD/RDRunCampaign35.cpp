@@ -14,7 +14,7 @@
 //     same and "how" says "not walked". walk: along the road from Brokenspire toward Vel Morrath, a point of it every 150 m, what lies within 200 m taken
 //     on the way; the rest by the map's travel, both lengths said. morrath: the city's stations first, then down with her key; a key she has not won is
 //     given, and "given" says so.
-//   - a dungeon out of doors ends when its last tier's boss is dead and that tier's share is done (or twenty minutes after either), or by its limits. Every
+//   - a dungeon out of doors ends when its last tier's boss is dead and that tier's share is done (or after_minutes, 20, after either), or by its limits. Every
 //     dungeon is left by ReturnToTown, as F at the way back leaves it.
 //   - the lines are the runs' own; each has "leg" and "gtier" (the GAME's tier: Vel Morrath's first is 6) besides. Three of this file's own: "leg" ("what":
 //     "start" | "end", with the outcome and what she has by then), "way" (how she went down), "world" (another map from here on: the status page clears its
@@ -94,7 +94,7 @@ struct URDRunSim::FCamp35
 {
 	// ---- asked
 	bool bRead = false, bTowns = true; TArray<FString> Legs; FString From, City = TEXT("Vel Morrath"); int32 Land = 5, CaveTier = 5, BunkerTier = 5;
-	double CastleHours = 30.0, WildMin = 90.0, CaveMin = 60.0, BunkerMin = 60.0, WalkMin = 45.0;
+	double CastleHours = 30.0, WildMin = 90.0, CaveMin = 60.0, BunkerMin = 60.0, WalkMin = 45.0, AfterMin = 20.0;
 	// ---- where it is (T: of this world's clock; the others: seconds of the run)
 	int32 Leg = 0, Phase = RDCamp35Way, Step = 0, Tries = 0, Worlds = 0; double T = 0.0, LegT0 = 0.0, PlayT0 = 0.0, BossT = -1.0, ShareT = -1.0, NextGo = 0.0;
 	bool bSaid = false, bBegun = false, bFromFile = false, bGiven = false; FString Outcome, How, Title;
@@ -146,8 +146,8 @@ bool URDRunSim::ReadCampaign35(const TSharedRef<FJsonObject>& O)
 		if (RDCamp35Index(K.Legs[I]) == INDEX_NONE || (I > 0 && K.Legs[I] == TEXT("castle")) || K.Legs.Find(K.Legs[I]) != I) { UE_LOG(LogRDCamp35, Error, TEXT("RDCAMP35 no such leg, or not here, or twice: %s"), *K.Legs[I]); return false; }
 	}
 	O->TryGetNumberField(TEXT("castle_hours"), K.CastleHours); O->TryGetNumberField(TEXT("wild_minutes"), K.WildMin); O->TryGetNumberField(TEXT("cave_minutes"), K.CaveMin); O->TryGetNumberField(TEXT("bunker_minutes"), K.BunkerMin);
-	O->TryGetNumberField(TEXT("walk_minutes"), K.WalkMin); O->TryGetNumberField(TEXT("cave_tier"), K.CaveTier); O->TryGetNumberField(TEXT("bunker_tier"), K.BunkerTier); O->TryGetBoolField(TEXT("towns"), K.bTowns);
-	K.WildMin = FMath::Clamp(K.WildMin, 1.0, 1440.0); K.WalkMin = FMath::Clamp(K.WalkMin, 1.0, 1440.0);
+	O->TryGetNumberField(TEXT("walk_minutes"), K.WalkMin); O->TryGetNumberField(TEXT("after_minutes"), K.AfterMin); O->TryGetNumberField(TEXT("cave_tier"), K.CaveTier); O->TryGetNumberField(TEXT("bunker_tier"), K.BunkerTier); O->TryGetBoolField(TEXT("towns"), K.bTowns);
+	K.WildMin = FMath::Clamp(K.WildMin, 1.0, 1440.0); K.WalkMin = FMath::Clamp(K.WalkMin, 1.0, 1440.0); K.AfterMin = FMath::Clamp(K.AfterMin, 1.0, 1440.0);
 	// (a climate asked for and no tier: any tier's land of it)
 	if (!O->TryGetNumberField(TEXT("land"), K.Land)) K.Land = WildBiome.IsEmpty() ? 5 : 0;
 	O->TryGetStringField(TEXT("from"), K.From); FParse::Value(FCommandLine::Get(), TEXT("-RDRunFrom="), K.From);
@@ -163,7 +163,8 @@ bool URDRunSim::CampFrom35(FString& Why)
 	{ FMemoryReader Ar(Raw, true); if (!F.Pass(Ar) || F.Game.Num() == 0) { Why = TEXT("not a leg's file: ") + K.From; return true; } }
 	if (!GI) { Why = TEXT("no game to read it into"); return true; }
 	if (FName(*F.HeroName) != Hero) { Why = FString::Printf(TEXT("the file is %s's, the run %s's"), *F.HeroName, *Hero.ToString()); return true; }
-	if (const int32 At = K.Legs.Find(F.Leg); At != INDEX_NONE) K.Legs.RemoveAt(0, At + 1);
+	// (the file's own leg alone asked for: gone on with, in the dungeon as she left it)
+	if (const int32 At = K.Legs.Find(F.Leg); At != INDEX_NONE && K.Legs.Num() > 1) K.Legs.RemoveAt(0, At + 1);
 	if (K.Legs.Num() == 0) { Why = TEXT("no leg after the file's"); return true; }
 	if (K.Legs[0] == TEXT("castle")) { Why = TEXT("the castle is no leg of a run begun from a file"); return true; }
 	RDGameBytes35(GI, F.Game, true);
@@ -217,7 +218,7 @@ bool URDRunSim::CampStart35(const TSharedRef<FJsonObject>& O)
 {
 	FCamp35& K = Camp35(); if (K.bSaid) return false;
 	K.bSaid = true; RDCamp35Strings(O, TEXT("legs"), K.Legs); if (!K.From.IsEmpty()) O->SetStringField(TEXT("from"), FPaths::GetCleanFilename(K.From));
-	O->SetNumberField(TEXT("castle_hours"), K.CastleHours); O->SetNumberField(TEXT("wild_minutes"), K.WildMin); O->SetNumberField(TEXT("cave_minutes"), K.CaveMin); O->SetNumberField(TEXT("bunker_minutes"), K.BunkerMin); O->SetNumberField(TEXT("walk_minutes"), K.WalkMin);
+	O->SetNumberField(TEXT("castle_hours"), K.CastleHours); O->SetNumberField(TEXT("wild_minutes"), K.WildMin); O->SetNumberField(TEXT("cave_minutes"), K.CaveMin); O->SetNumberField(TEXT("bunker_minutes"), K.BunkerMin); O->SetNumberField(TEXT("walk_minutes"), K.WalkMin); O->SetNumberField(TEXT("after_minutes"), K.AfterMin);
 	O->SetNumberField(TEXT("land"), K.Land); O->SetStringField(TEXT("asked_biome"), WildBiome); O->SetNumberField(TEXT("cave_tier"), K.CaveTier); O->SetNumberField(TEXT("bunker_tier"), K.BunkerTier);
 	return true;
 }
@@ -518,8 +519,8 @@ void URDRunSim::CampEnds35(double Now)
 		if (K.ShareT < 0.0 && Open >= G->MaxTier && !Lacks(G->MaxTier, Need)) K.ShareT = Rt;
 		if (!Cb->IsDead())
 		{
-			if (K.BossT >= 0.0 && ((K.ShareT >= 0.0 && Rt - K.BossT > 60.0) || Rt - K.BossT > 1200.0)) { EndRun(K.ShareT >= 0.0 ? TEXT("won") : TEXT("won: its boss slain, not its share done")); return; }
-			if (K.ShareT >= 0.0 && K.BossT < 0.0 && Rt - K.ShareT > 1200.0) { EndRun(TEXT("its share done, its boss not slain")); return; }
+			if (K.BossT >= 0.0 && ((K.ShareT >= 0.0 && Rt - K.BossT > 60.0) || Rt - K.BossT > K.AfterMin * 60.0)) { EndRun(K.ShareT >= 0.0 ? TEXT("won") : TEXT("won: its boss slain, not its share done")); return; }
+			if (K.ShareT >= 0.0 && K.BossT < 0.0 && Rt - K.ShareT > K.AfterMin * 60.0) { EndRun(TEXT("its share done, its boss not slain")); return; }
 		}
 		if (const double Most = L == TEXT("cave") ? K.CaveMin : L == TEXT("bunker") ? K.BunkerMin : 0.0; Most > 0.0 && In > Most * 60.0) { EndRun(TEXT("time")); return; }
 	}

@@ -2,7 +2,7 @@
 
 What the fights and dungeons played without a picture taught, for the next balance change and the next round of runs. The user's of 2026-12-30. The numbers behind it are in [dungeon_runs.md](dungeon_runs.md) (whole dungeons, crafts, each thing's worth) and [headless.md](headless.md) (single fights, how to run them); how the heroes were balanced is in [hero-balance.md](hero-balance.md).
 
-**What was played** (2026-12-28 to 30, Mistward Castle, its five tiers): single fights on this machine and on five Linux servers; whole dungeons by all six heroes at difficulty Fair, three to five dungeons each; Aurorim alone at Fair and at the hardest difficulty; every recipe by every hero; every weapon, spell, item and ability for eight seconds each. On 2026-12-30 also the bunkers' fights ([bunkers.md](levels/bunkers.md#its-fights)) and gathering in the wilds ([dungeon_runs.md](dungeon_runs.md#gathering-in-the-wilds)). **No balance number was changed because of any of it.**
+**What was played** (2026-12-28 to 30, Mistward Castle, its five tiers): single fights on this machine and on five Linux servers; whole dungeons by all six heroes at difficulty Fair, three to five dungeons each; Aurorim alone at Fair and at the hardest difficulty; every recipe by every hero; every weapon, spell, item and ability for eight seconds each. On 2026-12-30 also the bunkers' fights ([bunkers.md](levels/bunkers.md#its-fights)) and gathering in the wilds ([dungeon_runs.md](dungeon_runs.md#gathering-in-the-wilds)). **No balance number was changed then.** The list of 2026-12-31 changed them because of it ([what came of it](#what-came-of-it-the-list-of-2026-12-31)); the tables from here to there say how the game was before.
 
 ## What it says about the game
 
@@ -67,17 +67,25 @@ A player meets these too. All but the last were cured in PR 9 ([dungeon_runs.md]
 13. **Ask for the room before copying a build.** A copy that did not fit filled three servers' disks, and another program on one of them lost six minutes of its log (`ue_headless.py deploy` asks first now).
 14. **Give her the gear a player has there.** Past tier 5 the first bunker fights gave plain gear where a player wears Masterwork and better, and the heroes looked too weak (`gear=quality`).
 15. **A thing not found is not a thing missing.** Of 35 parts nobody found in the wilds most lie where the computer player gave up the way. Read what it gave up before calling the game short of anything.
+16. **Keep the controls apart.** A folder that held the tries with a switch off beside those with it on gave averages of both. Name them apart and ask the table which files it read.
+17. **A hero held in place is usually the game's fault, or the pilot's; look before tuning.** The long runs found holes in Vel Morrath's crypts (1,941 falls in one run), an unseen wall across every tight bend of the caves' tunnels, and a pilot that stood off from a leech for 29 minutes with an empty pistol as her best shot. Each time the numbers had looked like weakness.
+18. **Cure the cause, not the symptom.** The rules first written for walking round the unseen wall were taken out again once the collision's own 15 m long triangles were split and bent with the rock.
+19. **Ask how many a spell can reach before giving it a share for each.** Shadow Lash, reckoned for eight foes, was five times too strong with a whip that reaches three.
+20. **A run from a saved leg answers in hours what a whole run answers in days**, and a program alone can be changed on the servers without a new cook: a fault found in the afternoon is played again the same hour.
 
 How the same seed was made the same fight, and the speeds and memory a run takes, is in [headless.md](headless.md).
 
-## What I would do next, for the user to decide
+## What came of it: the list of 2026-12-31
 
-| Change | Why | Sure? |
+| What the runs asked for | What was done | What the runs say now |
 |---|---|---|
-| A craft of the Rogue's own that grows by tier (poisons, traps) | 56 recipes of 157, none new at tiers 4 and 5 | yes |
-| The Warrior's forge at the highest tier open | 23 things at tier 1, none at 5 | yes |
-| Something less lost at a death, or better armour for the Martial Artist | 143 deaths against 13 | the cause is; which cure is not tried |
-| Later spells stronger against groups, or Dark Fire weaker | nothing found later beats it by hand | against eight foes, standing still |
-| Dexterity Rings that do something for the Rogue, or that she is not offered | no difference in ten rings | yes, for her blows; other uses were not looked for |
+| A craft of the Rogue's own that grows by tier | 36 poisons and 33 traps, tiers 1 to 5 | she can make 134 of 405 things, the most of the six (56 of 157 before); her fights at tiers 2 to 5 are 20 to 30 % shorter |
+| The Warrior's forge at the highest tier open | works of her own for tiers 2 to 5, and on in the quality of the tier | 10 to 15 things a tier where there had been 5, 1, 1 and 0; about half or more of her damage in two castles came from what she had forged |
+| Better armour for the Martial Artist, or less lost at a death | five sets of wraps, hers alone (12 to 42 % off a blow) | **two castles of two won, with 0 and 1 deaths**; she had won one of five |
+| Later spells stronger against groups | a share more for every further foe reached | ten spells now beat Dark Fire against eight foes for the Mage and sixteen for the Warlock, where six and eight did; of those the castle gives, Bone Spear and Gale do and none did |
+| Dexterity Rings that do something for the Rogue | speed, evasion, energy, poisons, traps, daggers | ([crafts35.md](crafts35.md)) |
+| Armour that does not slow (the user's, 2027-01-01) | medium and heavy carry 10 % and 20 % more fire, cold and lightning to her and are heard farther | the Warrior opens tier 5 after 12.5 hours of play instead of 15.7 to 17.3 and died in neither castle |
+
+The numbers: [dungeon_runs.md](dungeon_runs.md#after-the-list-of-2026-12-31), [crafts35.md](crafts35.md).
 
 **Still to run** before anything of the Summoner's is changed: whole dungeons in which the computer player keeps her summons standing.

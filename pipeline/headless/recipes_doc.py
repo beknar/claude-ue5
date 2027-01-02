@@ -108,6 +108,20 @@ def tables():
                     word += " (" + ", ".join(region[it["name"]]) + ")"
                 if it.get("weight", 0) > 0 or it["name"] in nodes or it["name"] in region or it["name"] in cave["phase17"]["besides"] or it["name"] in cave["phase13"]["drowned_pieces"]:
                     out[it["name"]]["caves"].add(word)
+    # ---- the bunkers' own and what lies there of the wasteland's
+    b = load("list34/bunker_loot34.json")
+    for it in b["things"]:
+        if it.get("weight", 0) > 0:
+            out[it["name"]]["bunkers"].add("containers")
+    for n in b["stock"]:
+        out[n]["bunkers"].add("containers")
+    # ---- the materials of the Martial Artist's wraps, one a tier, found by her alone (ARDDungeonGenerator::AddWraps35)
+    for i, m in enumerate(load("list35/wraps35.json")["materials"]):
+        hers = f"the Martial Artist alone: containers of tier {i + 1}"
+        for place in ("dungeons", "caves", "bunkers"):
+            out[m["name"]][place].add(hers)
+        out[m["name"]]["wilds"].add(f"the Martial Artist alone: chests of tier {i + 1}")
+        out[m["name"]]["towns"].add("the Martial Artist alone: store")
     return out
 
 
@@ -146,12 +160,13 @@ def where(name, src, tab):
         d.append("any kill")
     if s.get("broken_down"):
         d.append("gear broken down")
+    d += sorted(tab[name]["dungeons"])
     if d:
         out["dungeons"] = ", ".join(d)
     t = (["store"] if s.get("store") else []) + (["stands"] if s.get("stands") else []) + sorted(tab[name]["towns"])
     if t:
         out["towns"] = ", ".join(t)
-    for p in ("caves", "wilds", "farms"):
+    for p in ("caves", "bunkers", "wilds", "farms"):
         if tab[name][p]:
             out[p] = "; ".join(sorted(tab[name][p]))
     if s.get("made"):
@@ -168,7 +183,7 @@ def main():
     tab = tables()
     things = sorted({n for p in parts.values() for q in p["parts"] for n in q["any_of"]})
     w = {n: where(n, src, tab) for n in things}
-    cols = ["dungeons", "towns", "caves", "wilds", "farms", "made"]
+    cols = ["dungeons", "towns", "caves", "bunkers", "wilds", "farms", "made"]
     out = ["# Recipes and where their parts are found", "",
            "Written by `pipeline/headless/recipes_doc.py` from the crafting checks of the game itself (`mode=craft`, all six heroes) and the tables the wilds, the farms and the caves are "
            "made from; not by hand.", "",
@@ -178,13 +193,13 @@ def main():
     for p in parts.values():
         need = [[set(w[n]) - {"made"} for n in q["any_of"]] for q in p["parts"]]
         made = [any("made" in w[n] for n in q["any_of"]) for q in p["parts"]]
-        for name, ok in (("dungeons alone", {"dungeons"}), ("dungeons and towns", {"dungeons", "towns"}), ("dungeons, towns and caves", {"dungeons", "towns", "caves"}),
+        for name, ok in (("dungeons alone", {"dungeons"}), ("dungeons and towns", {"dungeons", "towns"}), ("dungeons, towns, caves and bunkers", {"dungeons", "towns", "caves", "bunkers"}),
                          ("everything", set(cols))):
             if all(m or any(s & ok for s in q) for q, m in zip(need, made)):
                 count[name] += 1
     out += ["| With what is found in | Recipes whose parts can all be had |", "|---|---|"] + [f"| {k} | {v} of {len(parts)} |" for k, v in count.items()] + ["",
             "(A part that is itself made counts as had.)", ""]
-    out += ["## The things", "", "| Thing | Dungeons | Towns | Caves | Wilds | Farms | Made |", "|---|---|---|---|---|---|---|"]
+    out += ["## The things", "", "| Thing | Dungeons | Towns | Caves | Bunkers | Wilds | Farms | Made |", "|---|---|---|---|---|---|---|---|"]
     out += [f"| {n} | " + " | ".join(w[n].get(c, "") for c in cols) + " |" for n in things]
     out += ["", "## The recipes", "", "Heroes: " + ", ".join(f"{SHORT[h]} {h if h != 'MartialArtist' else 'Martial Artist'}" for h in HEROES)
             + ". Only those who can make it **and** use it are named. A part's *or* takes any of the things named.", ""]

@@ -179,7 +179,14 @@ bool URDCombatComponent::GunReady34(int32 Index)
 		return false;
 	}
 	if (GetGunRounds34(Index) > 0) { SetGunMode34(Index, false); return IsGun34(Index); }
-	if (GetGunShells34(Index) > 0) { if (Index == WeaponIndex) Reload34(); return false; }
+	if (GetGunShells34(Index) > 0)
+	{
+		// (the list of 2026-12-31: one not in her hand is drawn to be loaded. Left where it was it was never ready: the pilot, which strikes with any of her
+		// weapons undrawn, stood off from a leech for 29 minutes with an empty pistol as her best shot)
+		if (Index != WeaponIndex) SelectWeapon(Index);
+		if (Index == WeaponIndex) Reload34();
+		return false;
+	}
 	// (none left: its last shot may still be flying: a club once it has landed)
 	SetGunMode34(Index, true);
 	return !IsGun34(Index);

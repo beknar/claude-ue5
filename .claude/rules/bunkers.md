@@ -71,3 +71,8 @@ One level, `bunkers`, for every bunker: a Save As copy of the castle with `bBunk
 - **A muzzle and a turned bone's axis are measured on the imported skeleton**: Blender's bones have other axes than the import's.
 - **A new body is looked at bent and enlarged, at its full detail**: every number passed and the small sheets looked right while a knee plate held by the shin alone hung clear of a bent knee, and the skin left under torn trousers stood up through the cloth as black shards. A hard piece by a joint follows the skin under it; under cloth with a torn hem nothing of the body is taken away.
 - **A draft's numbers are not the kit's**: the brute's soles passed at half detail (2.9 cm under the floor) and failed at full (3.3). Correct the stance, not the limit.
+
+## An empty gun out of her hand (the list of 2026-12-31: `GunReady34`, `868 guns34`'s `undrawn`)
+
+- **"Not ready" must have a way to become ready**: an empty gun with shells was reloaded only while it was the drawn weapon, and autoplay drew only a weapon that was ready. Counted as her best far weapon all the same, it kept her at a distance from foes she never struck. When a rule refuses a thing, ask what in the game will ever make it true.
+- **The tests passed because they drew the gun first.** Try a weapon from the state autoplay meets it in: in her pack, empty, another one in her hand.

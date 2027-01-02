@@ -65,6 +65,12 @@ Built and compiled, but no test has run it yet:
 - **Not watched in motion** (these five): measured at 48 to 120 samples a second and judged in stills.
 - **Not watched in motion** (B29_Smash2H): measured at 120 samples a second and judged in stills. The left wrist's fastest turn is 14.8 degrees in 1/24 s; its twist stands at 75 degrees through the follow-through (the audit's bound is 80).
 
+## The list of 2026-12-31 ([docs/improvements35.txt](docs/improvements35.txt), its plan [docs/improvements35_plan.md](docs/improvements35_plan.md))
+
+- [ ] **Two places of the caves' large room where its own rock holds her** (`SM_Room_Large`; cave 13422, set (0,1), near (3855, 23289) and (1978, 21086)): met by the servers' runs, which were set free there; the bent tunnels are mended, this is the room's own mesh.
+- [ ] **A run that stands still with nothing to walk to** (the Mage in Vel Morrath's tier 7, set (-1,1), 2027-01-01): for some 35 minutes of play no goal was found from where she stood, until the run's twenty-minute rule had carried her on. Only the runs' autoplay; why no goal was reachable is not known.
+- [ ] **Kethrys Spire's mosaic tile open at its corners to the eye**.
+
 ## The list of 2026-12-28 ([docs/improvements34.txt](docs/improvements34.txt), its plan [docs/improvements34_plan.md](docs/improvements34_plan.md))
 
 - [ ] **`884 brick34` fails: the editor does not show the foundry's sparkle** (2026-12-29, `test_p34am.json`: flashes 0.00038 without the cure, under the 0.0004 the step asks before it judges; 95 m read 0.00030 before and 0.00043 with it). `brick34@street`, with the user's settings, read no gain either (0.0040 / 0.0021 before, 0.0040 / 0.0027 with it). The gain (75 light dots a frame to 20) was read once, in the packaged game at the user's own place; it is to be read again in the list's last package.
