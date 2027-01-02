@@ -18,9 +18,10 @@ options: heroes=Warrior+Mage seeds=1+2 mode=run|craft|trial|map|wild|campaign di
            opened though someone would notice) towns=0|1 (her recipes made at a town's stations half way and at the end); the seed is the world's too
          mode=campaign: the long run (C++ RD/RDRunCampaign35.cpp), a job a hero and seed; mem=10, land=5, wall_minutes=1440 unless given:
            legs=castle+wild+cave+bunker+walk+morrath (some of them, in the order wished; the castle only first) castle_hours=30 wild_minutes=90
-           cave_minutes=60 bunker_minutes=60 walk_minutes=45 cave_tier=5 bunker_tier=5 (the game's tiers looked for) with land, biomes, steal, towns,
+           cave_minutes=60 bunker_minutes=60 walk_minutes=45 after_minutes=20 (a dungeon whose last boss is slain but not its
+           share done, or the other way round, goes on that long) cave_tier=5 bunker_tier=5 (the game's tiers looked for) with land, biomes, steal, towns,
            deaths, tier_minutes, max_tier; from=<a leg's .sav> or from=<leg>@<results folder> (each hero's and seed's own leg_<leg>.sav there): the
-           run begins with the leg after it. Without the castle and without from: kit=<file> and open_tiers=5 say what she begins with
+           run begins with the leg after it, or goes on with that leg when it is the only one asked for. Without the castle and without from: kit=<file> and open_tiers=5 say what she begins with
          kit=<file.json: {"<hero>" or "all": {"<item>": count}}> dt=0.0333333 mem=6 map=mistward_castle commit=<hash>
 (a job's time is wall_minutes and a quarter of an hour: the game ends itself first and says so. results: .jsonl files or folders, searched whole)"""
 import base64, json, os, re, subprocess, sys
@@ -34,7 +35,7 @@ def options(a):
     o = {"heroes": "+".join(HEROES), "seeds": "1", "mode": "run", "difficulty": "1", "max_tier": "99", "tier_minutes": "240", "wall_minutes": "600", "deaths": "40", "keep_items": "0", "boss_band": "",
          "tier_share": "0.5", "open_tiers": "0", "final_boss": "0", "kit": "", "dt": "0.0333333", "mem": "6", "map": "mistward_castle", "commit": "",
          "at": "", "trial_seconds": "8", "trial_pack": "3", "only": "", "foe": "", "args": "", "land": "1", "biomes": "", "minutes": "60", "steal": "0", "towns": "1",
-         "legs": "+".join(LEGS), "castle_hours": "30", "wild_minutes": "90", "cave_minutes": "60", "bunker_minutes": "60", "walk_minutes": "45", "cave_tier": "5", "bunker_tier": "5", "from": ""}
+         "legs": "+".join(LEGS), "castle_hours": "30", "wild_minutes": "90", "cave_minutes": "60", "bunker_minutes": "60", "walk_minutes": "45", "after_minutes": "20", "cave_tier": "5", "bunker_tier": "5", "from": ""}
     if "mode=wild" in a: o.update(map="brokenspire", mem="12")
     if "mode=campaign" in a: o.update(mem="10", land="5", wall_minutes="1440")
     for x in a:
@@ -64,7 +65,7 @@ def runs(o):
                 if o["only"]: r["only"] = o["only"].split("+")
                 if o["foe"]: r["foe"] = o["foe"]
             if o["mode"] == "campaign":
-                r.update({k: float(o[k]) for k in ("castle_hours", "wild_minutes", "cave_minutes", "bunker_minutes", "walk_minutes")}, legs=o["legs"], land=int(o["land"]), biome=o["biomes"].replace("_", " "), cave_tier=int(o["cave_tier"]),
+                r.update({k: float(o[k]) for k in ("castle_hours", "wild_minutes", "cave_minutes", "bunker_minutes", "walk_minutes", "after_minutes")}, legs=o["legs"], land=int(o["land"]), biome=o["biomes"].replace("_", " "), cave_tier=int(o["cave_tier"]),
                          bunker_tier=int(o["bunker_tier"]), steal=o["steal"] == "1", towns=o["towns"] == "1", **({"from": leg_file(o["from"], h, s)} if o["from"] else {}))
             if o["mode"] == "wild":
                 for t in map(int, o["land"].split("+")):

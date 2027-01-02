@@ -11,6 +11,7 @@ The castle played from its first room by each hero, on servers, with nothing dra
 | `runs34c` | and the ways round locked vaults, the pilot's own cures | round 5 (seeds 2 and 3) |
 | `runs34d` | and the crusher's block, a floor under the usurper | the places of the stopped runs again |
 | `runs34e` | the same and what those replays found | round 6, the trials again |
+| `l35i`, `l35j` | and Vel Morrath's floors without holes, the caves' tunnels without an unseen wall, Shadow Lash's share; `l35j` an empty gun that is loaded though another weapon is in her hand | [after that list](#after-the-list-of-2026-12-31): the way on from the castle |
 | `l35f` | the list of 2026-12-31: poisons, traps, the forge to tier 5, the wraps, later spells, armour without a slower step, the long run | [after that list](#after-the-list-of-2026-12-31): crafts, kits, trials, castles |
 
 **Everything from here to [the last part but one](#changed-since-runs34a) is from before the list of 2026-12-31**, which changed what the Rogue, the Warrior, the Martial Artist and the three casters have because of it. What is so now is in [the last part](#after-the-list-of-2026-12-31).
@@ -422,7 +423,7 @@ What a spell deals to eight foes, times the free Fire Bolt, tier 5 gear, three s
 |---|---|---|---|---|
 | Dark Fire (any; not changed) | 1.7 | 1.7 | 1.6 | 1.6 |
 | Frost Shard (1) | 0.3 | 1.5 | 0.4 | 1.3 |
-| Shadow Lash (3) | 0.6 | 0.8 | 0.7 | 1.0 |
+| Shadow Lash (3) | 0.6 | 0.8, then **1.2** | 0.7 | 1.0, then **1.5** |
 | Bone Spear (4) | 0.4 | 3.6 | 0.6 | 4.3 |
 | Gale (4) | 0.3 | 2.5 | 0.4 | 2.4 |
 | Life Drain (6) | 0.1 | 0.6 | 0.1 | 1.0 |
@@ -441,8 +442,8 @@ What a spell deals to eight foes, times the free Fire Bolt, tier 5 gear, three s
 | Starfall (29) | 0 | 0 (see below) | 6.5 | 9.3 |
 | Singularity (30) | 0 | 0 (see below) | 3.2 | 4.8 |
 
-- **"Nothing beats Dark Fire" is over**: ten later spells now do so for the Mage and sixteen for the Warlock.
-- **Shadow Lash was still no better than the free bolt**: its whip reaches three foes, not eight, and the share it was given (25 % for each further foe) was reckoned for eight. It has 60 % since, for three foes at most: counted for eight it dealt them five times its blow, more than spells of tier 20.
+- **"Nothing beats Dark Fire" is over**: ten later spells now do so for the Mage and sixteen for the Warlock (before, six and eight, all of them from tier 9 on).
+- **Shadow Lash was still no better than the free bolt** with the share it was given first (25 % for each further foe): its whip reaches three foes, not eight. It has 60 % since, for three foes at most, and deals 1.2 and 1.5 times the bolt (build `l35i`, the same seeds). Counted for eight foes it had dealt them five times its blow, more than spells of tier 20.
 - Life Drain gives her the health back and Frost Shard slows, which these seconds do not count.
 - **The Mage dies before her greatest spells come down.** Starfall and Singularity did nothing in eight of her nine tries: with 91 to 112 hit points and no armour she fell to eight foes during the cast. In the ninth, at tier 3, she lived, and Starfall dealt the Warlock's 12,857 to the digit. The spells are right; she cannot stand and cast them in the middle of a pack.
 - The long casts' own numbers are for one cast in eight seconds and a full pool: Starfall costs 240 mana, Apocalypse 300.
@@ -453,3 +454,61 @@ The same 60 fights (a hero, a tier 1 to 10, her kit of that tier, twelve fights 
 
 - **Every hero wins at every tier, 1 to 10**, as before. Two are not certain: the Warlock at tier 6 (83 % both times) and the Rogue at tier 6 (92 %, now 96 %).
 - **The Rogue's fights are 20 to 30 % shorter at tiers 2 to 5** and cost her half the health; the Warrior's are about a tenth shorter at tiers 2 to 5. The others' are the same within what twelve fights can tell.
+
+### Whole castles
+
+Build `l35f`, from the first room with nothing, Fair, things dropped on death, at most 900 minutes of game a tier and 45 hours in all.
+
+| Hero, seed | Ended | Hours of game | Tiers 2 / 3 / 4 / 5 opened at (hours) | Deaths | Put elsewhere | Takes a minute of fight in tier 5 | Aurorim, at the first try |
+|---|---|---|---|---|---|---|---|
+| Warrior 1 | **won** | 22.0 | 0.2 / 2.1 / 6.1 / 12.5 | 0 | 6 | 304 | 35.7 s |
+| Warrior 2 | **won** | 21.5 | 0.2 / 1.9 / 5.7 / 12.5 | 0 | 7 | 315 | 31.5 s |
+| Mage 1 | the server's memory ran out (3 GB), in tier 5 | 18.3 | 0.2 / 1.6 / 4.6 / 9.3 | 34, all to one band | 12 | 191 | not met |
+| Mage 2 | **won** | 16.2 | 0.2 / 1.7 / 4.5 / 9.7 | 0 | 20 | 80 | 68.4 s |
+| Warlock 1 | **won** | 18.4 | 0.2 / 1.7 / 5.1 / 10.2 | 0 | 10 | 185 | 57.1 s |
+| Rogue 1 | **won** | 15.5 | 0.2 / 1.8 / 4.5 / 9.6 | 0 | 23 | 68 | 27.4 s |
+| Rogue 2 | **won** | 15.2 | 0.2 / 1.7 / 4.6 / 9.1 | 0 | 15 | 78 | 10.9 s |
+| Summoner 1 | **won** | 16.2 | 0.2 / 1.8 / 4.7 / 9.9 | 0 | 5 | 82 | 62.3 s |
+| Martial Artist 1 | **won** | 16.7 | 0.2 / 1.8 / 4.6 / 9.3 | **0** | 2 | 381 | 39.8 s |
+| Martial Artist 2 | **won** | 17.0 | 0.2 / 1.7 / 4.9 / 9.9 | **1** | 5 | 368 | 39.0 s |
+| Martial Artist 3 (`l35i`) | **won** | 18.4 | 0.2 / 1.7 / 5.1 / 10.7 | 0 | 6 | 347 | 46.6 s |
+| Summoner 2 (`l35i`) | **won** | 17.0 | 0.1 / 1.8 / 5.1 / 9.8 | 0 | 23 | 77 | 47.8 s |
+| Warlock 2 (`l35i`) | **won** | 17.7 | 0.2 / 1.8 / 5.3 / 10.5 | 0 | 13 | 180 | 60.4 s |
+| Mage 3 (`l35i`) | two hours without any gain, in tier 5 | 13.3 | 0.2 / 1.5 / 4.4 / 8.9 | 29, 27 of them in one set of rooms | 15 | 213 | not met |
+
+- **Twelve of the fourteen are won, and every hero has won at least one.** The two lost are the Mage's.
+- **The Martial Artist gets through now.** Dungeon 1, which she had lost with 40 deaths, she won without one. She takes 368 to 381 a minute in tier 5 where she took 516 to 869, and wears the Dragonscale Gi she made herself (42 % off every blow).
+- **Nobody who won fell more than once**, where before the winners fell up to 29 times.
+- **Armour that does not slow**: the Warrior opens tier 5 after 12.5 hours instead of 15.7 to 17.3, and ends after 22 instead of 28 to 29.
+- **The Warrior fights with what she forged**: more than half of her damage in the first dungeon and about half in the second came from forged weapons, the Master-Forged Knight's Flail first. The Rogue deals 5,481 and 6,150 a minute in tier 5 (4,759 before) with the same crossbow and a Dexterity Ring of rank 10.
+- **The Mage in dungeon 1 falls to the same band as on the old game** (Mountain Titan, Broodmother, Daemon Hunter, Stone Golem, Scythe Alpha), 34 times, going back every few minutes with 102 hit points. It is that room, and that the computer player does not learn: in the second dungeon she was never killed.
+- **In dungeon 3 the Mage falls the same way**, to the same kinds (Mountain Titan, Scythe Alpha, Giant Spider, Broodmother, Daemon Hunter): she came in with 81 of 112 hit points, slew 12 of them in 98 seconds and fell; then she went back for her things 26 times, at best with all 112, and each time lasted 9 to 48 seconds, under 4 to 10 blows. She wins one castle of three.
+- **What the Mage lacks is hit points, and that is a rule, not luck**: in tier 5 she has 112, the Warlock 400, the Martial Artist 504. She wears no armour, and the HP Potency Rings go on the Warrior, the Warlock and the Martial Artist alone (she found rank 10 twenty times in this castle and broke them down). The Rogue and the Summoner may not wear them either, but had 180 and 170 in tier 5 and were struck 4.6 times a minute of fight, the Mage 10.6 times.
+- **No caster leaves the castle with a later spell**: its tomes end with Bone Spear and Iron Skin. The spells made stronger against groups are learned in Vel Morrath.
+- Before, each hero's games ran on the builds `runs34b` to `runs34e`, with other faults cured since. So the hours are not the list's doing alone; the Martial Artist's damage taken and her deaths are.
+
+### On from the castle, to Vel Morrath
+
+Builds `l35i` and `l35j`. Each hero goes on from the save of a castle she won, with what she carried out of it: 90 minutes in a tier 5 land, an hour at most in a cave, a bunker, 45 minutes on the road, then Vel Morrath's catacombs, whose tiers are the game's 6 to 10. Half of a tier's rooms, monsters and chests open the next; the leg ends when the boss of the last tier falls.
+
+| Hero, castle | Ended | Hours in the catacombs | Tiers 7 / 8 / 9 / 10 opened at (hours) | Deaths: wilds, cave, bunker, road, catacombs | Put elsewhere in the catacombs |
+|---|---|---|---|---|---|
+| Warlock 1 | **won** | 11.4 | 0.3 / 2.2 / 6.2 / 11.0 | 0, 0, 0, 0, **0** | 7 |
+| Martial Artist 2 | **won** | 11.7 | 0.2 / 1.8 / 5.7 / 11.4 | 4, 4, 1, 0, **0** | 8 |
+| Rogue 1 (`l35j`) | **won** | 9.9 | 0.2 / 1.7 / 4.8 / 9.3 | 0, 0, 0, 0, **0** | 12 |
+| Warrior 1 (`l35j`) | **won** | 14.1 | 0.3 / 2.8 / 7.6 / 13.6 | 0, 0, 0, 0, **0** | 14 |
+
+Damage a minute of fight in the catacombs, dealt / taken:
+
+| Hero | Tier 6 | Tier 7 | Tier 8 | Tier 9 | Tier 10 |
+|---|---|---|---|---|---|
+| Warlock 1 | 2,727 / 69 | 4,119 / 70 | 4,293 / 432 | 4,989 / 356 | 5,406 / 350 |
+| Martial Artist 2 | 4,459 / 88 | 5,129 / 234 | 5,399 / 414 | 6,219 / 437 | 7,075 / 225 |
+| Rogue 1 | 3,610 / 49 | 6,534 / 16 | 9,900 / 50 | 13,510 / 100 | 14,740 / 154 |
+| Warrior 1 | 3,086 / 197 | 3,816 / 266 | 4,368 / 356 | 4,616 / 304 | 5,846 / 532 |
+
+- **Tier 10 itself was hardly met**: its boss fell 2 to 6 minutes after the tier opened, met by her one floor above his own, and the leg ended 20 minutes later. In those minutes the run itself carried her back to the start hall each time she set foot in the tier (3 times the Warlock, 2 the Martial Artist, 5 the Rogue, 13 the Warrior): it took whoever stood 15 m under the start hall for fallen out of the dungeon, and the fifth ring lies 18 m down. The player has no such rule. Of its ordinary monsters the Martial Artist had killed 0 of 403, the Warlock 1 of 393, the Rogue 1 of 393, the Warrior none. The figures under tier 10 are fights on the floors above, once she had grown to it. So these four runs say that they beat the dungeon, not yet that they hold in its last tier: for that they go on from their saves, with the rule mended (`after_minutes`).
+- **The Martial Artist's own blows keep up, what she finds does not**: the Shock Wraps of a bunker were her strongest weapon to tier 7; from tier 8 on it was her fists, which grow with her (65 a blow without her things, 264 at the end). She wore the Dragonscale Gi she had made in the castle (42 %) to the last room.
+- **She died nine times before the catacombs and never in them.** After her deaths in the wilds she went into the cave with no armour and half her hit points (252 of 504), and died four times there.
+- **The Warlock** won with Fire, Frost Shard and Bone Spear, the spells she had from the castle; of the high ones she cast Chain Lightning, Soul Rend and Blizzard a little.
+- **The Rogue** deals the most by far, and nearly all of it with one weapon, the crossbow of the tier; **the Warrior** the least at the upper tiers, and takes the most, behind 852 hit points and armour that takes off 54 %.

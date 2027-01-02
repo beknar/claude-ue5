@@ -1334,7 +1334,8 @@ void URDRunSim::Steer(double Now, float Dt)
 	ARDDungeonGenerator* G = Gen.Get(); URDCombatComponent* C = Cb.Get(); const FVector L = Her->GetActorLocation(); ARDSection* S = G->GetSection(G->WorldToSection(L));
 	ARDMonster* Foe = G->AutoplayFoe.IsValid() && !G->AutoplayFoe->IsDead() ? G->AutoplayFoe.Get() : nullptr;
 	// ---- out of the world, or no set of rooms round her
-	if (!S || L.Z < G->GetStartRoomCenter().Z - 1500.f) { if (NoSectionT <= 0.0) NoSectionT = Now; else if (Now - NoSectionT > 10.0) { NoSectionT = 0.0; RescueRow = 3; Rescue(Now, TEXT("out of the dungeon")); } return; }
+	//      (the floor of the set she is in, not the start hall's: Vel Morrath's fifth ring lies 18 m under it, and whoever came there was carried out after ten seconds)
+	if (!S || L.Z < FMath::Min(S->FloorZAt(L), (float)S->GetActorLocation().Z) - 1500.f) { if (NoSectionT <= 0.0) NoSectionT = Now; else if (Now - NoSectionT > 10.0) { NoSectionT = 0.0; RescueRow = 3; Rescue(Now, TEXT("out of the dungeon")); } return; }
 	NoSectionT = 0.0;
 	// ---- a minute in one place (not in a fight that goes on, not resting): put on a free tile, and that is said
 	if (FVector::Dist2D(L, MovedAt) > 150.f || Now < RestUntil) { MovedAt = L; MovedT = Now; }

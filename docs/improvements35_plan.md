@@ -125,6 +125,10 @@ On the five servers, all shown on the status page:
 
 **The second** was in the caves: the Mage spent an hour of play in one and was set free eleven times. An unseen wall stood across every tight bend of the tunnels: the collision's own simplified mesh, whose 15 m long triangles did not bend with the rock. The player met it too. Split, they bend (`945 bend35`, `868 cavepath35`: 25 places where she was held, now none in a tunnel).
 
+**The third** was in autoplay and its guns: a gun that was empty, with shells for it in her pack, but not in her hand, was neither ready nor loaded, ever. The Warrior kept the distance her best far weapon asked for and stood some 100 minutes of play beside foes without striking. She draws and loads it now (`GunReady34`; `868 guns34`).
+
+**What the first two whole runs left open**: a leg ended 20 minutes after Vel Morrath's last boss, and he falls within minutes of his tier opening, so "won" said nothing of tier 10 itself. The runs go on from their saves until half of that tier is done (`after_minutes`). The first to go on did nothing for two hours of play: the run's own rule for a fall measured from the start hall's floor, and carried her out of the fifth ring, 18 m under it, 29 times. It measures from the floor of the set she is in now (`RDRunSim.cpp`).
+
 Written to `dungeon_runs.md`, `combat_simulation_lessons.md`, `recipe_sources.md`. The question to answer for every hero: does she beat Vel Morrath, and if not, what does she lack?
 
 ## PR 9: the Shipping build
