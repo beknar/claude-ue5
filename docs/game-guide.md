@@ -9,7 +9,7 @@ This guide is for the player. It covers:
 - **Spells and magic:** every spell and who learns it.
 - **Controls:** keyboard and mouse, and the gamepad.
 
-It describes the game as its code stands after the user's list of 2026-12-17 (`docs/improvements29.txt`), all of it merged (main at `b7b5394`). It was written for the list of 2026-11-22 (`docs/improvements16.txt`, main at `a7ca551`); on 2026-12-19 the changes a player meets from the lists of 2026-12-03 to 2026-12-17 (`improvements22.txt` to `improvements29.txt`) were added: damage types and resistances, the blunt weapons, Gale and Mind Spike, the resistance potions, runes and glyphs, the wilds' new lands, monsters, challenges and loot, the quick bar's keys, the two-handed guard, the dungeons and saves that keep what she did. On 2026-12-25 the list of 2026-12-24 (`improvements31.txt`) was added: the cities' looks, their night light, the lava, Graymourne's goods, the fog-cough and the ships' logs. On 2026-12-30 the list of 2026-12-28 (`improvements34.txt`) was added: the bunkers and her guns, the dinosaur steppes' woods, lakes and many more kinds, the lava's reach.
+It describes the game as its code stands after the user's list of 2026-12-17 (`docs/improvements29.txt`), all of it merged (main at `b7b5394`). It was written for the list of 2026-11-22 (`docs/improvements16.txt`, main at `a7ca551`); on 2026-12-19 the changes a player meets from the lists of 2026-12-03 to 2026-12-17 (`improvements22.txt` to `improvements29.txt`) were added: damage types and resistances, the blunt weapons, Gale and Mind Spike, the resistance potions, runes and glyphs, the wilds' new lands, monsters, challenges and loot, the quick bar's keys, the two-handed guard, the dungeons and saves that keep what she did. On 2026-12-25 the list of 2026-12-24 (`improvements31.txt`) was added: the cities' looks, their night light, the lava, Graymourne's goods, the fog-cough and the ships' logs. On 2026-12-30 the list of 2026-12-28 (`improvements34.txt`) was added: the bunkers and her guns, the dinosaur steppes' woods, lakes and many more kinds, the lava's reach. On 2027-01-01 the list of 2026-12-31 (`improvements35.txt`) was added: the Rogue's poisons and traps, the Warrior's forge at every tier, the Martial Artist's own armour, the later spells against groups, the Dexterity Rings' other uses, and armour that no longer slows her.
 
 **Where the numbers come from.** The guide's first numbers were read on 2026-11-25; the additions of 2026-12-19 come from the level documents' records of those lists and `docs/damage_types.md` (written from the data by `damage29_doc.py`), each naming its data file:
 - **The tables the game plays.** These are the heroes, spells, secondary abilities, slashes, items and recipes on `mistward_castle`'s dungeon generator, read from the open map in the editor. The numbered stages in `pipeline/unreal/` write the same tables onto every map of the game: `910`, `911`, `918`, `925`, `928`, `934`, `943`, `945`.
@@ -45,7 +45,7 @@ A new game starts in **Brokenspire**, the starting town, in a continent of wilds
   - **Ashenreach:** three steam forges 26 to 28 m high, factories with glowing windows, a rail siding, brown haze, and eight steam automatons walking the main streets. They give way to her and stop her as a wall does.
   - **Graymourne:** stone and timber houses under clay roofs, cranes, net racks, covered bridges. The fog thins under a clear sky.
   - **Kethrys Spire:** gothic towers and copper domes, bridges of dark stone, a circle of light over the black tower, and eight creatures of light in the streets. Nothing strikes them and they stop nobody.
-- **Three kinds of village after the cities** (the list of 2026-12-25), among the plain ones: a [forge, a holy and an arcane village](#the-forge-holy-and-arcane-villages).
+- **Three kinds of village after the cities** (the list of 2026-12-25), among the plain ones: a [forge, a holy and an arcane village](#the-forge-holy-arcane-and-wasteland-villages).
 - **At night** the open streets of every city are about twice as bright as they were; rooms, dungeons and the wilds are as before.
 - **The caves** under every landmark tower take the region's tier. Monsters there are the region's kinds.
 - **Gold and prices** go by the game's tier, the deepest opened in any dungeon: x 1 at tier 1, 8 at tier 5, about 17 % a tier after (17.5 at tier 10, 185 at 25, 405 at 30). A kill or container pays by the tier where she earned it.
@@ -569,7 +569,7 @@ Her dagger at every tier (with her +30 %):
 
 Source: `SourceArt/balance/secondary.json` as written by `911` (read from the map), `RD/RDSecondary.cpp`. The cooldowns and reaches are the project's own (the user's list gave none).
 
-**What she crafts:** see [crafting](#crafting). Besides what any hero makes at an anvil, she alone works **the forge** (a tier-1 copy of a weapon, shield or set of armour she has looted, `ForgeHeroes`), and she alone can break a locked wild container open. She cannot brew healing or mana potions (`PotionBrewers` is the Mage and the Martial Artist).
+**What she crafts:** see [crafting](#crafting). Besides what any hero makes at an anvil, she alone works **[the forge](#forge-the-warrior)** (weapons, shields and armour of her own for every tier, `ForgeHeroes`), and she alone can break a locked wild container open. She cannot brew healing or mana potions (`PotionBrewers` is the Mage and the Martial Artist).
 
 **How far she improves:** her dagger reaches 138 at tier 25 and 243 at tier 30. Her real growth is the gear: a Divine two-handed sword does up to 1442 a blow before her +30 % (Divine Ursag's Horn Blade, tiers 29-30), Divine Epic Plate takes 70 % off every blow, a Divine Broddi's Shield 60 % (90 % while she blocks), Divine HP Potency Ring 10 adds 250 % hit points.
 
@@ -728,7 +728,7 @@ Stealth, daggers and the crossbow. She sees traps the others do not, disarms the
 
 **Resources:** hit points 100 (+20 % a tier to tier 5, then x 1.09). **Dexterity energy** 100, back 1.5 a second (none while hidden); her stealth and her arts spend it; a speed potion fills it.
 
-**What she wields and wears:** daggers and knives ("short blades"), bows and crossbows; light armour; Dexterity rings (they add to her ranged weapons' bolts).
+**What she wields and wears:** daggers and knives ("short blades"), bows and crossbows; light armour; Dexterity rings (they add to her ranged weapons' bolts and, by half, to her daggers, and bring [more besides](#rings)).
 
 **Primary abilities**
 
@@ -788,7 +788,7 @@ Her own weapons and the earned ones at every tier (bolts with her +30 %, before 
 
 **Her sixteen arts** ([the Rogue's arts](#the-rogues-arts)) replace the secondary abilities: each is learned from its manual, found at its place among the dungeons' 30 tiers, at one rank; Angel Tokens do not raise them. Their damage follows her blade's or crossbow's blow, so they grow as her own weapons do.
 
-**What she crafts:** the anvil's recipes (repair items, torches, Angel Tokens, ingots); not potions, not scrolls (she reads none), not at the forge.
+**What she crafts:** the anvil's recipes (repair items, torches, Angel Tokens, ingots), **[her poisons](#the-rogues-poisons)** at the alchemist's table and **[her traps](#the-rogues-traps)** at the anvil; not healing or mana potions, not scrolls (she reads none), not at the forge.
 
 **How far she improves:** her crossbow does 33.8 at tier 1, 44.6 at tier 5, 430 at tier 25; Death's Kiss 36.4 → 463 at tier 25. A found Divine Dwarf Crossbow does 987 before her +30 %, and Divine Dexterity Ring 10 adds 250 % to her bolts. Her ambush adds 75 % to the first blow out of hiding, Marked for Death 30 % more from her.
 
@@ -802,7 +802,7 @@ Fists, feet and chi. Her chi attacks are spells: they cost mana, take her spell 
 
 **Resources:** hit points 140 (+20 % a tier to tier 5, then x 1.09); mana 100, back at 2 % of her pool a second, x 1.09 a tier past tier 5. She wears Health and Dexterity rings; a Dexterity ring adds to her fists and her knives (`DexterityTypes`: unarmed, short blades), never to her chi.
 
-**What she wields and wears:** her fists and feet; found knives and daggers with +30 % ("short blades", `TypeBonus`); light armour.
+**What she wields and wears:** her fists and feet; found knives and daggers with +30 % ("short blades", `TypeBonus`); light armour, and [five sets of her own](#the-martial-artists-own-armour) that nobody else can wear.
 
 **Primary abilities**
 
@@ -886,7 +886,7 @@ Every one of them at every tier (her fists take her own weapon growth, her chi h
 
 Not the same as the Mage's tome spell **Iron Skin** (her armour's share of a blow up by 40 % for 12 s): two abilities share the name.
 
-**What she crafts:** the anvil's recipes; she is one of the two **potion brewers** (healing and mana potions); no scrolls (she reads none), not at the forge.
+**What she crafts:** the anvil's recipes, among them **[her own armour](#the-martial-artists-own-armour)**; she is one of the two **potion brewers** (healing and mana potions); no scrolls (she reads none), not at the forge.
 
 **How far she improves:** Heaven's Gale does 446.6 x the tier's multiplier (14.277) = 6376 at tier 25 and 11237 at tier 30 for 88 mana; her fists 628 at tier 25 and 1107 at tier 30. A Divine Wrist Blade does 723 + 30 % = 940 before a Dexterity ring.
 
@@ -1008,9 +1008,42 @@ The Summoner learns no tomes (her `Learns` is empty); she reads every scroll. A 
 
 **Mana.** A cast is refused while she has less than its cost. Fire Bolt costs nothing (the list of 2026-11-11's "cantrip" for the three casters): the scroll and the table's line still read 7, but every caster's own Fire Bolt is 0 mana and 25 damage. The heroes' own Dark Fire is 14 mana and 38 damage (the table's line: 12 and 34).
 
-**How spells grow.** Every spell, chi attack and scroll takes her **spell growth** (the multiplier table under [growth by tier](#growth-by-tier)): Mage +12 % a tier to tier 5, Warlock +20 %, Summoner +15 %, Martial Artist +12 %, then x 1.12 a tier for all. The Mage's **Spell Boost** and **Second Spell Boost** multiply one chosen spell each by 1.2 to 1.7. Nothing else in the code changes a spell's mana, cooldown, duration or radius: those are the same at every tier. The curses' shares (a third more damage taken, slower, silenced) do not grow either; Curse of Rot's poison is a share of the monster's own hit points, so it keeps pace by itself.
+**How spells grow.** Every spell, chi attack and scroll takes her **spell growth** (the multiplier table under [growth by tier](#growth-by-tier)): Mage +12 % a tier to tier 5, Warlock +20 %, Summoner +15 %, Martial Artist +12 %, then x 1.12 a tier for all. The Mage's **Spell Boost** and **Second Spell Boost** multiply one chosen spell each by 1.2 to 1.7. Nothing else in the code changes a spell's mana, cooldown, duration or radius: those are the same at every tier. Against groups the later spells grow: see [below](#the-later-spells-against-groups). The curses' shares (a third more damage taken, slower, silenced) do not grow either; Curse of Rot's poison is a share of the monster's own hit points, so it keeps pace by itself.
 
 **Damage dealt** is multiplied, in order, by her weakness if a monster weakened her, the shrine's Might (+25 %), her growth, the Rogue's ambush, a spell boost, a Might buff (+25 % Elixir of Might, +15 % Feast Pie), a red socket stone (+10 %), a charm (+25 % Bleeding Idol, +15 % Black Candle) (`GetDamageOf`, `RDCombat.cpp`); then on the monster by its curses (Frailty +35 %, the Curse Shield +25 %, Sunder, Brittle, Dread, Ruin), the acid's exposure (+25 %), the mark (+30 % from her) and a contract's weakness (+75 % from her) (`ARDMonster::ApplyDamageEx`, `CurseDamageIn`).
+
+### The later spells against groups
+
+A spell listed here deals more for every further foe it reaches, up to 8 (the list of 2026-12-31). Against one foe nothing changes.
+
+- **A burst, a cloud, a ring:** everyone it reaches is hurt by the number reached.
+- **One after the other** (a spell that pierces or leaps): each is hurt by its place in the row, twice the share a place, so the sum over the row is the same.
+- **A bolt that struck one foe alone** (Frost Shard 1.5 m; Gale 2.5 m; Bone Spear 2 m; Mind Spike 2.6 m; Soul Rend 3.2 m) also gives half its damage to those within that distance of the first foe it strikes.
+- **A leaping spell** leaps further: Chain Lightning 3 times more.
+- **Life Drain** instead draws its share of the drain from each other foe close to the one it drains.
+- **Shadow Lash**'s whip reaches about three of eight foes round her, so its share is the greatest of all (three foes: x 2.2 each); more than three count as three.
+
+| Spell | More for each further foe | Each of eight is hurt, on average |
+|---|---|---|
+| Frost Shard | 5 % | x 1.35 |
+| Gale | 6 % | x 1.42 |
+| Shadow Lash | 60 %, for three foes at most | x 2.20 |
+| Bone Spear | 8 % | x 1.56 |
+| Life Drain | 100 % of the drain from each other foe | see above |
+| Chain Lightning | 5 % | x 1.35 |
+| Mind Spike | 10 % | x 1.70 |
+| Plague Cloud | 15 % | x 2.05 |
+| Fireball | 6 % | x 1.42 |
+| Blood Nova | 20 % | x 2.40 |
+| Soul Rend | 12 % | x 1.84 |
+| Blizzard | 20 % | x 2.40 |
+| Corpse Explosion | 7 % | x 1.49 |
+| Hellfire Pillar | 7 % | x 1.49 |
+| Void Rift | 6 % | x 1.42 |
+| Meteor Storm | 6 % | x 1.42 |
+| Singularity | 7 % | x 1.49 |
+| Starfall | 7 % | x 1.49 |
+| Apocalypse | 8 % | x 1.56 |
 
 ### Spell damage by tier
 
@@ -1219,7 +1252,7 @@ Source: each found weapon's `WeaponFits` (one fit per hero who can wield it), `F
 | **A charm** | one at a time; the cursed ones' cost is lifted for good at a town's temple (300 or 350 gold, +25 % a game tier past the first) | Glow-worm Amulet an 8 m light; Bleeding Idol +25 % damage (bleeds 0.25 % of her hit points a second, never to death); Gilded Skull +50 % gold found (monsters notice her 30 % farther); Black Candle +15 % damage (-15 % hit points); Thorned Crown -15 % damage taken (-10 % speed) |
 | **Rings** | one ring of each kind she can wear (the Warlock and the Martial Artist two, the others one), and besides them a Ring of the Echo, a Miner's Lucky Stone and one charm, any hero (each a ring kind of its own: `WornRings`, `ARDDungeonGenerator` line 692) | Magic: +10 % to +100 % mana (tiers 1-5), to +250 % (Divine); Health: the same for hit points; Dexterity: the same for ranged bolts (and the Martial Artist's fists and knives). The named rings of the wilds: x 1.3 to 1.8 the strongest ring of their kind on the map |
 | **Collectibles and fossils** | traded at a temple | +10 hit points or +10 mana a trade of five collectibles; +15 for a whole fossil set; or an Angel Token instead |
-| **The forge** (the Warrior) | a tier-1 copy of a weapon, shield or armour set she has looted, for what breaking it down gives and half again | tier-1 gear only |
+| **[The forge](#forge-the-warrior)** (the Warrior) | works of her own, each 12 % stronger than the found thing it is made after, for tiers 2 to 5 and in the later tiers' qualities; a tier-1 copy of a thing she has looted, for what breaking it down gives and half again | up to Divine |
 | **The cities' smiths** | Ashenreach's smith forges a Dragonglass Blade (4 dragonglass, 200 gold), Kethrys Spire's Blackstone Plate (6 blackstone, 300 gold), +25 % a game tier past the first | the blade x 1.35 a longsword's damage and x 1.3 durability, band by band (39.2 at tier 1, 783 Divine); the plate the Dark Knight's armour +4 % protection, x 1.4 durability (49 % at tier 4, 69 % Divine) |
 
 Sources: `SourceArt/balance/tier25.json` (`quality_*`), the items on the map (Fine to Divine copies), `SourceArt/caves/treasure16.json` (`socket_stones`, `charms`), `RD/RDCave16c.cpp`, `RD/RDCave16f.cpp`, `RD/RDCave16i.cpp`.
@@ -1413,6 +1446,23 @@ The Warrior's alone. The share is of what is left of a blow after her armour; wh
 | Dexterity Ring 9 | Dexterity | 5 | +90 % | 30, +225 % |
 | Dexterity Ring 10 | Dexterity | 5 | +100 % | 30, +250 % |
 
+**The Dexterity Rings' other uses** (the list of 2026-12-31). Beside the damage in the table above, each ring does this by its rank. A ring in a quality counts for more, up to rank 16.
+
+| Rank | Blows and shots faster | Blows on her that miss | The Rogue: energy back sooner | The Rogue: poisons and traps stronger | The Rogue: damage with daggers |
+|---|---|---|---|---|---|
+| 1 | 1.5 % | 1 % | 5 % | 3 % | +5 % |
+| 2 | 3 % | 2 % | 10 % | 6 % | +10 % |
+| 3 | 4.5 % | 3 % | 15 % | 9 % | +15 % |
+| 4 | 6 % | 4 % | 20 % | 12 % | +20 % |
+| 5 | 7.5 % | 5 % | 25 % | 15 % | +25 % |
+| 6 | 9 % | 6 % | 30 % | 18 % | +30 % |
+| 7 | 10.5 % | 7 % | 35 % | 21 % | +35 % |
+| 8 | 12 % | 8 % | 40 % | 24 % | +40 % |
+| 9 | 13.5 % | 9 % | 45 % | 27 % | +45 % |
+| 10 | 15 % | 10 % | 50 % | 30 % | +50 % |
+
+A ring and the Martial Artist's own armour together make at most 35 % of the blows miss.
+
 ### Potions, food and other things used up
 
 | Item | Kind | Tiers found | What it does |
@@ -1542,9 +1592,9 @@ Heaven's goods (Bandage Roll, Focus Pills, Energy Drink, Sandwich and the rest) 
 
 | Station | Where | Who | What it makes |
 |---|---|---|---|
-| **Anvil** | every dungeon set (`AnvilEverySection`), the towns' smithies | every hero | repair items, the torch, Angel Tokens, Deepiron ingots and armour, the Drowned Knight's armour, the Ring of the Echo, the cave linings, the ward runes; also mends and breaks down gear |
-| **Forge** | a forge (the `Forge` piece: the forge rooms and smithies) | the Warrior only (`ForgeHeroes`) | a tier-1 copy of a weapon, shield or armour set she has looted |
-| **Alchemist's table** | the towns' healers and the dungeons, beside the anvil | every hero; healing and mana potions only the Mage and the Martial Artist (`PotionBrewers`) | potions, elixirs, the cave draughts, the resistance potions |
+| **Anvil** | every dungeon set (`AnvilEverySection`), the towns' smithies | every hero | repair items, the torch, Angel Tokens, Deepiron ingots and armour, the Drowned Knight's armour, the Ring of the Echo, the cave linings, the ward runes, the Rogue's traps, the Martial Artist's own armour; also mends and breaks down gear |
+| **Forge** | a forge (the `Forge` piece: the forge rooms and smithies) | the Warrior only (`ForgeHeroes`) | forged weapons, shields and armour for tiers 2 to 5, and in the later tiers' qualities; a tier-1 copy of a thing she has looted |
+| **Alchemist's table** | the towns' healers and the dungeons, beside the anvil | every hero; healing and mana potions only the Mage and the Martial Artist (`PotionBrewers`) | potions, elixirs, the cave draughts, the resistance potions; the Rogue's poisons |
 | **Librarian's table** | the towns' libraries and the dungeons, beside the anvil | the heroes who read the scroll's type | scrolls, inks, socket stones, the ward glyphs |
 | **Oven** | town kitchens' bread ovens, the dungeons' great hall and kitchens, farmhouses | every hero | food and meals from the gardens' and fields' ingredients |
 
@@ -1553,8 +1603,9 @@ Every station's panel shows what each recipe takes and what she has. A recipe is
 **How far crafting goes:**
 - **Potions:** the alchemist makes healing and mana potions up to the Legendary (80 % at once), and the Greater Restoration and Greater Mana Draughts (95 %).
 - **Scrolls:** the librarian makes a scroll of every tome spell up to Apocalypse, Starfall and Singularity, and four curses.
-- **The forge:** makes tier-1 gear only.
-- **The anvil:** makes the Deepiron sets in every quality band up to Divine (Divine Deepiron Plate: 69 % of blows taken off). No crafted item is better than the best found; crafting's reach is consumables, repairs, Angel Tokens and the cave sets.
+- **The forge:** makes the Warrior's gear at every tier, each work 12 % stronger than the found thing it is made after.
+- **The Rogue** makes her poisons and traps and **the Martial Artist** her own armour, a grade or a set a tier to tier 5.
+- **The anvil:** makes the Deepiron sets in every quality band up to Divine (Divine Deepiron Plate: 69 % of blows taken off). 
 
 ### Anvil: repair items, tools and tokens
 
@@ -1598,7 +1649,26 @@ Every station's panel shows what each recipe takes and what she has. A recipe is
 
 ### Forge (the Warrior)
 
-Each of the 8 tier-1 armour sets, 8 tier-1 weapons and 5 tier-1 shields she has looted:
+**Works of her own, tiers 2 to 5** (the list of 2026-12-31). None needs to have been found first:
+
+- **Each is made after a found thing** she can wield or wear: blows x 1.12, 4 points more off a blow (at most 85 %), and it lasts 1.6 times as long.
+- **Master-Forged:** tier 5 has one found weapon of hers, so the best of each other kind of tier 4 weapon is forged again there, at tier 5's strength.
+- **Never found or sold.** No other hero makes them.
+- **Broken down** at the anvil a work gives back half of what it took, and not its essence.
+- **Parts:** what breaking its like down gives at tier 1, times 1.5 / 2 / 2.5 / 3 / 3.5 for tiers 1 to 5, and the tier's essence (1 Dim Essence, 2 Bright Essence, 2 Brilliant Essence, 3 Radiant Essence).
+- **From tier 6 on** the best works of each tier come again in the tier's quality (Fine, Masterwork, Exalted, Celestial, Divine): up to 2 weapons, 1 shield and 1 armour a tier.
+- **The forge's list** leaves out the works more than four tiers under the tier she has reached.
+
+| Tier | Weapons | Shields | Armour |
+|---|---|---|---|
+| 2 | Forged Paladin's Sword (51), Forged Templar Sword (47), Forged Footman's Flail (42), Forged Spiked Mace (42), Forged Toothed Bone Sword (38) | Forged Dock Shield (16 %), Forged Heraldic Shield (16 %) | Forged Crocodile Warrior’s Armour (34 %), Forged Bedvar’s Armour (29 %), Forged Orc Raider’s Armour (29 %) |
+| 3 | Forged Dark Knight's Sword (70), Forged Bedvar's Warhammer (59), Forged Scrap Club (48), Forged Wakizashi (48), Forged Crossbow (43) | Forged Eastern Shield (24 %), Forged Rider's Shield (20 %) | Forged Bear Warrior’s Armour (39 %), Forged Executioner’s Armour (34 %), Forged Gnur’s Armour (34 %) |
+| 4 | Forged Troll's Maul (87), Forged Ursag's Horn Blade (87), Forged Knight's Flail (80), Forged Orc Warhammer (73), Forged Dwarf Crossbow (60) | Forged Lady Knight's Shield (32 %), Forged Plate Knight's Shield (32 %) | Forged Broddi’s Dwarf Armour (49 %), Forged Dardan’s Armour (39 %), Forged Dark Knight’s Armour (49 %) |
+| 5 | Master-Forged Troll's Maul (106), Master-Forged Ursag's Horn Blade (106), Master-Forged Knight's Flail (98), Forged Alien Mace (90), Master-Forged Orc Warhammer (90) | Forged Broddi's Shield (44 %), Forged Scutum (40 %) | Forged Epic Plate (Female) (54 %), Forged Costalmed’s Armour (44 %), Forged Epic Plate (Male) (54 %) |
+
+In brackets a weapon's damage, and what a shield or armour takes off a blow.
+
+**Tier 1:** each of the 8 tier-1 armour sets, 8 tier-1 weapons and 5 tier-1 shields she has looted:
 
 | Forged | Takes |
 |---|---|
@@ -1608,6 +1678,74 @@ Each of the 8 tier-1 armour sets, 8 tier-1 weapons and 5 tier-1 shields she has 
 | Viking Shortsword, Sherwood Sword, Arming Sword, Longsword, Viking Sword, Eastern Sabre, Dagger, Leaf-Blade Knife | 3 steel ingots, 5 iron ingots, 3 cured leather strips |
 | Longbow | 5 timber, 3 glue, 5 straw rope |
 | Village Shields (red, green), Viking Round Shield, Painted Viking Shield, Viking Shield (green and white) | 3 timber, 2 iron ingots |
+
+### The Rogue's poisons
+
+Ten families of poison in up to five grades, a grade a tier, that only the Rogue brews and uses (the list of 2026-12-31). Past tier 5 a poison grows with the weapon it is on, since its numbers are shares of that weapon's damage.
+
+- **Made** at the alchemist's table, 2 vials a making.
+- **Used** from the inventory or the quick bar. A vial coats the weapon in her hand: so many of its blows or bolts that land carry the poison. It takes a blade or a bolt, no gun and no bare hands.
+- **One blow through several foes** takes one of the coat's blows and poisons them all.
+- **The coat** stays on its weapon through a save and the way between levels, and is gone with a broken weapon. The badge by her panel names it with the blows left; a new vial takes the old one's place.
+- **Confused:** it goes for the nearest of its own, or wanders. What it kills so is her kill.
+- **Holds** (confusion, sleep, paralysis, a trap's hold or stun): a boss is held for a third of the time, and each hold within 20 s of the one before lasts half as long. One under 0.35 s does not take.
+- **Machines** neither sleep nor are confused.
+
+| Poison | Grades | Blows | What it does, by grade | Parts |
+|---|---|---|---|---|
+| Adder Venom | I to V | 10 / 11 / 12 / 13 / 14 | 35 / 45 / 55 / 65 / 80 % of the blow more, at once | 1 the grade's essence, 1 Venom Sac |
+| Creeping Nightshade | I to V | 8 / 9 / 10 / 11 / 12 | each second 10 / 13 / 16 / 20 / 24 % of her weapon's damage a second, for 8 s, up to 3 doses | 1 the grade's essence, 1 Mutant Ichor or Nightshade or Bog Lily |
+| Witherroot | I to V | 8 / 9 / 10 / 11 / 12 | its blows 15 / 20 / 25 / 30 / 35 % weaker for 8 s; it takes 10 / 13 / 16 / 20 / 25 % more from everyone | 1 the grade's essence, 1 Horn Shard or Ash Root or Grave-moss |
+| Cold Sap | I to V | 8 / 9 / 10 / 11 / 12 | its step and blows 20 / 27 / 34 / 42 / 50 % slower for 6 s | 1 the grade's essence, 1 Glue or Frost Lichen or Frostleaf, 1 Oils |
+| Madcap Spore | II to V | 3 / 3 / 4 / 4 | confused for 4 / 5 / 6 / 7 s | 1 the grade's essence, 1 Morels or Glowcap or Shadecap or Ironcap, 1 Mutant Ichor |
+| Drowsing Poppy | II to V | 3 / 3 / 4 / 4 | asleep for 4 / 5 / 6 / 7 s or until struck; the blow that wakes it lands 2 / 2.2 / 2.5 / 3 times as hard | 1 the grade's essence, 2 Herbs or Wild Honey or Dreamroot |
+| Basilisk Bile | III to V | 3 / 3 / 4 | paralysed for 2 / 2.6 / 3.2 s | 1 the grade's essence, 1 Venom Sac, 1 Troll Heart |
+| Widow's Kiss | IV to V | 9 / 10 | 40 / 50 % of the blow more, at once; each second 14 / 18 % of her weapon's damage a second, for 7 s, up to 2 doses; its step and blows 30 / 36 % slower | 2 the grade's essence, 2 Venom Sac, 1 Horn Shard |
+| Nightmare's Breath | IV to V | 5 / 6 | each second 18 / 22 % of her weapon's damage a second, for 7 s, up to 2 doses; its blows 25 / 30 % weaker; confused for 3.5 / 4.5 s | 2 the grade's essence, 2 Mutant Ichor, 1 Morels or Glowcap or Shadecap or Ironcap |
+| Last Breath | V | 6 | 60 % of the blow more, at once; each second 25 % of her weapon's damage a second, for 8 s, up to 2 doses; paralysed for 2.5 s | 2 the grade's essence, 2 Venom Sac, 1 Troll Heart, 1 Daemon Ash |
+
+The parts' names beyond one "or" are any one of them. The essences by grade: Faint, Dim, Bright, Brilliant, Radiant.
+
+### The Rogue's traps
+
+Nine families in up to five grades that only the Rogue makes and lays. They hurt by the damage of her best weapon as she laid them.
+
+- **Made** at the anvil, 3 a making.
+- **Laid** from the inventory or the quick bar, 1.3 m before her feet (at her feet with something in the way), not in the middle of a blow, a roll or a ride.
+- **Set** after 0.8 s and sprung by the first foe on it. Up to 4 wait at a time; one not sprung is gone after 4 minutes.
+- **A coated weapon** in her hand puts 3 of the coat's blows into the trap: everyone it catches is poisoned with it.
+- **Bosses** are not moved by a Displacer and are thrown a third as far. In an arena or a guarded room a displaced foe stays in that room.
+
+| Trap | Grades | Reach (m) | What it does, by grade | Parts |
+|---|---|---|---|---|
+| Spike Trap | I to V | 1.9 | 3 / 3.5 / 4 / 4.6 / 5.2 s of her damage to everyone on it | 1 the grade's metal, 1 Horn Shard or Hardwood or Timber |
+| Jaw Snare | I to V | 1.2 | holds the one that steps in it for 5 / 6 / 7 / 8 / 9 s; 1.2 / 1.4 / 1.6 / 1.8 / 2 s of her damage to everyone on it | 1 the grade's metal, 1 Straw Rope or Ship's Rope, 1 Oils |
+| Fire Pot | I to V | 2.4 | burning at 0.8 / 0.95 / 1.1 / 1.25 / 1.4 times her damage a second, the ground for 6 / 6 / 7 / 7 / 8 s | 1 the grade's essence, 2 Oils or Tar |
+| Venom Mist | II to V | 2.7 | a cloud for 5 / 6 / 7 / 8 s of her coat's poison; without a coat its own (each second 22 / 27 / 32 / 38 % of her weapon's damage a second, for 5 s, up to 3 doses; its step and blows 15 / 20 / 25 / 30 % slower) | 1 the grade's essence, 1 Venom Sac, 1 Glue or Wood Glue |
+| Ram Plate | II to V | 2.1 | 0.8 / 0.9 / 1 / 1.1 s of her damage to everyone on it; throws them 5 / 5.8 / 6.6 / 7.5 m the way she faced; a wall on the way: 3 / 3.5 / 4 / 4.6 s of her damage more and stunned for 1.5 / 1.8 / 2.1 / 2.4 s | 2 the grade's metal, 1 Hardwood or Timber or Wood Log |
+| Deadfall | II to V | 2.5 | 4.5 / 5.1 / 5.8 / 6.5 s of her damage to everyone on it, 0.8 s later; stunned for 1 / 1.3 / 1.6 / 1.9 s | 1 the grade's essence, 2 Straw Rope or Ship's Rope, 1 Hardwood or Timber or Wood Log |
+| Displacer | III to V | 2.1 | sets everyone on it down in another room (out of doors 25 to 40 m off); they have lost her for 6 / 8 / 10 s | 2 the grade's essence, 1 Daemon Ash |
+| Hunter's Pit | IV to V | 2.5 | holds everyone on it for 4 / 5 s; 6 / 7 s of her damage to everyone on it, 1 s later | 1 the grade's essence, 2 the grade's metal, 2 Straw Rope or Ship's Rope |
+| Widow's Web | V | 2.8 | holds everyone on it for 5 s; burning at 1.3 times her damage a second, the ground for 7 s; a cloud for 7 s of her coat's poison; without a coat its own (each second 35 % of her weapon's damage a second, for 5 s, up to 3 doses; its step and blows 30 % slower) | 2 the grade's essence, 3 Straw Rope or Ship's Rope, 2 Oils or Tar, 2 Venom Sac |
+
+The metals by grade: I and II iron, bronze or scrap metal (I copper too), III steel, Deepiron or iron, IV and V steel or Deepiron.
+
+### The Martial Artist's own armour
+
+Five sets, one a tier, that only she can wear or make. Each also makes some blows miss her and brings her chi back sooner.
+
+| Tier | Set | Off each blow | Blows that miss | Chi back sooner | Lasts (blows) | Made of |
+|---|---|---|---|---|---|---|
+| 1 | Pilgrim's Wraps | 12 % | 3 % | 10 % | 220 | 3 Pilgrim's Linen, 1 Faint Essence, 1 Cured Leather Strip or Leather Strips |
+| 2 | Tiger Gi | 20 % | 4 % | 14 % | 300 | 4 Tiger Hide, 1 Dim Essence, 2 Light Leather |
+| 3 | Crane Silks | 27 % | 6 % | 18 % | 380 | 5 Crane Silk, 1 Bright Essence, 2 Light Leather |
+| 4 | Iron Lotus | 35 % | 7 % | 22 % | 480 | 6 Lotus Iron, 1 Brilliant Essence, 2 Steel Ingot |
+| 5 | Dragonscale Gi | 42 % | 8 % | 26 % | 600 | 7 Dragon Scale, 1 Radiant Essence, 3 Steel Ingot |
+
+- **Made** at the anvil.
+- **The materials** (Pilgrim's Linen, Tiger Hide, Crane Silk, Lotus Iron, Dragon Scale, one a tier) are found by her alone: 16 % of the containers of the dungeons, caves and bunkers and of the wilds' chests hold one of the place's tier besides their own things. Her towns' stores sell them, at a high price.
+- **A whole set** lies in 1.2 % of them.
+- **From tier 6 on** the same five come again in the tiers' qualities. Each quality takes 4 points more off a blow (at most 85 %), lasts 25 % longer, makes 1 point more of the blows miss and brings chi back 5 points sooner; it costs one more of the material and of the essence. The materials are the same five.
 
 ### Alchemist's table
 
