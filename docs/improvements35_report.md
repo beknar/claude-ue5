@@ -6,10 +6,10 @@ The list ([improvements35.txt](improvements35.txt)) asked for poisons and traps 
 
 **Yes, all six.** Each went on from a castle she had won, through the wilds, a cave, a bunker and the road, into the catacombs (the game's tiers 6 to 10), at difficulty Fair, opening each tier by half of the one before. All six beat the last boss.
 
-- **Deaths in the catacombs** up to the last boss: two, both the Mage's. Played again twice from the same save, for a shorter while, she did not fall in one try and fell six times in the other, in tier 8, mostly to one boss's flames.
+- **Deaths in the catacombs** up to the last boss: two, both the Mage's. Played again three times from the same save, for a shorter while, she fell 0, 2 and 6 times, all in tier 8, mostly to one boss's flames.
 - **Time:** tiers 6 to 10 take about as long as tiers 1 to 5, some 16 to 23 hours of play by the hero.
-- **Enough that grows to tier 10:** yes for the five who have played on through the last tier: none died in it. The numbers, and the Mage, who is still to be played there: [dungeon_runs.md](dungeon_runs.md#tier-10-itself).
-- **The weakest point is the Mage's hit points** (112 in tier 5, against 400 and 504 for the Warlock and the Martial Artist): see [below](#for-the-user-to-decide).
+- **Enough that grows to tier 10:** yes for five of the six. **Not for the Mage**: she fell 25 times in twelve hours of it and did not finish its half, with the damage of the Warlock and a quarter of her hit points. The numbers: [dungeon_runs.md](dungeon_runs.md#tier-10-itself).
+- **The weakest point is the Mage's hit points** (112 in tier 5, against 400 and 504 for the Warlock and the Martial Artist; 172 against 708 and 892 in tier 10): see [below](#for-the-user-to-decide).
 
 ## The pieces
 
@@ -64,7 +64,7 @@ Two more were the computer player's alone: it was carried out of Vel Morrath's f
 
 ## For the user to decide
 
-- **The Mage and the HP Potency Rings.** She won two of six castles, and lost the four in tier 5, at 112 hit points: to bands she went back to again and again, and in two of them to Aurorim, whose heavier blow takes 132 and so kills her at full health. The rings go on the Warrior, the Warlock and the Martial Artist alone. On her they would give about 180.
+- **The Mage and the HP Potency Rings.** She won two of six castles, and lost the four in tier 5, at 112 hit points: to bands she went back to again and again, and in two of them to Aurorim, whose heavier blow takes 132 and so kills her at full health. The rings go on the Warrior, the Warlock and the Martial Artist alone. On her they would give about 180 in tier 5 (reckoned, not played).
 - **The Rogue deals about three times the Warrior's damage** in the last tier (13,228 a minute of fight against 4,919).
 - **The Martial Artist still has the fewest things to make at tiers 4 and 5** (3 and 5), though what she has is good.
 

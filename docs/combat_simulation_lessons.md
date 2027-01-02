@@ -89,7 +89,7 @@ How the same seed was made the same fight, and the speeds and memory a run takes
 | Dexterity Rings that do something for the Rogue | speed, evasion, energy, poisons, traps, daggers | ([crafts35.md](crafts35.md)) |
 | Armour that does not slow (the user's, 2027-01-01) | medium and heavy carry 10 % and 20 % more fire, cold and lightning to her and are heard farther | the Warrior opens tier 5 after 12.5 hours of play instead of 15.7 to 17.3 and died in neither castle |
 
-**Every hero has beaten Vel Morrath's last boss** (the game's tiers 6 to 10) since, going on from a castle she had won: two deaths in the catacombs, both the Mage's. Five of them have also played half of tier 10 itself without falling. What is left is **the Mage in the castle: two of six won**. She has 112 hit points in tier 5, no armour, and may not wear the rings that raise them.
+**Every hero has beaten Vel Morrath's last boss** (the game's tiers 6 to 10) since, going on from a castle she had won: two deaths in the catacombs, both the Mage's. Five of them hold in tier 10 itself. What is left is **the Mage: two castles of six won, and 25 deaths in twelve hours of tier 10**. She has 112 hit points in tier 5, no armour, and may not wear the rings that raise them.
 
 The numbers: [dungeon_runs.md](dungeon_runs.md#after-the-list-of-2026-12-31), [crafts35.md](crafts35.md).
 

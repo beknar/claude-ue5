@@ -131,7 +131,7 @@ On the five servers, all shown on the status page:
 
 **The last** was the computer player's too: all the foes of an arena bore one name in its list of goals, and when the Mage gave up one of them she had given up all, and stood 36 minutes behind the barred doors. Each has a name of its own now.
 
-**The answer**: all six beat Vel Morrath's last boss ([improvements35_report.md](improvements35_report.md)). What one of them lacks is hit points: the Mage, 112 in the castle's tier 5.
+**The answer**: all six beat Vel Morrath's last boss ([improvements35_report.md](improvements35_report.md)). What one of them lacks is hit points: the Mage, 112 in the castle's tier 5 and 172 in tier 10, where she alone does not hold.
 
 Written to `dungeon_runs.md`, `combat_simulation_lessons.md`, `recipe_sources.md`. The question to answer for every hero: does she beat Vel Morrath, and if not, what does she lack?
 

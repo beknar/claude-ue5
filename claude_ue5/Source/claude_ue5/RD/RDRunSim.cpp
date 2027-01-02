@@ -1042,7 +1042,7 @@ bool URDRunSim::LocalGoals(double Now, ARDSection* S, bool bWork, const FIntVect
 	{
 		Cs.Reset();
 		for (ARDMonster* M : G->GetMonsters()) if (IsValid(M) && !M->IsDead() && !M->IsAlly() && !M->bCaged && S->RoomAt(M->GetActorLocation()) == G->ArenaRoom)
-			Add(RDGoKill, -1, M->GetActorLocation(), 1.f, 1e9f, FString::Printf(TEXT("arena:%d:%d"), G->ArenaWave, G->ArenaMonsters.IndexOfByPredicate([M](const auto& X) { return X == M; })), M);
+			Add(RDGoKill, -1, M->GetActorLocation(), 1.f, 1e9f, FString::Printf(TEXT("arena:%u"), M->GetUniqueID()), M);
 	}
 	else
 	{
