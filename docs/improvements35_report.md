@@ -8,7 +8,7 @@ The list ([improvements35.txt](improvements35.txt)) asked for poisons and traps 
 
 - **Deaths in the catacombs** up to the last boss: two, both the Mage's. Played again three times from the same save, for a shorter while, she fell 0, 2 and 6 times, all in tier 8, mostly to one boss's flames.
 - **Time:** tiers 6 to 10 take about as long as tiers 1 to 5, some 16 to 23 hours of play by the hero.
-- **Enough that grows to tier 10:** yes for five of the six. **Not for the Mage**: she fell 25 times in twelve hours of it and did not finish its half, with the damage of the Warlock and a quarter of her hit points. The numbers: [dungeon_runs.md](dungeon_runs.md#tier-10-itself).
+- **Enough that grows to tier 10:** yes for five of the six: seven runs, all won, one death in all. **Not for the Mage**: she fell 25 times in twelve hours of it and did not finish its half, with the damage of the Warlock and a quarter of her hit points. The numbers: [dungeon_runs.md](dungeon_runs.md#tier-10-itself).
 - **The weakest point is the Mage's hit points** (112 in tier 5, against 400 and 504 for the Warlock and the Martial Artist; 172 against 708 and 892 in tier 10): see [below](#for-the-user-to-decide).
 
 ## The pieces
@@ -70,6 +70,7 @@ Two more were the computer player's alone: it was carried out of Vel Morrath's f
 
 ## Failed or not checked
 
+- **About 40 of the package's off-screen tests** passed on the program before the last small change (the same cook) and have not been repeated on the final one: the machine was not free for it.
 - **Starfall and Singularity in the Mage's hands**: with eight foes round her she fell during the cast in eight tries of nine.
 - **The Rogue's flame thrower** points 11 to 16 degrees over a near foe in four runs (the limit is 15). The flames go where she aims.
 - **Two places in the caves' large room** still hold her: the room's own rock.
